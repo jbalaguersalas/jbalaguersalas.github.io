@@ -1,0 +1,25 @@
+# Keeps the Render APIs (free plan) awake during working hours.
+# Render sleeps a service after 15 minutes without requests and it takes up to a minute to start.
+# A ping every 10 minutes, Monday to Friday, 7:00-21:00 Madrid time (winter), means the demos
+# are already awake when a recruiter opens them.
+# Note: the free plan gives 750 hours/month for the whole workspace. This schedule uses about
+# 14 h x 22 days x 2 APIs ≈ 620 h, so there's room to spare. 24/7 wouldn't fit with two APIs.
+name: wake-apis
+
+on:
+  schedule:
+    - cron: "*/10 6-19 * * 1-5" # GitHub uses UTC: 6-19 UTC is 7-21 h in Madrid (winter)
+  workflow_dispatch: # run it by hand from the Actions tab
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake FitVal API
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 -o /dev/null -w "FitVal %{http_code} in %{time_total}s\n" https://api-gimnasio-fitval.onrender.com/api/v1/health
+      - name: Wake Rastro API
+        if: always()
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 -o /dev/null -w "Rastro %{http_code} in %{time_total}s\n" https://api-rastro-lo94.onrender.com/api/health
