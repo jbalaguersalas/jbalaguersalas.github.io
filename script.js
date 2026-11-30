@@ -65,7 +65,10 @@
       ti.classList.toggle("vacio", !!rejilla && !$$(".tarjeta:not(.oculta)", rejilla).length);
     });
   }
-  let flipTl = null;
+  // Cambio de filtro con fundido: las tarjetas se desvanecen, se aplica el filtro y las nuevas
+  // entran escalonadas desde abajo. Antes se movían de un sitio a otro (Flip) y por el camino
+  // se pisaban entre ellas; con el fundido ninguna pasa nunca por encima de otra.
+  let cambio = null;
   filtros.forEach((boton) => {
     boton.addEventListener("click", () => {
       const filtro = boton.dataset.filtro;
@@ -74,23 +77,20 @@
         b.setAttribute("aria-pressed", b === boton ? "true" : "false");
       });
       moverLinea(boton);
-      if (!(tieneGsap && window.Flip) || quieto) return aplicarFiltro(filtro);
-      // Primero se van las que sobran, luego el resto se recoloca y entran las nuevas
-      const salen = tarjetas.filter((t) => !t.classList.contains("oculta") && filtro !== "todos" && !t.dataset.tipo.split(" ").includes(filtro));
-      // Si había una animación a medias, se termina al instante en vez de cortarla
-      gsap.getTweensOf(tarjetas).forEach((tw) => tw.progress(1));
-      if (flipTl) flipTl.progress(1);
-      gsap.to(salen, {
-        opacity: 0, scale: 0.94, duration: 0.2, ease: "power2.in",
+      if (!tieneGsap || quieto) return aplicarFiltro(filtro);
+      // Si había un cambio a medias (clics rápidos), se corta y se empieza desde el estado limpio
+      if (cambio) cambio.kill();
+      gsap.killTweensOf(tarjetas);
+      const visibles = tarjetas.filter((t) => !t.classList.contains("oculta"));
+      cambio = gsap.to(visibles, {
+        opacity: 0, y: 12, duration: 0.18, ease: "power2.in",
         onComplete: () => {
-          const estado = Flip.getState(tarjetas);
           aplicarFiltro(filtro);
-          gsap.set(salen, { opacity: 1, scale: 1 });
-          flipTl = Flip.from(estado, {
-            duration: 0.6, ease: "expo.inOut", absolute: true,
-            onComplete: () => ScrollTrigger.refresh(),
-            onEnter: (el) => gsap.fromTo(el, { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power3.out" }),
-          });
+          gsap.set(tarjetas, { clearProps: "opacity,transform" });
+          ScrollTrigger.refresh();
+          cambio = gsap.fromTo(tarjetas.filter((t) => !t.classList.contains("oculta")),
+            { opacity: 0, y: 28 },
+            { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" });
         },
       });
     });
@@ -255,66 +255,193 @@
   }, { rootMargin: "-45% 0px -50% 0px" });
   ["proyectos", "recorrido", "contacto"].forEach((id) => { const s = document.getElementById(id); if (s) vigilante.observe(s); });
 
-  /* ---------- Banda ASCII al estilo Soren ----------
-     Manchas de luz inventadas flotan por la banda. Cada celda elige un carácter según
-     lo iluminada que esté: poca luz es ".", mucha luz es "@". Cerca del cursor los
-     caracteres se revuelven como en una terminal, y a veces una fila entera "falla". */
+  /* ---------- Banda ASCII: las manos de La creación de Adán ----------
+     La foto (img/manos.jpg) se reduce a una rejilla y cada celda elige un carácter
+     según lo clara que sea. El ratón es una linterna: lo que tiene cerca se ilumina y
+     gana detalle. Si acercas el cursor al hueco entre los dedos, la chispa crece y al
+     llegar salta un rayo de un dedo al otro y las dos manos se encienden. */
   const lienzo = $("#ascii");
   if (lienzo) {
     const ctx = lienzo.getContext("2d");
-    const rampa = " .:*!)(%&@";
-    const revuelto = "@#%&*+=<>/\\{}[]01$";
-    const celdaX = 11, celdaY = 20;
+    const rampa = " .,:;-=+*#%@";
+    const chispazo = "*+#%@&$/\\|<>";
+    let celdaX = 6, celdaY = 11, letra = 10;
+    // Puntas de los dedos, en proporción a la foto (0 a 1)
+    const dedoIzq = { x: 0.468, y: 0.535 }, dedoDer = { x: 0.517, y: 0.49 };
     let ancho = 0, alto = 0, cols = 0, filas = 0, t = 0, visible = true;
-    const raton = { x: -999, y: -999 };
+    let brillo = new Float32Array(0);
+    let puntaA = { x: -999, y: -999 }, puntaB = { x: -999, y: -999 }, hueco = { x: -999, y: -999 };
+    const raton = { x: -999, y: -999, dentro: false };
+    let ambiente = 1;   // lo encendido que está todo (baja cuando entra la linterna)
+    let atraccion = 0;  // 0 lejos del hueco, 1 tocándolo
+    let destello = 0;   // el fogonazo al tocar, que se apaga poco a poco
+    let rayo = null, rayoHasta = 0, disparoHasta = -1;
     const colBajo = token("--linea-fuerte"), colMedio = token("--texto-2"), colAlto = token("--crema"), colLuz = token("--lavanda");
-    const manchas = [
-      { x: 0.18, y: 0.45, r: 0.36, vx: 0.21, vy: 0.33, f: 0.0 },
-      { x: 0.52, y: 0.55, r: 0.30, vx: -0.17, vy: 0.27, f: 1.7 },
-      { x: 0.82, y: 0.40, r: 0.34, vx: 0.13, vy: -0.23, f: 3.1 },
-      { x: 0.35, y: 0.30, r: 0.20, vx: -0.29, vy: 0.19, f: 4.4 },
-    ];
-    let franja = -1, franjaHasta = 0;
+    const foto = new Image();
+    foto.src = "img/manos.jpg";
+
+    function muestrear() {
+      brillo = new Float32Array(cols * filas);
+      if (!foto.complete || !foto.naturalWidth) return;
+      const fw = foto.naturalWidth, fh = foto.naturalHeight;
+      const centro = (dedoIzq.x + dedoDer.x) / 2;
+      const escala = Math.max(ancho / fw, (alto * 0.62) / fh);
+      const ox = ancho / 2 - centro * fw * escala;
+      const oy = (alto - fh * escala) / 2;
+      const aPx = (p) => ({ x: ox + p.x * fw * escala, y: oy + p.y * fh * escala });
+      puntaA = aPx(dedoIzq); puntaB = aPx(dedoDer);
+      hueco = { x: (puntaA.x + puntaB.x) / 2, y: (puntaA.y + puntaB.y) / 2 };
+      const mini = document.createElement("canvas");
+      mini.width = cols; mini.height = filas;
+      const m = mini.getContext("2d", { willReadFrequently: true });
+      m.fillStyle = "#000"; m.fillRect(0, 0, cols, filas);
+      m.drawImage(foto, ox / celdaX, oy / celdaY, (fw * escala) / celdaX, (fh * escala) / celdaY);
+      let datos;
+      try { datos = m.getImageData(0, 0, cols, filas).data; } catch { return; } // con file:// el navegador no deja leer la foto
+      for (let i = 0; i < cols * filas; i++) {
+        const l = datos[i * 4] / 255;
+        brillo[i] = l < 0.1 ? 0 : Math.min(1, 1.08 * Math.pow((l - 0.1) / 0.9, 0.68)); // el negro del fondo se queda vacío
+      }
+    }
     function medir() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
+      const movil = ancho < 640;
+      celdaX = movil ? 4 : 6; celdaY = movil ? 7 : 11; letra = movil ? 7 : 10;
       lienzo.width = ancho * dpr; lienzo.height = alto * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = `500 15px ${token("--f-mono")}`;
+      ctx.font = `500 ${letra}px ${token("--f-mono")}`;
       ctx.textBaseline = "top";
       cols = Math.ceil(ancho / celdaX); filas = Math.ceil(alto / celdaY);
+      muestrear();
     }
-    function luz(u, v) {
-      let s = 0;
-      for (const m of manchas) {
-        const cx = m.x + Math.sin(t * m.vx + m.f) * 0.14;
-        const cy = m.y + Math.cos(t * m.vy + m.f) * 0.22;
-        const dx = (u - cx) * (ancho / alto) * 0.35, dy = v - cy;
-        s += Math.exp(-(dx * dx + dy * dy) / (m.r * m.r));
+
+    // El rayo: una línea en zigzag nítida, hecha con / \ | - según hacia dónde va cada tramo.
+    // Primero se calcula la forma (subdividiendo y desplazando el punto medio, como un rayo de verdad)
+    // y luego se pasa a celdas de la rejilla para que sea un trazo continuo, sin huecos.
+    function zigzag(a, b, desvio, niveles) {
+      let puntos = [a, b];
+      for (let n = 0; n < niveles; n++) {
+        const nuevos = [puntos[0]];
+        for (let k = 1; k < puntos.length; k++) {
+          const p = puntos[k - 1], q = puntos[k];
+          const largo = Math.hypot(q.x - p.x, q.y - p.y);
+          const nx = -(q.y - p.y) / largo, ny = (q.x - p.x) / largo; // perpendicular al tramo
+          const d = (Math.random() - 0.5) * desvio;
+          nuevos.push({ x: (p.x + q.x) / 2 + nx * d, y: (p.y + q.y) / 2 + ny * d }, q);
+        }
+        puntos = nuevos;
+        desvio *= 0.55;
       }
-      s += 0.12 * Math.sin(u * 9 + t * 0.6) * Math.cos(v * 5 - t * 0.4);
-      return Math.max(0, Math.min(1, s * 0.9));
+      return puntos;
     }
+    function aCeldas(puntos) {
+      const celdas = [], vistas = new Set();
+      for (let k = 1; k < puntos.length; k++) {
+        let c0 = Math.round(puntos[k - 1].x / celdaX), f0 = Math.round(puntos[k - 1].y / celdaY);
+        const c1 = Math.round(puntos[k].x / celdaX), f1 = Math.round(puntos[k].y / celdaY);
+        const dc = Math.abs(c1 - c0), df = Math.abs(f1 - f0), sc = c0 < c1 ? 1 : -1, sf = f0 < f1 ? 1 : -1;
+        let err = dc - df;
+        while (c0 !== c1 || f0 !== f1) {
+          const e2 = 2 * err; let mc = 0, mf = 0;
+          if (e2 > -df) { err -= df; c0 += sc; mc = sc; }
+          if (e2 < dc) { err += dc; f0 += sf; mf = sf; }
+          const ch = mf === 0 ? "-" : mc === 0 ? "|" : mc === mf ? "\\" : "/";
+          const clave = c0 + "," + f0;
+          if (!vistas.has(clave)) { vistas.add(clave); celdas.push({ c: c0, f: f0, ch }); }
+        }
+      }
+      return celdas;
+    }
+    function nuevoRayo() {
+      // Sale de bastante más atrás de cada dedo para que se vea largo
+      const dir = { x: puntaB.x - puntaA.x, y: puntaB.y - puntaA.y };
+      const ext = Math.max(50, ancho * 0.08) / Math.hypot(dir.x, dir.y);
+      const inicio = { x: puntaA.x - dir.x * ext, y: puntaA.y - dir.y * ext };
+      const fin = { x: puntaB.x + dir.x * ext, y: puntaB.y + dir.y * ext };
+      const tronco = zigzag(inicio, fin, Math.hypot(fin.x - inicio.x, fin.y - inicio.y) * 0.45, 5);
+      const ramas = [];
+      const nRamas = 2 + Math.floor(Math.random() * 2);
+      for (let r = 0; r < nRamas; r++) {
+        const desde = tronco[2 + Math.floor(Math.random() * (tronco.length - 4))];
+        const ang = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.9) + (Math.random() < 0.5 ? 0 : Math.PI);
+        const largo = celdaY * (2.5 + Math.random() * 3.5);
+        ramas.push(...aCeldas(zigzag(desde, { x: desde.x + Math.cos(ang) * largo * 1.5, y: desde.y + Math.sin(ang) * largo }, largo * 0.5, 3)));
+      }
+      rayo = { tronco: aCeldas(tronco), ramas };
+    }
+
+    let franja = -1, franjaHasta = 0;
     function dibujar() {
       ctx.clearRect(0, 0, ancho, alto);
-      if (!quieto && t > franjaHasta && Math.random() < 0.015) { franja = Math.floor(Math.random() * filas); franjaHasta = t + 0.3; }
+      if (!quieto && t > franjaHasta && Math.random() < 0.01) { franja = Math.floor(Math.random() * filas); franjaHasta = t + 0.25; }
       if (t > franjaHasta) franja = -1;
+
+      // Linterna: con el ratón dentro, el resto se apaga un poco y la luz sigue al cursor
+      ambiente += ((raton.dentro ? 0.7 : 1) - ambiente) * 0.06;
+      const dH = raton.dentro ? Math.hypot((raton.x - hueco.x) / 1.4, raton.y - hueco.y) : 9999;
+      atraccion += (Math.max(0, 1 - dH / 260) - atraccion) * 0.12;
+      // Toca el hueco con el ratón, o toca la banda con el dedo en el móvil
+      const tocando = dH < Math.max(40, celdaY * 4.5) || t < disparoHasta;
+      if (tocando) {
+        destello = 1;
+        // La forma cambia unas 8 veces por segundo: se ve, pero va rápido
+        if (t > rayoHasta) { nuevoRayo(); rayoHasta = t + 0.08 + Math.random() * 0.06; }
+      } else {
+        destello *= 0.95; // al soltar se apaga en algo más de medio segundo
+        if (destello < 0.03) rayo = null;
+      }
+
+      const radio = Math.max(140, ancho * 0.13);
+      const latido = quieto ? 0.6 : Math.pow(0.5 + 0.5 * Math.sin(t * (2.2 + atraccion * 6)), 3);
+      const radioChispa = celdaY * (destello > 0.5 ? 1.6 : 2.2 + atraccion * 1.6);
+
       for (let f = 0; f < filas; f++) {
         for (let c = 0; c < cols; c++) {
           const x = c * celdaX, y = f * celdaY;
-          const v = luz(c / cols, f / filas);
+          const base = brillo[f * cols + c] || 0;
+
+          const dx = (x - raton.x) / 1.3, dy = y - raton.y;
+          const linterna = raton.dentro ? Math.pow(Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / radio), 1.6) : 0;
+          // El fogonazo recorre los brazos desde los dedos hacia los hombros
+          const ola = destello * Math.max(0, 1 - Math.abs(Math.abs(x - hueco.x) - (1 - destello) * ancho * 0.6) / 120);
+          const v = Math.min(1, base * (ambiente + linterna * 0.9 + destello * 0.5) + base * ola * 0.6);
           const i = Math.min(rampa.length - 1, Math.floor(v * rampa.length));
-          const dx = x - raton.x, dy = (y - raton.y) * 1.4;
-          const cerca = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 170);
-          if (cerca > 0.05 || f === franja) {
-            const revolver = Math.random() < 0.35 + cerca * 0.55;
-            ctx.fillStyle = cerca > 0.55 ? colAlto : colLuz;
-            ctx.fillText(revolver ? revuelto[Math.floor(Math.random() * revuelto.length)] : rampa[Math.max(1, i)], x, y);
+
+          const sx = (x - hueco.x) / 1.6, sy = y - hueco.y;
+          const enChispa = Math.max(0, 1 - Math.sqrt(sx * sx + sy * sy) / radioChispa) * Math.max(latido, atraccion * 0.8) * (1 - destello * 0.9); // con el rayo, la chispa se aparta
+          if (enChispa > 0.15 && Math.random() < enChispa) {
+            ctx.fillStyle = enChispa > 0.55 ? colAlto : colLuz;
+            ctx.fillText(chispazo[Math.floor(Math.random() * chispazo.length)], x, y);
+          } else if (f === franja && i > 0) {
+            ctx.fillStyle = colLuz;
+            ctx.fillText(chispazo[Math.floor(Math.random() * chispazo.length)], x, y);
           } else if (i > 0) {
-            ctx.fillStyle = v > 0.75 ? colAlto : v > 0.4 ? colMedio : colBajo;
+            ctx.fillStyle = ola > 0.3 ? colLuz : v > 0.55 || linterna > 0.5 ? colAlto : v > 0.22 ? colMedio : colBajo;
             ctx.fillText(rampa[i], x, y);
           }
         }
+      }
+
+      // Fogonazo: al tocar, toda la banda se tiñe un instante de lavanda
+      if (destello > 0.6) {
+        ctx.save(); ctx.globalAlpha = (destello - 0.6) * 0.15; ctx.fillStyle = colLuz;
+        ctx.fillRect(0, 0, ancho, alto); ctx.restore();
+      }
+      if (rayo) {
+        // Un parpadeo suave, no aleatorio: el rayo respira mientras dura
+        const parpadeo = 0.8 + 0.2 * Math.sin(t * 40);
+        ctx.save();
+        ctx.font = `700 ${letra + 2}px ${token("--f-mono")}`;
+        // Las ramas, en lavanda y más finas
+        ctx.globalAlpha = destello * 0.75 * parpadeo; ctx.fillStyle = colLuz;
+        for (const p of rayo.ramas) { ctx.clearRect(p.c * celdaX, p.f * celdaY, celdaX, celdaY); ctx.fillText(p.ch, p.c * celdaX, p.f * celdaY - 1); }
+        // El tronco: núcleo color crema con un halo lavanda alrededor
+        ctx.globalAlpha = destello * parpadeo;
+        ctx.shadowColor = colLuz; ctx.shadowBlur = 14 * destello;
+        ctx.fillStyle = colAlto;
+        for (const p of rayo.tronco) { ctx.clearRect(p.c * celdaX, p.f * celdaY, celdaX, celdaY); ctx.fillText(p.ch, p.c * celdaX, p.f * celdaY - 1); }
+        ctx.restore();
       }
     }
     let pedido = 0;
@@ -323,14 +450,17 @@
       pedido = visible ? requestAnimationFrame(bucle) : 0;
     }
     medir(); dibujar();
+    foto.addEventListener("load", () => { muestrear(); dibujar(); });
     if (document.fonts) document.fonts.ready.then(() => { medir(); dibujar(); });
     window.addEventListener("resize", () => { medir(); dibujar(); });
     lienzo.parentElement.addEventListener("pointermove", (e) => {
       const r = lienzo.getBoundingClientRect();
-      raton.x = e.clientX - r.left; raton.y = e.clientY - r.top;
+      raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.dentro = true;
       if (quieto) dibujar();
     });
-    lienzo.parentElement.addEventListener("pointerleave", () => { raton.x = raton.y = -999; if (quieto) dibujar(); });
+    // En el móvil no hay ratón: tocar la banda dispara el rayo durante un segundo
+    lienzo.parentElement.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") disparoHasta = t + 1 * 0.018 * 60; });
+    lienzo.parentElement.addEventListener("pointerleave", () => { raton.dentro = false; raton.x = raton.y = -999; if (quieto) dibujar(); });
     if (!quieto) {
       new IntersectionObserver(([en]) => {
         visible = en.isIntersecting;
@@ -339,6 +469,18 @@
       pedido = requestAnimationFrame(bucle);
     }
   }
+
+  /* ---------- Despertar las APIs de Render ----------
+     En el plan gratis de Render las APIs se duermen si nadie las usa y tardan casi un minuto
+     en arrancar. Nada más abrir el portfolio se les hace una petición para que vayan
+     despertando mientras se lee la página, y el sello de la tarjeta dice cómo están. */
+  $$("[data-despertar]").forEach((tarjeta) => {
+    const sello = $(".panel-sello", tarjeta);
+    if (sello) { sello.textContent = "Despertando…"; sello.classList.add("panel-sello-arrancando"); }
+    const listo = () => { if (sello) { sello.textContent = "En línea"; sello.classList.remove("panel-sello-arrancando"); } };
+    // no-cors: no se puede leer la respuesta, pero la promesa acaba cuando el servidor contesta
+    fetch(tarjeta.dataset.despertar, { mode: "no-cors", cache: "no-store" }).then(listo, () => { if (sello) sello.textContent = "En línea (puede tardar)"; });
+  });
 
   /* ---------- Agenda: la fila del centro se enciende ---------- */
   const vigilaFilas = new IntersectionObserver((entradas) => {
@@ -361,7 +503,11 @@
   if (!tieneGsap || quieto) return;
 
   /* ================= GSAP ================= */
-  gsap.registerPlugin(ScrollTrigger, Flip);
+  gsap.registerPlugin(ScrollTrigger);
+  // Cuando terminan de cargar las fuentes y las imágenes la página cambia de alto:
+  // se recalculan los puntos donde empiezan las animaciones para que no se queden atrasadas
+  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+  window.addEventListener("load", () => ScrollTrigger.refresh());
 
   // Scroll suave con Lenis, sincronizado con ScrollTrigger
   if (window.Lenis) {
@@ -501,7 +647,9 @@
   ScrollTrigger.batch(".tarjeta", {
     start: "top 88%", once: true,
     onEnter: (lote) => {
-      gsap.from(lote, { opacity: 0, y: 70, duration: 1, stagger: 0.08, ease: "expo.out" });
+      // fromTo y no from: con from(), si la tarjeta estaba a medias de otra animación (el filtro),
+      // GSAP tomaba ese valor a medias como final y la tarjeta se quedaba invisible
+      gsap.fromTo(lote, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: "expo.out", overwrite: "auto", clearProps: "opacity,transform" });
       lote.forEach((t, k) => {
         const lineas = $$(".ln", t);
         if (lineas.length) gsap.from(lineas, { opacity: 0, x: -10, duration: 0.5, stagger: 0.045, delay: 0.25 + k * 0.08, ease: "power2.out" });

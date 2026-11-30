@@ -21,7 +21,6 @@
   <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("listo"))h.classList.remove("js");},4000);</script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
@@ -70,7 +69,7 @@
       </div>
     </section>
 
-    <!-- BANDA ASCII (al estilo de Soren): un campo de caracteres que dibuja luz y sombra -->
+    <!-- BANDA ASCII: las manos de La creación de Adán dibujadas con caracteres -->
     <div class="banda" aria-hidden="true">
       <canvas id="ascii"></canvas>
     </div>
@@ -172,7 +171,7 @@
 
         <article class="tarjeta grande con-demo" data-tipo="frontend typescript">
           <div class="panel panel-foto" aria-hidden="true">
-            <img src="img/rastro.jpg" alt="" width="960" height="600" loading="lazy">
+            <img src="img/rastro.jpg" alt="" width="960" height="600" loading="lazy" decoding="async">
             <span class="panel-sello">En línea</span>
           </div>
           <div class="tarjeta-texto">
@@ -183,7 +182,7 @@
           </div>
         </article>
 
-        <article class="tarjeta con-demo" data-tipo="backend typescript">
+        <article class="tarjeta con-demo" data-tipo="backend typescript" data-despertar="https://api-gimnasio-fitval.onrender.com/api/v1/health">
           <div class="panel" aria-hidden="true">
             <p class="panel-cabeza">// nestjs</p>
 <pre><span class="c-lav">@Delete</span>(<span class="c-crema">':id'</span>)
@@ -201,7 +200,7 @@ remove(<span class="c-lav">@Param</span>(<span class="c-crema">'id'</span>, Pars
           </div>
         </article>
 
-        <article class="tarjeta con-demo" data-tipo="backend typescript">
+        <article class="tarjeta con-demo" data-tipo="backend typescript" data-despertar="https://api-rastro-lo94.onrender.com/api/health">
           <div class="panel" aria-hidden="true">
             <p class="panel-cabeza">// git</p>
 <pre>main
@@ -305,7 +304,7 @@ remove(<span class="c-lav">@Param</span>(<span class="c-crema">'id'</span>, Pars
 
         <a class="tarjeta" data-tipo="frontend" href="https://github.com/jbalaguersalas/web-cv" target="_blank" rel="noopener">
           <div class="panel panel-foto" aria-hidden="true">
-            <img src="img/cv.jpg" alt="" width="720" height="1300" loading="lazy">
+            <img src="img/cv.jpg" alt="" width="720" height="1300" loading="lazy" decoding="async">
           </div>
           <div class="tarjeta-texto">
             <h3>Currículum web</h3>
@@ -316,7 +315,7 @@ remove(<span class="c-lav">@Param</span>(<span class="c-crema">'id'</span>, Pars
 
         <a class="tarjeta grande" data-tipo="frontend" href="https://github.com/jbalaguersalas/docker-web-minimalista" target="_blank" rel="noopener">
           <div class="panel panel-foto" aria-hidden="true">
-            <img src="img/docker.jpg" alt="" width="960" height="1650" loading="lazy">
+            <img src="img/docker.jpg" alt="" width="960" height="1650" loading="lazy" decoding="async">
           </div>
           <div class="tarjeta-texto">
             <h3>Maqueta de Figma en Docker</h3>
