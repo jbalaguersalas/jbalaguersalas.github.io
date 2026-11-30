@@ -2,7 +2,7 @@
 
 Mi portfolio, publicado en **https://jbalaguersalas.github.io/**
 
-Estoy empezando en el desarrollo web y en esta página enseño las prácticas que he hecho en el bootcamp Full Stack de The Bridge. La hice con HTML, CSS y JavaScript, sin frameworks. Para las animaciones uso GSAP con ScrollTrigger y Flip, y Lenis para el scroll suave. Son tres archivos: `index.html`, `style.css` y `script.js`.
+Estoy empezando en el desarrollo web y en esta página enseño las prácticas que he hecho en el bootcamp Full Stack de The Bridge. La hice con HTML, CSS y JavaScript, sin frameworks. Para las animaciones uso GSAP con ScrollTrigger, y Lenis para el scroll suave. El código (clases, variables y comentarios) está en inglés. Son tres archivos: `index.html`, `style.css` y `script.js`.
 
 Uso mucho la IA para aprender: me explica los errores y me ayuda cuando me atasco.
 
