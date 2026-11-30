@@ -1,722 +1,722 @@
-// Web de Shema. Sin GSAP o con movimiento reducido, todo se ve igual pero quieto.
-(function () {
-  const raiz = document.documentElement;
-  const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const conRaton = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const tieneGsap = typeof window.gsap !== "undefined";
-  const css = getComputedStyle(raiz);
-  const token = (n) => css.getPropertyValue(n).trim();
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// Shema's portfolio. Without GSAP, or with reduced motion, everything still renders, just static.
+(() => {
+  const root = document.documentElement;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const animate = typeof window.gsap !== "undefined" && !reducedMotion;
+  const styles = getComputedStyle(root);
+  const cssVar = (name) => styles.getPropertyValue(name).trim();
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 
-  /* ---------- Copiar correo ---------- */
-  const copiar = $("#copiar");
-  const aviso = $("#aviso");
-  if (copiar) {
-    let espera;
-    copiar.addEventListener("click", async () => {
-      clearTimeout(espera);
+  const EMAIL = "paysecuredev@protonmail.com";
+  const GITHUB_USER = "jbalaguersalas";
+  const NEW_TAB_NOTE = '<span class="sr-only"> (se abre en otra pestaña)</span>';
+
+  const projects = $$(".project");
+  const filters = $$(".filter");
+  const isVisible = (project) => !project.classList.contains("is-hidden");
+  const tagsOf = (project) => project.dataset.tags.split(" ");
+
+  // Scrolls an element into view; swapped for Lenis' smooth version when it loads
+  let scrollToEl = (el) => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+
+  setupCopyEmail();
+  setupCodePanels();
+  setupFilters();
+  setupTechChips();
+  setupGithubActivity();
+  setupCursorGlow();
+  setupWand();
+  setupNavbar();
+  setupAsciiBand();
+  wakeRenderApis();
+  setupTimeline();
+  setupHeroLight();
+  root.classList.add("ready");
+  if (animate) setupAnimations();
+
+  /* ---------- Copy email ---------- */
+  function setupCopyEmail() {
+    const button = $("#copy-email"), notice = $("#notice");
+    if (!button) return;
+    let reset;
+    button.addEventListener("click", async () => {
+      clearTimeout(reset);
       try {
-        await navigator.clipboard.writeText("paysecuredev@protonmail.com");
-        aviso.textContent = "Correo copiado.";
-        copiar.textContent = "Copiado";
-      } catch (e) {
-        aviso.textContent = "No he podido copiarlo. El correo es paysecuredev@protonmail.com";
+        await navigator.clipboard.writeText(EMAIL);
+        notice.textContent = "Correo copiado.";
+        button.textContent = "Copiado";
+      } catch {
+        notice.textContent = `No he podido copiarlo. El correo es ${EMAIL}`;
       }
-      espera = setTimeout(() => { aviso.textContent = ""; copiar.textContent = "Copiar correo"; }, 2500);
+      reset = setTimeout(() => { notice.textContent = ""; button.textContent = "Copiar correo"; }, 2500);
     });
   }
 
-  /* ---------- Líneas de código: cada línea en su span ---------- */
-  $$(".panel pre").forEach((pre) => {
-    pre.innerHTML = pre.innerHTML.split("\n").map((l) => `<span class="ln">${l || " "}</span>`).join("");
-    const barra = document.createElement("span");
-    barra.className = "barrido";
-    pre.prepend(barra);
-  });
-  /* ---------- Filtros ---------- */
-  const filtros = $$(".filtro");
-  const tarjetas = $$(".tarjeta");
-  const linea = $(".filtro-linea");
-  function moverLinea(boton) {
-    if (!linea || !boton) return;
-    linea.style.transform = `translateX(${boton.offsetLeft}px) scaleX(${boton.offsetWidth / 100})`;
+  /* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
+  function setupCodePanels() {
+    $$(".panel pre").forEach((pre) => {
+      pre.innerHTML = pre.innerHTML.split("\n").map((line) => `<span class="code-line">${line || " "}</span>`).join("");
+      pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
+    });
+    // Links that open a new tab say so to screen readers
+    $$('a[target="_blank"]').forEach((a) => a.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
   }
-  moverLinea($(".filtro.activo"));
-  if (document.fonts) document.fonts.ready.then(() => moverLinea($(".filtro.activo")));
-  // Los enlaces que abren otra pestaña lo dicen para los lectores de pantalla
-  $$('a[target="_blank"]').forEach((a) => a.insertAdjacentHTML("beforeend", '<span class="oculto"> (se abre en otra pestaña)</span>'));
-  window.addEventListener("resize", () => moverLinea($(".filtro.activo")));
 
-  // El número de cada filtro se cuenta solo, para que no se desfase al añadir proyectos
-  filtros.forEach((b) => {
-    const f = b.dataset.filtro, sup = $("sup", b);
-    if (sup) sup.textContent = f === "todos" ? tarjetas.length : tarjetas.filter((t) => t.dataset.tipo.split(" ").includes(f)).length;
-  });
-  const titulosRejilla = $$(".rejilla-titulo");
-  function aplicarFiltro(filtro) {
-    tarjetas.forEach((t) => {
-      const tipos = t.dataset.tipo.split(" ");
-      t.classList.toggle("oculta", filtro !== "todos" && !tipos.includes(filtro));
+  /* ---------- Project filters ---------- */
+  function setupFilters() {
+    const underline = $(".filter-underline");
+    const gridTitles = $$(".grid-title");
+    const moveUnderline = (button = $(".filter.is-active")) => {
+      if (underline && button) underline.style.transform = `translateX(${button.offsetLeft}px) scaleX(${button.offsetWidth / 100})`;
+    };
+    moveUnderline();
+    document.fonts?.ready.then(() => moveUnderline());
+    addEventListener("resize", () => moveUnderline());
+
+    // Counters are computed so they never get out of date when projects are added
+    filters.forEach((button) => {
+      const tag = button.dataset.filter, count = $("sup", button);
+      if (count) count.textContent = tag === "all" ? projects.length : projects.filter((p) => tagsOf(p).includes(tag)).length;
     });
-    // Si un grupo se queda sin tarjetas, su título también se esconde
-    titulosRejilla.forEach((ti) => {
-      const rejilla = ti.nextElementSibling;
-      ti.classList.toggle("vacio", !!rejilla && !$$(".tarjeta:not(.oculta)", rejilla).length);
-    });
-  }
-  // Cambio de filtro con fundido: las tarjetas se desvanecen, se aplica el filtro y las nuevas
-  // entran escalonadas desde abajo. Antes se movían de un sitio a otro (Flip) y por el camino
-  // se pisaban entre ellas; con el fundido ninguna pasa nunca por encima de otra.
-  let cambio = null;
-  filtros.forEach((boton) => {
-    boton.addEventListener("click", () => {
-      const filtro = boton.dataset.filtro;
-      filtros.forEach((b) => {
-        b.classList.toggle("activo", b === boton);
-        b.setAttribute("aria-pressed", b === boton ? "true" : "false");
+
+    const applyFilter = (tag) => {
+      projects.forEach((p) => p.classList.toggle("is-hidden", tag !== "all" && !tagsOf(p).includes(tag)));
+      // A group left without projects hides its title too
+      gridTitles.forEach((title) => {
+        const grid = title.nextElementSibling;
+        title.classList.toggle("is-empty", !!grid && !$$(".project:not(.is-hidden)", grid).length);
       });
-      moverLinea(boton);
-      if (!tieneGsap || quieto) return aplicarFiltro(filtro);
-      // Si había un cambio a medias (clics rápidos), se corta y se empieza desde el estado limpio
-      if (cambio) cambio.kill();
-      gsap.killTweensOf(tarjetas);
-      const visibles = tarjetas.filter((t) => !t.classList.contains("oculta"));
-      cambio = gsap.to(visibles, {
+    };
+
+    // Cross-fade: visible cards fade out, the filter applies, the new set rises in.
+    // (Moving cards between positions made them overlap mid-way; a fade never does.)
+    let transition = null;
+    filters.forEach((button) => button.addEventListener("click", () => {
+      filters.forEach((b) => {
+        b.classList.toggle("is-active", b === button);
+        b.setAttribute("aria-pressed", String(b === button));
+      });
+      moveUnderline(button);
+      const tag = button.dataset.filter;
+      if (!animate) return applyFilter(tag);
+      // Fast clicks: kill the half-done transition and start from a clean state
+      transition?.kill();
+      gsap.killTweensOf(projects);
+      transition = gsap.to(projects.filter(isVisible), {
         opacity: 0, y: 12, duration: 0.18, ease: "power2.in",
         onComplete: () => {
-          aplicarFiltro(filtro);
-          gsap.set(tarjetas, { clearProps: "opacity,transform" });
+          applyFilter(tag);
+          gsap.set(projects, { clearProps: "opacity,transform" });
           ScrollTrigger.refresh();
-          cambio = gsap.fromTo(tarjetas.filter((t) => !t.classList.contains("oculta")),
-            { opacity: 0, y: 28 },
+          transition = gsap.fromTo(projects.filter(isVisible), { opacity: 0, y: 28 },
             { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power3.out", clearProps: "opacity,transform" });
         },
       });
-    });
-  });
-
-  /* ---------- Desplazarse a una sección (con Lenis se cambia por su versión suave) ---------- */
-  let irA = (el) => el.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" });
-
-  /* ---------- Tecnologías: cuántas prácticas usan cada una, y al pulsar se iluminan ---------- */
-  const usaTec = (t, tec) => {
-    const n = tec.toLowerCase();
-    return $$(".chips span", t).some((s) => s.textContent.trim().toLowerCase() === n) || t.dataset.tipo.split(" ").includes(n);
-  };
-  let quitarResalte;
-  function limpiarResalte() {
-    clearTimeout(quitarResalte);
-    tarjetas.forEach((t) => t.classList.remove("resaltada", "apagada"));
+    }));
   }
-  $$(".tec").forEach((b) => {
-    const tec = b.textContent.trim();
-    const n = tarjetas.filter((t) => usaTec(t, tec)).length;
-    if (!n) {
-      const s = document.createElement("span");
-      s.className = "tec"; s.textContent = tec;
-      return b.replaceWith(s);
-    }
-    b.dataset.n = n;
-    b.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${n}</sup>`);
-    b.setAttribute("aria-label", `${tec}: ver ${n === 1 ? "la práctica" : `las ${n} prácticas`} que la usan`);
-    b.addEventListener("click", () => {
-      const todos = $('.filtro[data-filtro="todos"]');
-      if (todos && !todos.classList.contains("activo")) todos.click();
-      limpiarResalte();
-      tarjetas.forEach((t) => t.classList.add(usaTec(t, tec) ? "resaltada" : "apagada"));
-      irA(tarjetas.find((t) => t.classList.contains("resaltada")));
-      quitarResalte = setTimeout(limpiarResalte, 5000);
-    });
-  });
-  filtros.forEach((f) => f.addEventListener("click", limpiarResalte));
 
-  /* ---------- Actividad de GitHub en directo ---------- */
-  const actividad = $("#actividad");
-  const USUARIO = "jbalaguersalas";
-  const leerCache = (k) => { try { const v = JSON.parse(sessionStorage.getItem(k)); return v && Date.now() - v.t < 600000 ? v.d : null; } catch (e) { return null; } };
-  const guardarCache = (k, d) => { try { sessionStorage.setItem(k, JSON.stringify({ t: Date.now(), d })); } catch (e) { /* sin almacenamiento */ } };
-  async function pedir(url, k) {
-    const c = leerCache(k);
-    if (c) return c;
-    const r = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
-    if (!r.ok) throw new Error(r.status);
-    const d = await r.json();
-    guardarCache(k, d);
-    return d;
-  }
-  const rtf = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
-  function haceCuanto(fecha) {
-    const s = (new Date(fecha) - Date.now()) / 1000;
-    const pasos = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]];
-    let v = s;
-    for (const [lim, u] of pasos) { if (Math.abs(v) < lim) return rtf.format(Math.round(v), u); v /= lim; }
-  }
-  const svg = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const ICONOS = {
-    push: svg('<path d="M8 13V3M4 7l4-4 4 4"/>'),
-    merge: svg('<circle cx="4" cy="3.5" r="1.5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="8" r="1.5"/><path d="M4 5v6M4 5c0 3 2 3 6.5 3"/>'),
-    pr: svg('<circle cx="4" cy="3.5" r="1.5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="12.5" r="1.5"/><path d="M4 5v6M12 11V6.5c0-1.5-1-2.5-2.5-2.5H7"/>'),
-    nuevo: svg('<path d="M8 3v10M3 8h10"/>'),
-    otro: svg('<circle cx="8" cy="8" r="2"/>'),
-  };
-  function describir(e) {
-    const p = e.payload || {};
-    switch (e.type) {
-      case "PushEvent": {
-        const n = p.size || (p.commits || []).length;
-        return [ICONOS.push, n > 1 ? `Subió ${n} commits a` : "Subió cambios a"];
+  /* ---------- Tech chips: count the projects using each one; click to highlight them ---------- */
+  function setupTechChips() {
+    const uses = (project, tech) => {
+      const name = tech.toLowerCase();
+      return $$(".chips span", project).some((s) => s.textContent.trim().toLowerCase() === name) || tagsOf(project).includes(name);
+    };
+    let timer;
+    const clearHighlight = () => {
+      clearTimeout(timer);
+      projects.forEach((p) => p.classList.remove("is-highlighted", "is-dimmed"));
+    };
+
+    $$(".tech").forEach((chip) => {
+      const tech = chip.textContent.trim();
+      const count = projects.filter((p) => uses(p, tech)).length;
+      if (!count) { // nothing to show: becomes plain text
+        const span = document.createElement("span");
+        span.className = "tech"; span.textContent = tech;
+        return chip.replaceWith(span);
       }
-      case "PullRequestEvent":
-        if (p.action === "merged" || (p.action === "closed" && p.pull_request && p.pull_request.merged)) return [ICONOS.merge, "Fusionó un pull request en"];
-        return [ICONOS.pr, p.action === "opened" ? "Abrió un pull request en" : "Pull request en"];
-      case "CreateEvent":
-        return [ICONOS.nuevo, p.ref_type === "repository" ? "Creó el repositorio" : "Creó una rama en"];
-      default: return [ICONOS.otro, "Actividad en"];
-    }
+      chip.dataset.n = count;
+      chip.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${count}</sup>`);
+      chip.setAttribute("aria-label", `${tech}: ver ${count === 1 ? "la práctica" : `las ${count} prácticas`} que la usan`);
+      chip.addEventListener("click", () => {
+        const all = $('.filter[data-filter="all"]');
+        if (all && !all.classList.contains("is-active")) all.click();
+        clearHighlight();
+        projects.forEach((p) => p.classList.add(uses(p, tech) ? "is-highlighted" : "is-dimmed"));
+        scrollToEl(projects.find((p) => p.classList.contains("is-highlighted")));
+        timer = setTimeout(clearHighlight, 5000);
+      });
+    });
+    filters.forEach((f) => f.addEventListener("click", clearHighlight));
   }
-  if (actividad) {
-    pedir(`https://api.github.com/users/${USUARIO}/events/public?per_page=30`, "gh-eventos").then((eventos) => {
-      const vistos = new Set();
-      const lista = eventos.filter((e) => {
-        const clave = e.type + e.repo.name;
-        if (vistos.has(clave)) return false;
-        vistos.add(clave); return true;
-      }).slice(0, 4);
-      if (!lista.length) throw new Error("vacío");
-      actividad.innerHTML = lista.map((e) => {
-        const [icono, que] = describir(e);
-        const repo = e.repo.name.replace(`${USUARIO}/`, "");
-        return `<li><a href="https://github.com/${e.repo.name}" target="_blank" rel="noopener"><span class="act-icono" aria-hidden="true">${icono}</span><span class="act-texto"><span class="act-que">${que}</span><span class="act-repo">${repo}</span><span class="act-cuando">${haceCuanto(e.created_at)}</span></span><span class="oculto"> (se abre en otra pestaña)</span></a></li>`;
+
+  /* ---------- Live GitHub activity (cached for 10 minutes per session) ---------- */
+  function setupGithubActivity() {
+    const list = $("#activity");
+    if (!list) return;
+
+    const icon = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const ICONS = {
+      push: icon('<path d="M8 13V3M4 7l4-4 4 4"/>'),
+      merge: icon('<circle cx="4" cy="3.5" r="1.5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="8" r="1.5"/><path d="M4 5v6M4 5c0 3 2 3 6.5 3"/>'),
+      pr: icon('<circle cx="4" cy="3.5" r="1.5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="12.5" r="1.5"/><path d="M4 5v6M12 11V6.5c0-1.5-1-2.5-2.5-2.5H7"/>'),
+      create: icon('<path d="M8 3v10M3 8h10"/>'),
+      other: icon('<circle cx="8" cy="8" r="2"/>'),
+    };
+
+    // Returns [icon, Spanish description] for a GitHub event
+    const describe = ({ type, payload: p = {} }) => {
+      switch (type) {
+        case "PushEvent": {
+          const n = p.size || (p.commits || []).length;
+          return [ICONS.push, n > 1 ? `Subió ${n} commits a` : "Subió cambios a"];
+        }
+        case "PullRequestEvent":
+          if (p.action === "merged" || (p.action === "closed" && p.pull_request?.merged)) return [ICONS.merge, "Fusionó un pull request en"];
+          return [ICONS.pr, p.action === "opened" ? "Abrió un pull request en" : "Pull request en"];
+        case "CreateEvent":
+          return [ICONS.create, p.ref_type === "repository" ? "Creó el repositorio" : "Creó una rama en"];
+        default:
+          return [ICONS.other, "Actividad en"];
+      }
+    };
+
+    const relative = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
+    const timeAgo = (date) => {
+      let value = (new Date(date) - Date.now()) / 1000;
+      for (const [limit, unit] of [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]]) {
+        if (Math.abs(value) < limit) return relative.format(Math.round(value), unit);
+        value /= limit;
+      }
+    };
+
+    const fetchCached = async (url, key) => {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(key));
+        if (cached && Date.now() - cached.t < 600000) return cached.d;
+      } catch { /* no storage */ }
+      const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch { /* no storage */ }
+      return data;
+    };
+
+    fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
+      // One entry per (event type, repo), latest four
+      const seen = new Set();
+      const latest = events.filter((e) => !seen.has(e.type + e.repo.name) && seen.add(e.type + e.repo.name)).slice(0, 4);
+      if (!latest.length) throw new Error("empty");
+      list.innerHTML = latest.map((e) => {
+        const [svg, what] = describe(e);
+        const repo = e.repo.name.replace(`${GITHUB_USER}/`, "");
+        return `<li><a href="https://github.com/${e.repo.name}" target="_blank" rel="noopener"><span class="activity-icon" aria-hidden="true">${svg}</span><span class="activity-text"><span class="activity-what">${what}</span><span class="activity-repo">${repo}</span><span class="activity-when">${timeAgo(e.created_at)}</span></span>${NEW_TAB_NOTE}</a></li>`;
       }).join("");
-      if (window.gsap && !quieto) gsap.from($$("li", actividad), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08, ease: "power2.out" });
+      if (animate) gsap.from($$("li", list), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08, ease: "power2.out" });
     }).catch(() => {
-      actividad.innerHTML = '<li><span class="act-icono" aria-hidden="true">•</span><span class="act-texto"><span class="act-que">Ahora mismo no puedo cargar mi actividad.</span><span class="act-cuando">Puedes verla en mi perfil de GitHub.</span></span></li>';
+      list.innerHTML = '<li><span class="activity-icon" aria-hidden="true">•</span><span class="activity-text"><span class="activity-what">Ahora mismo no puedo cargar mi actividad.</span><span class="activity-when">Puedes verla en mi perfil de GitHub.</span></span></li>';
     });
   }
 
-  /* ---------- Luz que sigue al cursor en paneles, fichas y muro ---------- */
-  $$(".panel, .muro, .carta").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
+  /* ---------- Glow that follows the cursor on panels, cards and the tools grid ---------- */
+  function setupCursorGlow() {
+    $$(".panel, .tools, .card").forEach((el) => el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
       el.style.setProperty("--x", `${e.clientX - r.left}px`);
       el.style.setProperty("--y", `${e.clientY - r.top}px`);
-    });
-  });
-
-  /* ---------- Varita mágica: la página de juguete cambia de color ---------- */
-  const varita = $(".panel-varita");
-  if (varita) {
-    const bloques = $$(".varita-pagina .v", varita);
-    let ultimo = null, ultimaChispa = 0;
-    const pintar = (b) => {
-      b.dataset.c = String(((Number(b.dataset.c) || 0) % 4) + 1);
-      b.classList.add("toque");
-      setTimeout(() => b.classList.remove("toque"), 250);
-    };
-    varita.addEventListener("pointermove", (e) => {
-      varita.classList.add("usada");
-      const bajo = document.elementFromPoint(e.clientX, e.clientY);
-      if (bajo && bloques.includes(bajo) && bajo !== ultimo) { pintar(bajo); ultimo = bajo; }
-      const ahora = performance.now();
-      if (!quieto && tieneGsap && ahora - ultimaChispa > 28) {
-        ultimaChispa = ahora;
-        const r = varita.getBoundingClientRect();
-        const ch = document.createElement("span");
-        ch.className = "chispa";
-        ch.style.left = `${e.clientX - r.left}px`;
-        ch.style.top = `${e.clientY - r.top}px`;
-        ch.style.background = token(`--v${1 + Math.floor(Math.random() * 4)}`);
-        varita.appendChild(ch);
-        gsap.to(ch, {
-          x: gsap.utils.random(-24, 24), y: gsap.utils.random(-30, 10), scale: 0, opacity: 0,
-          duration: gsap.utils.random(0.5, 0.9), ease: "power2.out", onComplete: () => ch.remove(),
-        });
-      }
-    });
-    varita.addEventListener("pointerleave", () => (ultimo = null));
+    }));
   }
 
-  /* ---------- Barra: se esconde al bajar, vuelve al subir ---------- */
-  const barra = $(".barra");
-  let ultimaY = window.scrollY;
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY;
-    barra.classList.toggle("oculta", y > ultimaY && y > 300);
-    barra.classList.toggle("con-fondo", y > 80);
-    ultimaY = y;
-  }, { passive: true });
-
-  const enlaces = $$(".barra-nav a");
-  const vigilante = new IntersectionObserver((entradas) => {
-    entradas.forEach((en) => {
-      if (en.isIntersecting) enlaces.forEach((a) => a.classList.toggle("actual", a.getAttribute("href") === "#" + en.target.id));
+  /* ---------- Magic wand: the toy page changes colour, with sparks ---------- */
+  function setupWand() {
+    const panel = $(".panel-wand");
+    if (!panel) return;
+    const words = $$(".wand-page .w", panel);
+    let last = null, lastSpark = 0;
+    const paint = (word) => {
+      word.dataset.c = String(((Number(word.dataset.c) || 0) % 4) + 1);
+      word.classList.add("is-touched");
+      setTimeout(() => word.classList.remove("is-touched"), 250);
+    };
+    panel.addEventListener("pointermove", (e) => {
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      if (words.includes(under) && under !== last) { paint(under); last = under; }
+      const now = performance.now();
+      if (!animate || now - lastSpark <= 28) return;
+      lastSpark = now;
+      const r = panel.getBoundingClientRect();
+      const spark = document.createElement("span");
+      spark.className = "spark";
+      spark.style.left = `${e.clientX - r.left}px`;
+      spark.style.top = `${e.clientY - r.top}px`;
+      spark.style.background = cssVar(`--wand-${1 + Math.floor(Math.random() * 4)}`);
+      panel.appendChild(spark);
+      gsap.to(spark, {
+        x: gsap.utils.random(-24, 24), y: gsap.utils.random(-30, 10), scale: 0, opacity: 0,
+        duration: gsap.utils.random(0.5, 0.9), ease: "power2.out", onComplete: () => spark.remove(),
+      });
     });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  ["proyectos", "recorrido", "contacto"].forEach((id) => { const s = document.getElementById(id); if (s) vigilante.observe(s); });
+    panel.addEventListener("pointerleave", () => (last = null));
+  }
 
-  /* ---------- Banda ASCII: las manos de La creación de Adán ----------
-     La foto (img/manos.jpg) se reduce a una rejilla y cada celda elige un carácter
-     según lo clara que sea. El ratón es una linterna: lo que tiene cerca se ilumina y
-     gana detalle. Si acercas el cursor al hueco entre los dedos, la chispa crece y al
-     llegar salta un rayo de un dedo al otro y las dos manos se encienden. */
-  const lienzo = $("#ascii");
-  if (lienzo) {
-    const ctx = lienzo.getContext("2d");
-    const rampa = " .,:;-=+*#%@";
-    const chispazo = "*+#%@&$/\\|<>";
-    let celdaX = 6, celdaY = 11, letra = 10;
-    // Puntas de los dedos, en proporción a la foto (0 a 1)
-    const dedoIzq = { x: 0.468, y: 0.535 }, dedoDer = { x: 0.517, y: 0.49 };
-    let ancho = 0, alto = 0, cols = 0, filas = 0, t = 0, visible = true;
-    let brillo = new Float32Array(0);
-    let puntaA = { x: -999, y: -999 }, puntaB = { x: -999, y: -999 }, hueco = { x: -999, y: -999 };
-    const raton = { x: -999, y: -999, dentro: false };
-    let ambiente = 1;   // lo encendido que está todo (baja cuando entra la linterna)
-    let atraccion = 0;  // 0 lejos del hueco, 1 tocándolo
-    let destello = 0;   // el fogonazo al tocar, que se apaga poco a poco
-    let rayo = null, rayoHasta = 0, disparoHasta = -1;
-    const colBajo = token("--linea-fuerte"), colMedio = token("--texto-2"), colAlto = token("--crema"), colLuz = token("--lavanda");
-    const foto = new Image();
-    foto.src = "img/manos.jpg";
+  /* ---------- Navbar: hides when scrolling down, comes back up; marks the current section ---------- */
+  function setupNavbar() {
+    const navbar = $(".navbar");
+    let lastY = scrollY;
+    addEventListener("scroll", () => {
+      navbar.classList.toggle("is-hidden", scrollY > lastY && scrollY > 300);
+      navbar.classList.toggle("is-solid", scrollY > 80);
+      lastY = scrollY;
+    }, { passive: true });
 
-    function muestrear() {
-      brillo = new Float32Array(cols * filas);
-      if (!foto.complete || !foto.naturalWidth) return;
-      const fw = foto.naturalWidth, fh = foto.naturalHeight;
-      const centro = (dedoIzq.x + dedoDer.x) / 2;
-      const escala = Math.max(ancho / fw, (alto * 0.62) / fh);
-      const ox = ancho / 2 - centro * fw * escala;
-      const oy = (alto - fh * escala) / 2;
-      const aPx = (p) => ({ x: ox + p.x * fw * escala, y: oy + p.y * fh * escala });
-      puntaA = aPx(dedoIzq); puntaB = aPx(dedoDer);
-      hueco = { x: (puntaA.x + puntaB.x) / 2, y: (puntaA.y + puntaB.y) / 2 };
-      const mini = document.createElement("canvas");
-      mini.width = cols; mini.height = filas;
-      const m = mini.getContext("2d", { willReadFrequently: true });
-      m.fillStyle = "#000"; m.fillRect(0, 0, cols, filas);
-      m.drawImage(foto, ox / celdaX, oy / celdaY, (fw * escala) / celdaX, (fh * escala) / celdaY);
-      let datos;
-      try { datos = m.getImageData(0, 0, cols, filas).data; } catch { return; } // con file:// el navegador no deja leer la foto
-      for (let i = 0; i < cols * filas; i++) {
-        const l = datos[i * 4] / 255;
-        brillo[i] = l < 0.1 ? 0 : Math.min(1, 1.08 * Math.pow((l - 0.1) / 0.9, 0.68)); // el negro del fondo se queda vacío
+    const links = $$(".navbar-links a");
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) links.forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === `#${entry.target.id}`));
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    ["proyectos", "recorrido", "contacto"].forEach((id) => { const s = document.getElementById(id); if (s) observer.observe(s); });
+  }
+
+  /* ---------- ASCII band: two hands about to touch ----------
+     img/manos.jpg is shrunk to a grid and each cell picks a character by brightness.
+     The pointer is a torch: what's near it lights up. Bringing it to the gap between
+     the fingertips grows a spark, and touching it fires a lightning bolt between them.
+     On touch screens, tapping the band fires the bolt for a second. */
+  function setupAsciiBand() {
+    const canvas = $("#ascii");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const RAMP = " .,:;-=+*#%@";
+    const SPARK_CHARS = "*+#%@&$/\\|<>";
+    const LEFT_TIP = { x: 0.468, y: 0.535 }, RIGHT_TIP = { x: 0.517, y: 0.49 }; // fingertips, as a fraction of the photo
+    const OFF = { x: -999, y: -999 };
+    const [colLow, colMid, colHigh, colLight] = ["--line-strong", "--text-2", "--cream", "--lavender"].map(cssVar);
+    const fontFamily = cssVar("--font-mono");
+    const randomSpark = () => SPARK_CHARS[Math.floor(Math.random() * SPARK_CHARS.length)];
+
+    let cellW = 6, cellH = 11, fontSize = 10;
+    let width = 0, height = 0, cols = 0, rows = 0, t = 0, onScreen = true, frame = 0;
+    let luminance = new Float32Array(0);
+    let tipA = OFF, tipB = OFF, gap = OFF;
+    const pointer = { ...OFF, inside: false };
+    let ambient = 1;  // overall brightness (dims when the torch comes in)
+    let pull = 0;     // 0 far from the gap, 1 on it
+    let flash = 0;    // the flash on touch, fading out
+    let bolt = null, nextBoltAt = 0, tapUntil = -1;
+    let glitchRow = -1, glitchUntil = 0;
+
+    const photo = new Image();
+    photo.src = "img/manos.jpg";
+
+    // Fit the photo to the band (centred on the fingertips) and read one brightness value per cell
+    function sample() {
+      luminance = new Float32Array(cols * rows);
+      if (!photo.complete || !photo.naturalWidth) return;
+      const pw = photo.naturalWidth, ph = photo.naturalHeight;
+      const scale = Math.max(width / pw, (height * 0.62) / ph);
+      const ox = width / 2 - ((LEFT_TIP.x + RIGHT_TIP.x) / 2) * pw * scale;
+      const oy = (height - ph * scale) / 2;
+      const toPx = (p) => ({ x: ox + p.x * pw * scale, y: oy + p.y * ph * scale });
+      tipA = toPx(LEFT_TIP); tipB = toPx(RIGHT_TIP);
+      gap = { x: (tipA.x + tipB.x) / 2, y: (tipA.y + tipB.y) / 2 };
+
+      const small = document.createElement("canvas");
+      small.width = cols; small.height = rows;
+      const sctx = small.getContext("2d", { willReadFrequently: true });
+      sctx.fillStyle = "#000"; sctx.fillRect(0, 0, cols, rows);
+      sctx.drawImage(photo, ox / cellW, oy / cellH, (pw * scale) / cellW, (ph * scale) / cellH);
+      let data;
+      try { data = sctx.getImageData(0, 0, cols, rows).data; } catch { return; } // file:// blocks reading the pixels
+      for (let i = 0; i < cols * rows; i++) {
+        const l = data[i * 4] / 255;
+        luminance[i] = l < 0.1 ? 0 : Math.min(1, 1.08 * Math.pow((l - 0.1) / 0.9, 0.68)); // black background stays empty
       }
     }
-    function medir() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      ancho = lienzo.clientWidth; alto = lienzo.clientHeight;
-      const movil = ancho < 640;
-      celdaX = movil ? 4 : 6; celdaY = movil ? 7 : 11; letra = movil ? 7 : 10;
-      lienzo.width = ancho * dpr; lienzo.height = alto * dpr;
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      width = canvas.clientWidth; height = canvas.clientHeight;
+      const mobile = width < 640;
+      [cellW, cellH, fontSize] = mobile ? [4, 7, 7] : [6, 11, 10];
+      canvas.width = width * dpr; canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = `500 ${letra}px ${token("--f-mono")}`;
+      ctx.font = `500 ${fontSize}px ${fontFamily}`;
       ctx.textBaseline = "top";
-      cols = Math.ceil(ancho / celdaX); filas = Math.ceil(alto / celdaY);
-      muestrear();
+      cols = Math.ceil(width / cellW); rows = Math.ceil(height / cellH);
+      sample();
     }
 
-    // El rayo: una línea en zigzag nítida, hecha con / \ | - según hacia dónde va cada tramo.
-    // Primero se calcula la forma (subdividiendo y desplazando el punto medio, como un rayo de verdad)
-    // y luego se pasa a celdas de la rejilla para que sea un trazo continuo, sin huecos.
-    function zigzag(a, b, desvio, niveles) {
-      let puntos = [a, b];
-      for (let n = 0; n < niveles; n++) {
-        const nuevos = [puntos[0]];
-        for (let k = 1; k < puntos.length; k++) {
-          const p = puntos[k - 1], q = puntos[k];
-          const largo = Math.hypot(q.x - p.x, q.y - p.y);
-          const nx = -(q.y - p.y) / largo, ny = (q.x - p.x) / largo; // perpendicular al tramo
-          const d = (Math.random() - 0.5) * desvio;
-          nuevos.push({ x: (p.x + q.x) / 2 + nx * d, y: (p.y + q.y) / 2 + ny * d }, q);
+    // Lightning shape by midpoint displacement: split each segment and push its midpoint sideways
+    function zigzag(a, b, spread, levels) {
+      let points = [a, b];
+      for (let n = 0; n < levels; n++, spread *= 0.55) {
+        const next = [points[0]];
+        for (let k = 1; k < points.length; k++) {
+          const p = points[k - 1], q = points[k];
+          const len = Math.hypot(q.x - p.x, q.y - p.y);
+          const d = (Math.random() - 0.5) * spread;
+          next.push({ x: (p.x + q.x) / 2 - ((q.y - p.y) / len) * d, y: (p.y + q.y) / 2 + ((q.x - p.x) / len) * d }, q);
         }
-        puntos = nuevos;
-        desvio *= 0.55;
+        points = next;
       }
-      return puntos;
+      return points;
     }
-    function aCeldas(puntos) {
-      const celdas = [], vistas = new Set();
-      for (let k = 1; k < puntos.length; k++) {
-        let c0 = Math.round(puntos[k - 1].x / celdaX), f0 = Math.round(puntos[k - 1].y / celdaY);
-        const c1 = Math.round(puntos[k].x / celdaX), f1 = Math.round(puntos[k].y / celdaY);
-        const dc = Math.abs(c1 - c0), df = Math.abs(f1 - f0), sc = c0 < c1 ? 1 : -1, sf = f0 < f1 ? 1 : -1;
-        let err = dc - df;
-        while (c0 !== c1 || f0 !== f1) {
-          const e2 = 2 * err; let mc = 0, mf = 0;
-          if (e2 > -df) { err -= df; c0 += sc; mc = sc; }
-          if (e2 < dc) { err += dc; f0 += sf; mf = sf; }
-          const ch = mf === 0 ? "-" : mc === 0 ? "|" : mc === mf ? "\\" : "/";
-          const clave = c0 + "," + f0;
-          if (!vistas.has(clave)) { vistas.add(clave); celdas.push({ c: c0, f: f0, ch }); }
+
+    // Rasterise the polyline into grid cells (Bresenham), each with a / \ | - matching its direction
+    function toCells(points) {
+      const cells = [], seen = new Set();
+      for (let k = 1; k < points.length; k++) {
+        let c0 = Math.round(points[k - 1].x / cellW), r0 = Math.round(points[k - 1].y / cellH);
+        const c1 = Math.round(points[k].x / cellW), r1 = Math.round(points[k].y / cellH);
+        const dc = Math.abs(c1 - c0), dr = Math.abs(r1 - r0), sc = c0 < c1 ? 1 : -1, sr = r0 < r1 ? 1 : -1;
+        let err = dc - dr;
+        while (c0 !== c1 || r0 !== r1) {
+          const e2 = 2 * err; let mc = 0, mr = 0;
+          if (e2 > -dr) { err -= dr; c0 += sc; mc = sc; }
+          if (e2 < dc) { err += dc; r0 += sr; mr = sr; }
+          const key = `${c0},${r0}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          cells.push({ c: c0, r: r0, ch: mr === 0 ? "-" : mc === 0 ? "|" : mc === mr ? "\\" : "/" });
         }
       }
-      return celdas;
+      return cells;
     }
-    function nuevoRayo() {
-      // Sale de bastante más atrás de cada dedo para que se vea largo
-      const dir = { x: puntaB.x - puntaA.x, y: puntaB.y - puntaA.y };
-      const ext = Math.max(50, ancho * 0.08) / Math.hypot(dir.x, dir.y);
-      const inicio = { x: puntaA.x - dir.x * ext, y: puntaA.y - dir.y * ext };
-      const fin = { x: puntaB.x + dir.x * ext, y: puntaB.y + dir.y * ext };
-      const tronco = zigzag(inicio, fin, Math.hypot(fin.x - inicio.x, fin.y - inicio.y) * 0.45, 5);
-      const ramas = [];
-      const nRamas = 2 + Math.floor(Math.random() * 2);
-      for (let r = 0; r < nRamas; r++) {
-        const desde = tronco[2 + Math.floor(Math.random() * (tronco.length - 4))];
-        const ang = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.9) + (Math.random() < 0.5 ? 0 : Math.PI);
-        const largo = celdaY * (2.5 + Math.random() * 3.5);
-        ramas.push(...aCeldas(zigzag(desde, { x: desde.x + Math.cos(ang) * largo * 1.5, y: desde.y + Math.sin(ang) * largo }, largo * 0.5, 3)));
+
+    function newBolt() {
+      // Start well behind each fingertip so the bolt reads as long
+      const dir = { x: tipB.x - tipA.x, y: tipB.y - tipA.y };
+      const ext = Math.max(50, width * 0.08) / Math.hypot(dir.x, dir.y);
+      const start = { x: tipA.x - dir.x * ext, y: tipA.y - dir.y * ext };
+      const end = { x: tipB.x + dir.x * ext, y: tipB.y + dir.y * ext };
+      const trunk = zigzag(start, end, Math.hypot(end.x - start.x, end.y - start.y) * 0.45, 5);
+      const branches = [];
+      for (let n = 2 + Math.floor(Math.random() * 2); n > 0; n--) {
+        const from = trunk[2 + Math.floor(Math.random() * (trunk.length - 4))];
+        const angle = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.9) + (Math.random() < 0.5 ? 0 : Math.PI);
+        const len = cellH * (2.5 + Math.random() * 3.5);
+        const to = { x: from.x + Math.cos(angle) * len * 1.5, y: from.y + Math.sin(angle) * len };
+        branches.push(...toCells(zigzag(from, to, len * 0.5, 3)));
       }
-      rayo = { tronco: aCeldas(tronco), ramas };
+      bolt = { trunk: toCells(trunk), branches };
     }
 
-    let franja = -1, franjaHasta = 0;
-    function dibujar() {
-      ctx.clearRect(0, 0, ancho, alto);
-      if (!quieto && t > franjaHasta && Math.random() < 0.01) { franja = Math.floor(Math.random() * filas); franjaHasta = t + 0.25; }
-      if (t > franjaHasta) franja = -1;
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      // Now and then a row glitches for a moment
+      if (!reducedMotion && t > glitchUntil && Math.random() < 0.01) { glitchRow = Math.floor(Math.random() * rows); glitchUntil = t + 0.25; }
+      if (t > glitchUntil) glitchRow = -1;
 
-      // Linterna: con el ratón dentro, el resto se apaga un poco y la luz sigue al cursor
-      ambiente += ((raton.dentro ? 0.7 : 1) - ambiente) * 0.06;
-      const dH = raton.dentro ? Math.hypot((raton.x - hueco.x) / 1.4, raton.y - hueco.y) : 9999;
-      atraccion += (Math.max(0, 1 - dH / 260) - atraccion) * 0.12;
-      // Toca el hueco con el ratón, o toca la banda con el dedo en el móvil
-      const tocando = dH < Math.max(40, celdaY * 4.5) || t < disparoHasta;
-      if (tocando) {
-        destello = 1;
-        // La forma cambia unas 8 veces por segundo: se ve, pero va rápido
-        if (t > rayoHasta) { nuevoRayo(); rayoHasta = t + 0.08 + Math.random() * 0.06; }
+      ambient += ((pointer.inside ? 0.7 : 1) - ambient) * 0.06;
+      const gapDist = pointer.inside ? Math.hypot((pointer.x - gap.x) / 1.4, pointer.y - gap.y) : 9999;
+      pull += (Math.max(0, 1 - gapDist / 260) - pull) * 0.12;
+      if (gapDist < Math.max(40, cellH * 4.5) || t < tapUntil) {
+        flash = 1;
+        // Reshape ~8 times per second
+        if (t > nextBoltAt) { newBolt(); nextBoltAt = t + 0.08 + Math.random() * 0.06; }
       } else {
-        destello *= 0.95; // al soltar se apaga en algo más de medio segundo
-        if (destello < 0.03) rayo = null;
+        flash *= 0.95; // fades out in a bit over half a second
+        if (flash < 0.03) bolt = null;
       }
 
-      const radio = Math.max(140, ancho * 0.13);
-      const latido = quieto ? 0.6 : Math.pow(0.5 + 0.5 * Math.sin(t * (2.2 + atraccion * 6)), 3);
-      const radioChispa = celdaY * (destello > 0.5 ? 1.6 : 2.2 + atraccion * 1.6);
+      const torchRadius = Math.max(140, width * 0.13);
+      const beat = reducedMotion ? 0.6 : Math.pow(0.5 + 0.5 * Math.sin(t * (2.2 + pull * 6)), 3);
+      const sparkRadius = cellH * (flash > 0.5 ? 1.6 : 2.2 + pull * 1.6);
 
-      for (let f = 0; f < filas; f++) {
+      for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = c * celdaX, y = f * celdaY;
-          const base = brillo[f * cols + c] || 0;
+          const x = c * cellW, y = r * cellH;
+          const base = luminance[r * cols + c] || 0;
+          const torch = pointer.inside ? Math.pow(Math.max(0, 1 - Math.hypot((x - pointer.x) / 1.3, y - pointer.y) / torchRadius), 1.6) : 0;
+          // The flash travels along the arms, from the fingers to the shoulders
+          const wave = flash * Math.max(0, 1 - Math.abs(Math.abs(x - gap.x) - (1 - flash) * width * 0.6) / 120);
+          const v = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.5) + base * wave * 0.6);
+          const i = Math.min(RAMP.length - 1, Math.floor(v * RAMP.length));
+          // While the bolt is on, the spark steps aside
+          const spark = Math.max(0, 1 - Math.hypot((x - gap.x) / 1.6, y - gap.y) / sparkRadius) * Math.max(beat, pull * 0.8) * (1 - flash * 0.9);
 
-          const dx = (x - raton.x) / 1.3, dy = y - raton.y;
-          const linterna = raton.dentro ? Math.pow(Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / radio), 1.6) : 0;
-          // El fogonazo recorre los brazos desde los dedos hacia los hombros
-          const ola = destello * Math.max(0, 1 - Math.abs(Math.abs(x - hueco.x) - (1 - destello) * ancho * 0.6) / 120);
-          const v = Math.min(1, base * (ambiente + linterna * 0.9 + destello * 0.5) + base * ola * 0.6);
-          const i = Math.min(rampa.length - 1, Math.floor(v * rampa.length));
-
-          const sx = (x - hueco.x) / 1.6, sy = y - hueco.y;
-          const enChispa = Math.max(0, 1 - Math.sqrt(sx * sx + sy * sy) / radioChispa) * Math.max(latido, atraccion * 0.8) * (1 - destello * 0.9); // con el rayo, la chispa se aparta
-          if (enChispa > 0.15 && Math.random() < enChispa) {
-            ctx.fillStyle = enChispa > 0.55 ? colAlto : colLuz;
-            ctx.fillText(chispazo[Math.floor(Math.random() * chispazo.length)], x, y);
-          } else if (f === franja && i > 0) {
-            ctx.fillStyle = colLuz;
-            ctx.fillText(chispazo[Math.floor(Math.random() * chispazo.length)], x, y);
+          if (spark > 0.15 && Math.random() < spark) {
+            ctx.fillStyle = spark > 0.55 ? colHigh : colLight;
+            ctx.fillText(randomSpark(), x, y);
+          } else if (r === glitchRow && i > 0) {
+            ctx.fillStyle = colLight;
+            ctx.fillText(randomSpark(), x, y);
           } else if (i > 0) {
-            ctx.fillStyle = ola > 0.3 ? colLuz : v > 0.55 || linterna > 0.5 ? colAlto : v > 0.22 ? colMedio : colBajo;
-            ctx.fillText(rampa[i], x, y);
+            ctx.fillStyle = wave > 0.3 ? colLight : v > 0.55 || torch > 0.5 ? colHigh : v > 0.22 ? colMid : colLow;
+            ctx.fillText(RAMP[i], x, y);
           }
         }
       }
 
-      // Fogonazo: al tocar, toda la banda se tiñe un instante de lavanda
-      if (destello > 0.6) {
-        ctx.save(); ctx.globalAlpha = (destello - 0.6) * 0.15; ctx.fillStyle = colLuz;
-        ctx.fillRect(0, 0, ancho, alto); ctx.restore();
+      // On touch the whole band tints lavender for an instant
+      if (flash > 0.6) {
+        ctx.save(); ctx.globalAlpha = (flash - 0.6) * 0.15; ctx.fillStyle = colLight;
+        ctx.fillRect(0, 0, width, height); ctx.restore();
       }
-      if (rayo) {
-        // Un parpadeo suave, no aleatorio: el rayo respira mientras dura
-        const parpadeo = 0.8 + 0.2 * Math.sin(t * 40);
+      if (bolt) {
+        const flicker = 0.8 + 0.2 * Math.sin(t * 40);
+        const paintCells = (cells) => cells.forEach(({ c, r, ch }) => {
+          ctx.clearRect(c * cellW, r * cellH, cellW, cellH);
+          ctx.fillText(ch, c * cellW, r * cellH - 1);
+        });
         ctx.save();
-        ctx.font = `700 ${letra + 2}px ${token("--f-mono")}`;
-        // Las ramas, en lavanda y más finas
-        ctx.globalAlpha = destello * 0.75 * parpadeo; ctx.fillStyle = colLuz;
-        for (const p of rayo.ramas) { ctx.clearRect(p.c * celdaX, p.f * celdaY, celdaX, celdaY); ctx.fillText(p.ch, p.c * celdaX, p.f * celdaY - 1); }
-        // El tronco: núcleo color crema con un halo lavanda alrededor
-        ctx.globalAlpha = destello * parpadeo;
-        ctx.shadowColor = colLuz; ctx.shadowBlur = 14 * destello;
-        ctx.fillStyle = colAlto;
-        for (const p of rayo.tronco) { ctx.clearRect(p.c * celdaX, p.f * celdaY, celdaX, celdaY); ctx.fillText(p.ch, p.c * celdaX, p.f * celdaY - 1); }
+        ctx.font = `700 ${fontSize + 2}px ${fontFamily}`;
+        ctx.globalAlpha = flash * 0.75 * flicker; ctx.fillStyle = colLight; // branches: lavender, fainter
+        paintCells(bolt.branches);
+        ctx.globalAlpha = flash * flicker; ctx.fillStyle = colHigh;          // trunk: cream core, lavender halo
+        ctx.shadowColor = colLight; ctx.shadowBlur = 14 * flash;
+        paintCells(bolt.trunk);
         ctx.restore();
       }
     }
-    let pedido = 0;
-    function bucle() {
-      t += 0.018; dibujar();
-      pedido = visible ? requestAnimationFrame(bucle) : 0;
+
+    function loop() {
+      t += 0.018;
+      draw();
+      frame = onScreen ? requestAnimationFrame(loop) : 0;
     }
-    medir(); dibujar();
-    foto.addEventListener("load", () => { muestrear(); dibujar(); });
-    if (document.fonts) document.fonts.ready.then(() => { medir(); dibujar(); });
-    window.addEventListener("resize", () => { medir(); dibujar(); });
-    lienzo.parentElement.addEventListener("pointermove", (e) => {
-      const r = lienzo.getBoundingClientRect();
-      raton.x = e.clientX - r.left; raton.y = e.clientY - r.top; raton.dentro = true;
-      if (quieto) dibujar();
+    const redraw = () => { resize(); draw(); };
+
+    redraw();
+    photo.addEventListener("load", () => { sample(); draw(); });
+    document.fonts?.ready.then(redraw);
+    addEventListener("resize", redraw);
+    const band = canvas.parentElement;
+    band.addEventListener("pointermove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      Object.assign(pointer, { x: e.clientX - r.left, y: e.clientY - r.top, inside: true });
+      if (reducedMotion) draw();
     });
-    // En el móvil no hay ratón: tocar la banda dispara el rayo durante un segundo
-    lienzo.parentElement.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") disparoHasta = t + 1 * 0.018 * 60; });
-    lienzo.parentElement.addEventListener("pointerleave", () => { raton.dentro = false; raton.x = raton.y = -999; if (quieto) dibujar(); });
-    if (!quieto) {
-      new IntersectionObserver(([en]) => {
-        visible = en.isIntersecting;
-        if (visible && !pedido) pedido = requestAnimationFrame(bucle);
-      }).observe(lienzo);
-      pedido = requestAnimationFrame(bucle);
-    }
+    band.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") tapUntil = t + 60 * 0.018; }); // ~1 s
+    band.addEventListener("pointerleave", () => {
+      Object.assign(pointer, OFF, { inside: false });
+      if (reducedMotion) draw();
+    });
+    if (reducedMotion) return;
+    // Only animate while the band is on screen
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen && !frame) frame = requestAnimationFrame(loop);
+    }).observe(canvas);
+    frame = requestAnimationFrame(loop);
   }
 
-  /* ---------- Despertar las APIs de Render ----------
-     En el plan gratis de Render las APIs se duermen si nadie las usa y tardan casi un minuto
-     en arrancar. Nada más abrir el portfolio se les hace una petición para que vayan
-     despertando mientras se lee la página, y el sello de la tarjeta dice cómo están. */
-  $$("[data-despertar]").forEach((tarjeta) => {
-    const sello = $(".panel-sello", tarjeta);
-    if (sello) { sello.textContent = "Despertando…"; sello.classList.add("panel-sello-arrancando"); }
-    const listo = () => { if (sello) { sello.textContent = "En línea"; sello.classList.remove("panel-sello-arrancando"); } };
-    // no-cors: no se puede leer la respuesta, pero la promesa acaba cuando el servidor contesta
-    fetch(tarjeta.dataset.despertar, { mode: "no-cors", cache: "no-store" }).then(listo, () => { if (sello) sello.textContent = "En línea (puede tardar)"; });
-  });
-
-  /* ---------- Agenda: la fila del centro se enciende ---------- */
-  const vigilaFilas = new IntersectionObserver((entradas) => {
-    entradas.forEach((en) => en.target.classList.toggle("activa", en.isIntersecting));
-  }, { rootMargin: "-35% 0px -35% 0px" });
-  $$(".fila").forEach((f) => (quieto ? f.classList.add("activa") : vigilaFilas.observe(f)));
-
-  /* ---------- Linterna del retrato (funciona también sin GSAP) ---------- */
-  const portada = $(".portada");
-  const fotoLuz = $(".foto-luz");
-  if (portada && fotoLuz && conRaton) {
-    portada.addEventListener("pointermove", (e) => {
-      const r = fotoLuz.getBoundingClientRect();
-      fotoLuz.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-      fotoLuz.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+  /* ---------- Wake the Render APIs ----------
+     On Render's free plan the APIs sleep when idle and take up to a minute to start.
+     Ping them as soon as the page opens so they wake while it's being read; the badge shows progress. */
+  function wakeRenderApis() {
+    $$("[data-wake-url]").forEach((project) => {
+      const badge = $(".panel-badge", project);
+      const setBadge = (text, waking) => {
+        if (!badge) return;
+        badge.textContent = text;
+        badge.classList.toggle("is-waking", waking);
+      };
+      setBadge("Despertando…", true);
+      // no-cors: the response can't be read, but the promise settles once the server answers
+      fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
+        .then(() => setBadge("En línea", false), () => badge && (badge.textContent = "En línea (puede tardar)"));
     });
   }
 
-  raiz.classList.add("listo");
-  if (!tieneGsap || quieto) return;
+  /* ---------- Timeline: the row in the middle of the screen lights up ---------- */
+  function setupTimeline() {
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => entry.target.classList.toggle("is-active", entry.isIntersecting)),
+      { rootMargin: "-35% 0px -35% 0px" });
+    $$(".timeline-item").forEach((item) => (reducedMotion ? item.classList.add("is-active") : observer.observe(item)));
+  }
 
-  /* ================= GSAP ================= */
-  gsap.registerPlugin(ScrollTrigger);
-  // Cuando terminan de cargar las fuentes y las imágenes la página cambia de alto:
-  // se recalculan los puntos donde empiezan las animaciones para que no se queden atrasadas
-  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
-  window.addEventListener("load", () => ScrollTrigger.refresh());
+  /* ---------- Hero portrait torch (works without GSAP too) ---------- */
+  function setupHeroLight() {
+    const hero = $(".hero"), light = $(".photo-light");
+    if (!hero || !light || !finePointer) return;
+    hero.addEventListener("pointermove", (e) => {
+      const r = light.getBoundingClientRect();
+      light.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+      light.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+  }
 
-  // Scroll suave con Lenis, sincronizado con ScrollTrigger
-  if (window.Lenis) {
+  /* ================= GSAP animations ================= */
+  function setupAnimations() {
+    gsap.registerPlugin(ScrollTrigger);
+    // Fonts and images change the page height once loaded: recompute the trigger positions
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    addEventListener("load", () => ScrollTrigger.refresh());
+
+    setupSmoothScroll();
+    gsap.to(".progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+    animateHero();
+    animateHeadings();
+    animateAbout();
+    animateProjects();
+    animateFooterSections();
+    if (finePointer) {
+      $$(".pill").forEach(magnetic);
+      $$(".card").forEach((card) => tilt(card, card, 10, 10));
+    }
+  }
+
+  function follow(el, prop, duration = 0.5) {
+    return gsap.quickTo(el, prop, { duration, ease: "power3.out" });
+  }
+
+  // Rotates `target` in 3D towards the pointer while it moves over `area`
+  function tilt(area, target, degrees, lift) {
+    const rotX = follow(target, "rotationX"), rotY = follow(target, "rotationY"), y = follow(target, "y");
+    area.addEventListener("pointermove", (e) => {
+      const r = target.getBoundingClientRect();
+      rotY(((e.clientX - r.left) / r.width - 0.5) * degrees);
+      rotX(-((e.clientY - r.top) / r.height - 0.5) * degrees);
+      y(-lift);
+    });
+    area.addEventListener("pointerleave", () => { rotX(0); rotY(0); y(0); });
+  }
+
+  // Button drifts a little towards the pointer and springs back on leave
+  function magnetic(button) {
+    const x = follow(button, "x"), y = follow(button, "y");
+    button.addEventListener("pointermove", (e) => {
+      const r = button.getBoundingClientRect();
+      x((e.clientX - r.left - r.width / 2) * 0.3);
+      y((e.clientY - r.top - r.height / 2) * 0.4);
+    });
+    button.addEventListener("pointerleave", () => { x(0); y(0); });
+  }
+
+  // Letters near the pointer rise; `boxes` are measured, `letters` are moved
+  function letterWave(area, boxes, letters, { reach, rise, stretch = 0, duration }) {
+    const ys = letters.map((l) => follow(l, "y", duration));
+    const scales = stretch ? letters.map((l) => follow(l, "scaleY", duration)) : [];
+    area.addEventListener("pointermove", (e) => {
+      boxes.map((b) => b.getBoundingClientRect()).forEach((r, i) => {
+        const strength = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width / 2)) / reach);
+        ys[i](-strength * rise * r.height);
+        if (stretch) scales[i](1 + strength * stretch);
+      });
+    });
+    area.addEventListener("pointerleave", () => { ys.forEach((f) => f(0)); scales.forEach((f) => f(1)); });
+  }
+
+  function setupSmoothScroll() {
+    if (!window.Lenis) return;
     const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
-    irA = (el) => lenis.scrollTo(el, { duration: 1.4, offset: -120 });
-    $$('a[href^="#"]').forEach((a) => {
-      a.addEventListener("click", (e) => {
-        const id = a.getAttribute("href");
-        const destino = id === "#inicio" ? 0 : $(id);
-        if (destino === null) return;
-        e.preventDefault();
-        lenis.scrollTo(destino, { duration: 1.4 });
-        if (destino !== 0) { destino.setAttribute("tabindex", "-1"); destino.focus({ preventScroll: true }); }
+    scrollToEl = (el) => lenis.scrollTo(el, { duration: 1.4, offset: -120 });
+    $$('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+      const id = a.getAttribute("href");
+      const target = id === "#inicio" ? 0 : $(id);
+      if (target === null) return;
+      e.preventDefault();
+      lenis.scrollTo(target, { duration: 1.4 });
+      if (target !== 0) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
+    }));
+  }
+
+  function animateHero() {
+    const letters = $$(".letter"), inners = $$(".letter-inner");
+    gsap.timeline({ defaults: { ease: "expo.out" } })
+      .from(".hero-photo-inner", { opacity: 0, scale: 1.18, duration: 2, ease: "power3.out" }, 0)
+      .fromTo(".photo-light", { "--light-radius": "0px" }, { "--light-radius": "220px", duration: 1.6, ease: "power2.out" }, 0.5)
+      .from(inners, { yPercent: 110, rotate: 6, duration: 1.3, stagger: 0.06 }, 0.2)
+      .from(".hero-row i", { scaleX: 0, duration: 1.2, stagger: 0.12 }, 0.8)
+      .from(".hero-row p", { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.8)
+      .from(".hero-footer > *", { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" }, 1)
+      .from(".navbar > *", { opacity: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 1.1);
+
+    // On scroll the photo sinks and fades, and the letters scatter
+    const exit = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 };
+    gsap.set(".hero-photo", { x: 0, xPercent: -50 });
+    gsap.to(".hero-photo", { yPercent: 18, scale: 0.9, opacity: 0.35, ease: "none", scrollTrigger: exit });
+    letters.forEach((letter, i) => gsap.to(letter, { x: (i - 2) * 60, yPercent: [-22, 14, -8, 18, -14][i], rotate: (i - 2) * 3, ease: "none", scrollTrigger: exit }));
+    gsap.to(".hero-row, .hero-footer", { y: -60, opacity: 0, ease: "none", scrollTrigger: { ...exit, end: "60% top" } });
+
+    if (!finePointer) return;
+    const hero = $(".hero");
+    const photoX = follow(".hero-photo-inner", "x", 1.2), photoY = follow(".hero-photo-inner", "y", 1.2), nameX = follow(".hero-name", "x", 1);
+    hero.addEventListener("pointermove", (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      photoX(nx * -30); photoY(ny * -20); nameX(nx * 18);
+    });
+    hero.addEventListener("pointerleave", () => { photoX(0); photoY(0); nameX(0); });
+    letterWave(hero, letters, inners, { reach: 320, rise: 0.06, stretch: 0.05, duration: 0.6 });
+  }
+
+  // Serif headings rise word by word; intro paragraphs fade up
+  function animateHeadings() {
+    $$("h2.serif").forEach((h) => {
+      const text = h.textContent.trim();
+      h.setAttribute("aria-label", text);
+      h.innerHTML = text.split(/\s+/).map((w) => `<span class="word" aria-hidden="true"><span>${w}</span></span>`).join(" ");
+      gsap.from($$(".word > span", h), { yPercent: 110, duration: 1.1, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 85%" } });
+    });
+    $$(".about-text, .section-header p, .timeline-aside p").forEach((el) => {
+      gsap.from(el, { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+    });
+  }
+
+  function animateAbout() {
+    gsap.from(".card", {
+      y: 80, opacity: 0, rotation: (i) => [-5, 0, 5][i], duration: 1.2, stagger: 0.12, ease: "expo.out",
+      scrollTrigger: { trigger: ".bento", start: "top 82%" },
+    });
+    gsap.from(".months li, .card-stats div, .tech-group, .card-list li", {
+      opacity: 0, x: -14, duration: 0.6, stagger: 0.05, ease: "power2.out",
+      scrollTrigger: { trigger: ".bento", start: "top 75%" },
+    });
+    gsap.from(".split-bar span", { scaleX: 0, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".split", start: "top 85%" } });
+    // Stats count up from zero when they appear
+    $$(".card-stats dd[data-count]").forEach((dd) => {
+      const n = { v: 0 };
+      ScrollTrigger.create({
+        trigger: dd, start: "top 90%", once: true,
+        onEnter: () => gsap.to(n, {
+          v: Number(dd.dataset.count), duration: 1.4, ease: "power2.out",
+          onUpdate: () => (dd.textContent = Math.round(n.v)),
+          onComplete: () => (dd.textContent = dd.dataset.count),
+        }),
       });
     });
   }
 
-  gsap.to(".progreso", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
-
-  /* ---------- Portada ---------- */
-  const letras = $$(".letra");
-  const letrasIn = $$(".letra-in");
-  const entrada = gsap.timeline({ defaults: { ease: "expo.out" } });
-  entrada
-    .from(".foto-mueve", { opacity: 0, scale: 1.18, duration: 2, ease: "power3.out" }, 0)
-    .fromTo(".foto-luz", { "--radio-luz": "0px" }, { "--radio-luz": "220px", duration: 1.6, ease: "power2.out" }, 0.5)
-    .from(letrasIn, { yPercent: 110, rotate: 6, duration: 1.3, stagger: 0.06 }, 0.2)
-    .from(".portada-fila i", { scaleX: 0, duration: 1.2, stagger: 0.12 }, 0.8)
-    .from(".portada-fila p", { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.8)
-    .from(".portada-pie > *", { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" }, 1)
-    .from(".barra > *", { opacity: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 1.1);
-
-  const salida = { trigger: ".portada", start: "top top", end: "bottom top", scrub: 0.6 };
-  gsap.set(".portada-foto", { x: 0, xPercent: -50 });
-  gsap.to(".portada-foto", { yPercent: 18, scale: 0.9, opacity: 0.35, ease: "none", scrollTrigger: salida });
-  letras.forEach((l, i) => {
-    gsap.to(l, { x: (i - 2) * 60, yPercent: [-22, 14, -8, 18, -14][i], rotate: (i - 2) * 3, ease: "none", scrollTrigger: salida });
-  });
-  gsap.to(".portada-fila, .portada-pie", { y: -60, opacity: 0, ease: "none", scrollTrigger: { ...salida, end: "60% top" } });
-
-  if (conRaton) {
-    const fotoX = gsap.quickTo(".foto-mueve", "x", { duration: 1.2, ease: "power3.out" });
-    const fotoY = gsap.quickTo(".foto-mueve", "y", { duration: 1.2, ease: "power3.out" });
-    const nomX = gsap.quickTo(".palabra", "x", { duration: 1, ease: "power3.out" });
-    const olas = letrasIn.map((l) => gsap.quickTo(l, "y", { duration: 0.6, ease: "power3.out" }));
-    const escalas = letrasIn.map((l) => gsap.quickTo(l, "scaleY", { duration: 0.6, ease: "power3.out" }));
-    portada.addEventListener("pointermove", (e) => {
-      const nx = e.clientX / window.innerWidth - 0.5;
-      const ny = e.clientY / window.innerHeight - 0.5;
-      fotoX(nx * -30); fotoY(ny * -20); nomX(nx * 18);
-      const cajas = letras.map((l) => l.getBoundingClientRect());
-      cajas.forEach((r, i) => {
-        const d = Math.abs(e.clientX - (r.left + r.width / 2));
-        const fuerza = Math.max(0, 1 - d / 320);
-        olas[i](-fuerza * 0.06 * r.height);
-        escalas[i](1 + fuerza * 0.05);
-      });
-    });
-    portada.addEventListener("pointerleave", () => {
-      fotoX(0); fotoY(0); nomX(0);
-      olas.forEach((f) => f(0)); escalas.forEach((f) => f(1));
-    });
-  }
-
-  /* ---------- Botones magnéticos con rebote ---------- */
-  if (conRaton) {
-    $$(".pildora").forEach((b) => {
-      const mx = gsap.quickTo(b, "x", { duration: 0.5, ease: "power3.out" });
-      const my = gsap.quickTo(b, "y", { duration: 0.5, ease: "power3.out" });
-      b.addEventListener("pointermove", (e) => {
-        const r = b.getBoundingClientRect();
-        mx((e.clientX - r.left - r.width / 2) * 0.3);
-        my((e.clientY - r.top - r.height / 2) * 0.4);
-      });
-      b.addEventListener("pointerleave", () => { mx(0); my(0); });
-    });
-  }
-
-  /* ---------- Titulares serif: suben palabra a palabra ---------- */
-  $$("h2.serif").forEach((h) => {
-    h.setAttribute("aria-label", h.textContent.trim());
-    h.innerHTML = h.textContent.trim().split(/\s+/).map((p) => `<span class="pal" aria-hidden="true"><span>${p}</span></span>`).join(" ");
-    gsap.from($$(".pal > span", h), {
-      yPercent: 110, duration: 1.1, stagger: 0.05, ease: "expo.out",
-      scrollTrigger: { trigger: h, start: "top 85%" },
-    });
-  });
-  gsap.utils.toArray(".sobre-texto, .cabeza p, .agenda-lado p").forEach((el) => {
-    gsap.from(el, { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
-  });
-
-  /* ---------- Fichas de "sobre mí": entran escalonadas y se inclinan con el ratón ---------- */
-  const fichas = $$(".carta");
-  gsap.from(fichas, {
-    y: 80, opacity: 0, rotation: (i) => [-5, 0, 5][i], duration: 1.2, stagger: 0.12, ease: "expo.out",
-    scrollTrigger: { trigger: ".abanico", start: "top 82%" },
-  });
-  gsap.from(".meses li, .carta-datos div, .grupo, .carta-lista li", {
-    opacity: 0, x: -14, duration: 0.6, stagger: 0.05, ease: "power2.out",
-    scrollTrigger: { trigger: ".abanico", start: "top 75%" },
-  });
-  gsap.from(".reparto-barra span", {
-    scaleX: 0, duration: 1, stagger: 0.12, ease: "expo.out",
-    scrollTrigger: { trigger: ".reparto", start: "top 85%" },
-  });
-  // Los números cuentan desde cero cuando aparecen
-  $$(".carta-datos dd[data-cuenta]").forEach((dd) => {
-    const n = { v: 0 };
-    ScrollTrigger.create({
-      trigger: dd, start: "top 90%", once: true,
-      onEnter: () => gsap.to(n, {
-        v: Number(dd.dataset.cuenta), duration: 1.4, ease: "power2.out",
-        onUpdate: () => (dd.textContent = Math.round(n.v)),
-        onComplete: () => (dd.textContent = dd.dataset.cuenta),
-      }),
-    });
-  });
-  if (conRaton) {
-    fichas.forEach((c) => {
-      const rx = gsap.quickTo(c, "rotationX", { duration: 0.5, ease: "power3.out" });
-      const ry = gsap.quickTo(c, "rotationY", { duration: 0.5, ease: "power3.out" });
-      const py = gsap.quickTo(c, "y", { duration: 0.5, ease: "power3.out" });
-      c.addEventListener("pointermove", (e) => {
-        const r = c.getBoundingClientRect();
-        ry(((e.clientX - r.left) / r.width - 0.5) * 10);
-        rx(-((e.clientY - r.top) / r.height - 0.5) * 10);
-        py(-10);
-      });
-      c.addEventListener("pointerleave", () => { rx(0); ry(0); py(0); });
-    });
-  }
-
-  /* ---------- Tarjetas de proyecto ---------- */
-  ScrollTrigger.batch(".tarjeta", {
-    start: "top 88%", once: true,
-    onEnter: (lote) => {
-      // fromTo y no from: con from(), si la tarjeta estaba a medias de otra animación (el filtro),
-      // GSAP tomaba ese valor a medias como final y la tarjeta se quedaba invisible
-      gsap.fromTo(lote, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: "expo.out", overwrite: "auto", clearProps: "opacity,transform" });
-      lote.forEach((t, k) => {
-        const lineas = $$(".ln", t);
-        if (lineas.length) gsap.from(lineas, { opacity: 0, x: -10, duration: 0.5, stagger: 0.045, delay: 0.25 + k * 0.08, ease: "power2.out" });
-      });
-    },
-  });
-  if (conRaton) {
-    $$(".tarjeta").forEach((t) => {
-      const panel = $(".panel", t);
-      const rx = gsap.quickTo(panel, "rotationX", { duration: 0.5, ease: "power3.out" });
-      const ry = gsap.quickTo(panel, "rotationY", { duration: 0.5, ease: "power3.out" });
-      const py = gsap.quickTo(panel, "y", { duration: 0.5, ease: "power3.out" });
-      t.addEventListener("pointermove", (e) => {
-        const r = panel.getBoundingClientRect();
-        ry(((e.clientX - r.left) / r.width - 0.5) * 8);
-        rx(-((e.clientY - r.top) / r.height - 0.5) * 8);
-        py(-6);
-      });
-      t.addEventListener("pointerleave", () => { rx(0); ry(0); py(0); });
-
-      // El barrido recorre las líneas como un depurador
-      const barrido = $(".barrido", t);
-      const lineas = $$(".ln", t);
-      let paso;
-      if (barrido && lineas.length) {
-        t.addEventListener("pointerenter", () => {
-          const alto = lineas[0].offsetHeight;
-          if (paso) paso.kill();
-          paso = gsap.timeline({ repeat: -1 });
-          lineas.forEach((l, i) => paso.to(barrido, { y: i * alto, duration: 0.18, ease: "power2.out" }).to({}, { duration: 0.35 }));
+  function animateProjects() {
+    ScrollTrigger.batch(".project", {
+      start: "top 88%", once: true,
+      onEnter: (batch) => {
+        // fromTo, not from(): from() would take a half-faded value (mid filter change) as the end state
+        gsap.fromTo(batch, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: "expo.out", overwrite: "auto", clearProps: "opacity,transform" });
+        batch.forEach((project, k) => {
+          const lines = $$(".code-line", project);
+          if (lines.length) gsap.from(lines, { opacity: 0, x: -10, duration: 0.5, stagger: 0.045, delay: 0.25 + k * 0.08, ease: "power2.out" });
         });
-        t.addEventListener("pointerleave", () => { if (paso) paso.kill(); gsap.to(barrido, { y: 0, duration: 0.2 }); });
-      }
+      },
     });
-  }
-
-  /* ---------- Muro de herramientas ---------- */
-  gsap.from(".muro > *", {
-    opacity: 0, y: 12, duration: 0.6, stagger: 0.03, ease: "power2.out",
-    scrollTrigger: { trigger: ".muro", start: "top 80%" },
-  });
-
-  /* ---------- Contacto ---------- */
-  gsap.from(".contacto-dentro", {
-    scale: 0.9, opacity: 0.3, ease: "none",
-    scrollTrigger: { trigger: ".contacto", start: "top bottom", end: "top 30%", scrub: true },
-  });
-  const letrasContacto = $$(".contacto-titulo span");
-  gsap.from(letrasContacto, {
-    yPercent: 100, opacity: 0, duration: 1, stagger: 0.04, ease: "expo.out",
-    scrollTrigger: { trigger: ".contacto-titulo", start: "top 85%" },
-  });
-  if (conRaton) {
-    const tituloC = $(".contacto-titulo");
-    const sube = letrasContacto.map((l) => gsap.quickTo(l, "y", { duration: 0.5, ease: "power3.out" }));
-    tituloC.addEventListener("pointermove", (e) => {
-      letrasContacto.map((l) => l.getBoundingClientRect()).forEach((r, i) => {
-        const d = Math.abs(e.clientX - (r.left + r.width / 2));
-        sube[i](-Math.max(0, 1 - d / 200) * 0.12 * r.height);
+    if (!finePointer) return;
+    projects.forEach((project) => {
+      tilt(project, $(".panel", project), 8, 6);
+      // The highlight steps through the code lines like a debugger
+      const scan = $(".line-scan", project), lines = $$(".code-line", project);
+      if (!scan || !lines.length) return;
+      let steps;
+      project.addEventListener("pointerenter", () => {
+        const lineH = lines[0].offsetHeight;
+        steps?.kill();
+        steps = gsap.timeline({ repeat: -1 });
+        lines.forEach((_, i) => steps.to(scan, { y: i * lineH, duration: 0.18, ease: "power2.out" }).to({}, { duration: 0.35 }));
       });
+      project.addEventListener("pointerleave", () => { steps?.kill(); gsap.to(scan, { y: 0, duration: 0.2 }); });
     });
-    tituloC.addEventListener("pointerleave", () => sube.forEach((f) => f(0)));
   }
 
-  /* ---------- Nombre gigante del pie ---------- */
-  gsap.from(".pie-gigante span", {
-    yPercent: 100, duration: 1.2, stagger: 0.06, ease: "expo.out",
-    scrollTrigger: { trigger: ".pie-gigante", start: "top 95%" },
-  });
+  function animateFooterSections() {
+    gsap.from(".tools > *", { opacity: 0, y: 12, duration: 0.6, stagger: 0.03, ease: "power2.out", scrollTrigger: { trigger: ".tools", start: "top 80%" } });
+    gsap.from(".contact-inner", { scale: 0.9, opacity: 0.3, ease: "none", scrollTrigger: { trigger: ".contact", start: "top bottom", end: "top 30%", scrub: true } });
+    const contactLetters = $$(".contact-title span");
+    gsap.from(contactLetters, { yPercent: 100, opacity: 0, duration: 1, stagger: 0.04, ease: "expo.out", scrollTrigger: { trigger: ".contact-title", start: "top 85%" } });
+    if (finePointer) letterWave($(".contact-title"), contactLetters, contactLetters, { reach: 200, rise: 0.12, duration: 0.5 });
+    gsap.from(".footer-name span", { yPercent: 100, duration: 1.2, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: ".footer-name", start: "top 95%" } });
+  }
 })();
