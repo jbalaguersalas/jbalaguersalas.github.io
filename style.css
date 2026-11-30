@@ -381,6 +381,8 @@ html:not(.js) .filtro.activo { box-shadow: inset 0 -2px var(--texto); }
   font: 13px/1.7 var(--f-mono); color: var(--texto-2);
   transform-style: preserve-3d;
   transition: border-color .3s var(--ease), box-shadow var(--dur-media) var(--ease);
+  /* Cada panel en su propia capa: al inclinarse con el ratón la GPU solo lo mueve, no lo repinta */
+  will-change: transform;
 }
 .tarjeta.grande .panel { --alto: 340px; font-size: 15px; }
 /* Luz que sigue al cursor y brillo que cruza al entrar */
@@ -418,6 +420,7 @@ html:not(.js) .filtro.activo { box-shadow: inset 0 -2px var(--texto); }
 .panel-foto img {
   width: 100%; height: auto;
   filter: saturate(.85) brightness(.92);
+  will-change: transform; /* la captura se desplaza en la GPU, sin repintarse en cada frame */
   transition: transform 3.2s cubic-bezier(.45, 0, .2, 1), filter var(--dur-media) var(--ease);
 }
 .tarjeta:hover .panel-foto img, .tarjeta:focus-visible .panel-foto img {
@@ -624,8 +627,13 @@ html:not(.js) .filtro.activo { box-shadow: inset 0 -2px var(--texto); }
 .panel-sello {
   position: absolute; bottom: 14px; right: 14px; z-index: 3;
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
-  background: rgba(13, 12, 11, .82); color: var(--v4); font: 500 11px/1 var(--f-mono);
-  backdrop-filter: blur(6px);
+  /* Sin backdrop-filter: el desenfoque detrás del sello se recalculaba en cada frame al mover la tarjeta */
+  background: rgba(13, 12, 11, .92); color: var(--v4); font: 500 11px/1 var(--f-mono);
 }
 .panel-sello::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
 .panel-sello-equipo { color: var(--lavanda); }
+/* Mientras la API de Render se despierta, el sello parpadea en crema */
+.panel-sello-arrancando { color: var(--crema); }
+.panel-sello-arrancando::before { animation: arrancando 1s ease-in-out infinite; }
+@keyframes arrancando { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .panel-sello-arrancando::before { animation: none; } }
