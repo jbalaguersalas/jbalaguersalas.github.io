@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Proposal "Ficha": the whole CV is the credential card from the website, on a noir page. -->
+<!-- Proposal "Ficha": the whole CV is the credential card from the website, on a noir page.
+     v2: wider margins, a one-line header, a single row of fields and a steady 5 mm rhythm. -->
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -9,25 +10,32 @@
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="ficha.css">
   <style>
-    .page { background: var(--noir); padding: 8mm; }
-    .card { height: 100%; border-radius: 5mm; padding: 9mm 10mm 7mm; display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 4.2mm; }
+    .page { background: var(--noir); padding: 10mm; }
+    .card { height: 100%; border-radius: 5mm; padding: 11mm 14mm 8mm; display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 4.2mm; }
 
-    .id { display: grid; grid-template-columns: 26mm minmax(0, 1fr) auto; gap: 5mm; align-items: center; padding-bottom: 4mm; border-bottom: 2px solid var(--rule-strong); }
-    .id .portrait { width: 26mm; height: 26mm; border-radius: 3mm; }
-    .id .label { margin-bottom: 1.6mm; }
-    .id .status { align-self: start; }
+    /* Header: one line of identity, the status on the right */
+    .id { display: grid; grid-template-columns: 19mm minmax(0, 1fr) auto; gap: 5mm; align-items: center; padding-bottom: 4mm; border-bottom: 2px solid var(--rule-strong); }
+    .id .portrait { width: 19mm; height: 19mm; border-radius: 2.5mm; }
+    .id .label { margin-bottom: 1.4mm; }
+    .id .name { font-size: 20pt; }
+    .id .role { margin-top: 1mm; font-size: 11.5pt; }
 
-    .summary { font: 400 10.6pt/1.45 var(--serif); }
+    .fields { grid-auto-flow: row; grid-template-columns: minmax(0, .9fr) minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(0, .85fr); }
+    .fields dd { font-size: 8.8pt; white-space: nowrap; }
+    .summary { font: 400 10.4pt/1.45 var(--serif); }
 
-    .projects { display: grid; gap: 3.2mm; }
-    .entry { display: grid; grid-template-columns: 24mm minmax(0, 1fr); gap: 4mm; padding-bottom: 3mm; border-bottom: 1px dashed var(--rule); }
+    .projects { display: grid; gap: 2.8mm; margin-top: -2mm; }
+    .entry { display: grid; grid-template-columns: 24mm minmax(0, 1fr); gap: 4mm; padding-bottom: 2.8mm; border-bottom: 1px dashed var(--rule); }
     .entry:last-child { border-bottom: 0; padding-bottom: 0; }
-    .entry .when { padding-top: .6mm; }
+    .entry .when { padding-top: .7mm; }
     .entry h3 { font: 600 10.2pt/1.25 var(--sans); }
     .entry h3 span { font-weight: 400; color: var(--ink-2); }
 
-    .bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8mm; align-self: end; }
-    .bottom .right { display: grid; gap: 4.5mm; align-content: start; }
+    .bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 9mm; align-self: end; padding-top: 3.6mm; border-top: 1px dashed var(--rule); }
+    .bottom .right { display: grid; gap: 3.6mm; align-content: start; }
+    .bottom .timeline { gap: 2.4mm; }
+    .foot { padding-top: 3mm; }
+    .foot .print-qr img { width: 13mm; }
   </style>
 </head>
 <body>
@@ -43,24 +51,17 @@
         <p class="status"><i></i>Busco primer empleo</p>
       </header>
 
-      <div>
-        <dl class="fields">
-          <div><dt class="label">Ciudad</dt><dd>Valencia</dd></div>
-          <div><dt class="label">Modalidad</dt><dd>Presencial</dd></div>
-          <div><dt class="label">Carnet</dt><dd>B y coche propio</dd></div>
-          <div><dt class="label">Formación</dt><dd>The Bridge, 2026</dd></div>
-        </dl>
-        <dl class="fields">
-          <div><dt class="label">Email</dt><dd><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></dd></div>
-          <div><dt class="label">Portfolio</dt><dd><a href="https://jbalaguersalas.github.io/">jbalaguersalas.github.io</a></dd></div>
-          <div><dt class="label">GitHub</dt><dd><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></dd></div>
-        </dl>
-      </div>
+      <dl class="fields">
+        <div><dt class="label">Ciudad</dt><dd>Valencia, presencial</dd></div>
+        <div><dt class="label">Email</dt><dd><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></dd></div>
+        <div><dt class="label">GitHub</dt><dd><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></dd></div>
+        <div><dt class="label">Carnet</dt><dd>B y coche propio</dd></div>
+      </dl>
 
-      <p class="summary">Desarrollador Full Stack junior formado en The Bridge. Construyo webs con React y TypeScript y APIs con NestJS, Express y PostgreSQL, con tests y revisión de código. Aprendo rápido, soy puntual y constante.</p>
+      <p class="summary">Formado en The Bridge. Construyo webs con React y TypeScript y APIs con NestJS, Express y PostgreSQL, con tests y revisión de código. Aprendo rápido, soy puntual y constante.</p>
 
-      <p class="section-title">Proyectos</p>
-      <div class="projects" style="margin-top: -2mm">
+      <p class="section-title" style="margin: 0">Proyectos</p>
+      <div class="projects">
         <article class="entry">
           <p class="when">Nov – dic 2026<br>En equipo</p>
           <div>
@@ -129,7 +130,7 @@
 
       <footer class="foot">
         <span class="barcode" aria-hidden="true"></span>
-        <a class="print-qr" href="https://jbalaguersalas.github.io/"><img src="../qr/portfolio.svg" alt="QR a mi portfolio"><span>Escanea o entra en<br><b>jbalaguersalas.github.io</b><br>proyectos, demos y código</span></a>
+        <a class="print-qr" href="https://jbalaguersalas.github.io/"><img src="../qr/portfolio.svg" alt="QR a mi portfolio"><span>Escanea o entra en<br><b>jbalaguersalas.github.io</b></span></a>
         <span>SHEMA · FS-JR · VLC</span>
       </footer>
     </main>
