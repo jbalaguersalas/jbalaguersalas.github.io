@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- Proposal "Carta": a short, signed letter plus three things a company can open right now.
+     The CV data sits in a side column; the letter does the inviting. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CV · Jose Manuel Balaguer Salas · Carta</title>
+  <meta name="description" content="Carta y CV de Jose Manuel Balaguer Salas, desarrollador Full Stack junior en Valencia, con tres proyectos para abrir.">
+  <meta name="color-scheme" content="only light">
+  <link rel="stylesheet" href="fonts.css">
+  <style>
+    @font-face { font-family: "Allura"; font-weight: 400; src: url(../fonts/allura-400.woff2) format("woff2"); }
+    :root {
+      --paper: #f5f0e7; --side: #ebe4d6; --ink: #1c1a17; --ink-2: #625c52; --rule: #d3cabb;
+      --accent: #a8431f; --shot-bg: #fbf8f2; --code-ink: #f1ece2; --code-kw: #f0a07c; --body: #3a362f;
+      --sans: "Instrument Sans", Arial, sans-serif; --serif: "Newsreader", Georgia, serif; --script: "Allura", cursive;
+    }
+    body { color: var(--ink); font: 8.6pt/1.45 var(--sans); }
+    .page { background: var(--paper); display: grid; grid-template-columns: 60mm minmax(0, 1fr); }
+
+    /* Side column: the CV facts */
+    .side { display: grid; align-content: start; gap: 6mm; padding: 13mm 7mm 12mm 12mm; background: var(--side); }
+    .photo { width: 100%; height: 58mm; object-fit: cover; object-position: 50% 15%; filter: grayscale(1) contrast(1.05); }
+    .side h1 { font: 600 15pt/1.1 var(--sans); letter-spacing: -0.02em; text-wrap: balance; }
+    .side .role { margin-top: 1mm; color: var(--ink-2); }
+    .side h2 { font: 600 9pt var(--sans); margin-bottom: 1.5mm; padding-bottom: 1mm; border-bottom: 1px solid var(--rule); }
+    .side li { padding: .5mm 0; }
+    .side span { display: block; color: var(--ink-2); font-size: 8pt; }
+    .contact a { color: var(--accent); }
+
+    /* The letter */
+    .letter { display: grid; grid-template-rows: auto auto 1fr; padding: 13mm 14mm 12mm 11mm; }
+    .date { color: var(--ink-2); }
+    .body { margin-top: 8mm; display: grid; gap: 4mm; font: 400 12.6pt/1.5 var(--serif); }
+    .body strong { font-weight: 400; color: var(--accent); }
+    .sign { margin-top: 2mm; }
+    .sign b { display: block; font: 400 40pt/1 var(--script); color: var(--accent); transform: rotate(-3deg); transform-origin: left; }
+    .sign span { display: block; margin-top: 1mm; font: 500 8.6pt var(--sans); }
+
+    /* Three things to open */
+    .open { align-self: end; margin-top: 7mm; }
+    .open h2 { font: 400 14pt/1.2 var(--serif); padding-bottom: 2mm; border-bottom: 1.5px solid var(--ink); }
+    .item { display: grid; grid-template-columns: 52mm minmax(0, 1fr) 17mm; gap: 5mm; align-items: center; padding: 3.6mm 0; border-bottom: 1px solid var(--rule); }
+    .item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .thumb { height: 33mm; overflow: hidden; border: 1px solid var(--rule); background: var(--shot-bg); }
+    .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .thumb.code { padding: 2mm 2.5mm; background: var(--ink); color: var(--code-ink); font: 6.8pt/1.7 "IBM Plex Mono", monospace; white-space: pre; border-color: var(--ink); }
+    .thumb.code b { font-weight: 400; color: var(--code-kw); }
+    .item h3 { font: 600 10pt/1.2 var(--sans); }
+    .item p { margin-top: .8mm; color: var(--body); }
+    .item .tech { color: var(--ink-2); font-size: 8pt; }
+    .item .qr img { width: 17mm; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <aside class="side">
+      <img class="photo" src="../foto.png" alt="Foto de Jose Manuel Balaguer Salas">
+      <div>
+        <h1>Jose Manuel Balaguer Salas</h1>
+        <p class="role">Desarrollador Full Stack junior</p>
+      </div>
+      <section class="contact">
+        <h2>Contacto</h2>
+        <ul>
+          <li><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></li>
+          <li><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></li>
+          <li><a href="https://jbalaguersalas.github.io/">jbalaguersalas.github.io</a></li>
+          <li>Valencia, con carnet B y coche</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Formación</h2>
+        <ul>
+          <li>Full Stack Developer, The Bridge<span>septiembre a diciembre de 2026</span></li>
+          <li>Bachillerato de Ciencias Sociales y Economía, IES Benimamet<span>2021 a 2024</span></li>
+          <li>ESO, Colegio El Ave María<span>2017 a 2021</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Idiomas</h2>
+        <ul>
+          <li>Español y valenciano<span>nativos</span></li>
+          <li>Inglés<span>intermedio</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Tecnologías</h2>
+        <p>React, TypeScript, JavaScript, Redux Toolkit, Node.js, NestJS, Express, PostgreSQL, MongoDB, JWT, Vitest, Testing Library, Git, GitHub Actions, Docker y Jira.</p>
+      </section>
+    </aside>
+
+    <article class="letter">
+      <p class="date">Valencia, diciembre de 2026</p>
+      <div class="body">
+        <p>Hola:</p>
+        <p>Soy Jose Manuel y busco mi <strong>primer empleo como desarrollador Full Stack junior</strong>, presencial en Valencia.</p>
+        <p>Desde septiembre hago el bootcamp Full Stack Developer de The Bridge. Allí he hecho webs con React y TypeScript y APIs con NestJS y Express. En Furniro, la tienda que hacemos entre toda la clase, me encargué del carrito: control de stock, cantidades, IVA y gastos de envío, con sus tests y revisado en pull requests.</p>
+        <p>Aprendo rápido, soy puntual y constante. Debajo tienes tres proyectos que puedes abrir ahora mismo. Si encajo en tu equipo, escríbeme y lo hablamos.</p>
+        <p class="sign"><b>Shema</b><span>Jose Manuel Balaguer Salas</span></p>
+      </div>
+
+      <section class="open">
+        <h2>Tres proyectos para abrir ahora</h2>
+        <div class="item">
+<pre class="thumb code"><b>if</b> (inCart + qty &gt; stock)
+  <b>return</b> `Solo quedan ${stock}`;
+<b>return</b> null; // hay stock
+
+// cartSlice.ts, simplificado</pre>
+          <div>
+            <h3>Furniro, en equipo</h3>
+            <p>El carrito de la tienda: cuatro tareas de Jira con sus tests y su endpoint en NestJS.</p>
+            <p class="tech">React, Redux Toolkit, NestJS y Vitest</p>
+          </div>
+          <a class="qr" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas"><img src="../qr/furniro.svg" alt="QR a mis pull requests"></a>
+        </div>
+        <div class="item">
+          <div class="thumb"><img src="../shots/rastro-listado.png" alt="Captura de Rastro"></div>
+          <div>
+            <h3>Rastro, web y API</h3>
+            <p>Compraventa de segunda mano con filtros y publicación de anuncios, sobre mi propia API.</p>
+            <p class="tech">React, TypeScript, Express y MongoDB</p>
+          </div>
+          <a class="qr" href="https://rastro-jbalaguer.netlify.app"><img src="../qr/rastro.svg" alt="QR a la demo de Rastro"></a>
+        </div>
+        <div class="item">
+          <div class="thumb"><img src="../shots/fitval-endpoints.png" alt="Captura de la API de FitVal"></div>
+          <div>
+            <h3>FitVal, API REST</h3>
+            <p>Planes, clases, login con JWT y permisos por rol, documentada con Swagger.</p>
+            <p class="tech">NestJS, PostgreSQL y JWT</p>
+          </div>
+          <a class="qr" href="https://api-gimnasio-fitval.onrender.com/docs"><img src="../qr/fitval.svg" alt="QR a la API de FitVal"></a>
+        </div>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

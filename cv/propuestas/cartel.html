@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- Proposal "Cartel": a Swiss-style poster. Huge name and cut-out portrait, one red band with what
+     I'm looking for, three numbered projects with proof you can scan, contact in a black band. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CV · Jose Manuel Balaguer Salas · Cartel</title>
+  <meta name="description" content="CV de Jose Manuel Balaguer Salas, desarrollador Full Stack junior en Valencia: tres proyectos con demo y código.">
+  <meta name="color-scheme" content="only light">
+  <link rel="stylesheet" href="fonts.css">
+  <style>
+    :root {
+      --paper: #eeece7; --ink: #111111; --ink-2: #55534f; --rule: #c9c5bc;
+      --red: #d3261c; --on-dark: #f2f0eb; --muted-dark: #a3a09a;
+      --shot-bg: #fbfaf7; --code-kw: #ff9c7f; --body: #2f2e2b;
+      --sans: "Instrument Sans", Arial, sans-serif; --serif: "Newsreader", Georgia, serif;
+    }
+    body { color: var(--ink); font: 8.8pt/1.45 var(--sans); }
+    .page { background: var(--paper); display: grid; grid-template-rows: 96mm auto 1fr auto; }
+
+    /* Top: name over the portrait */
+    .top { position: relative; padding: 11mm 14mm 0; overflow: hidden; }
+    .top p.role { font: 500 10.5pt var(--sans); }
+    h1 { position: relative; z-index: 2; margin-top: 4mm; font: 700 50pt/.84 var(--sans); letter-spacing: -0.055em; text-transform: uppercase; mix-blend-mode: multiply; text-wrap: balance; }
+    .portrait { position: absolute; right: 4mm; bottom: 0; height: 90mm; filter: grayscale(1) contrast(1.08); }
+    .contact { position: relative; z-index: 2; display: grid; gap: .6mm; margin-top: 5mm; width: 78mm; font-size: 8.6pt; }
+    .contact a { border-bottom: 1px solid var(--rule); justify-self: start; }
+
+    /* The red band: the one thing to remember */
+    .band { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) 46mm; gap: 8mm; align-items: end; padding: 5.5mm 14mm; background: var(--red); color: var(--on-dark); }
+    .band p { font: 400 19pt/1.12 var(--serif); letter-spacing: -0.01em; }
+    .band strong { font-weight: 400; font-style: italic; }
+    .band span { font: 500 9.5pt/1.35 var(--sans); }
+
+    /* Projects: three columns, numbered */
+    .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 6mm 14mm 5mm; }
+    .project { display: grid; grid-template-rows: auto auto 1fr auto; gap: 2mm; padding: 0 5mm; border-left: 1px solid var(--rule); }
+    .project:first-child { padding-left: 0; border-left: 0; }
+    .project:last-child { padding-right: 0; }
+    .project .num { font: 700 30pt/.8 var(--sans); color: var(--red); letter-spacing: -0.04em; }
+    .project { grid-template-rows: auto auto auto 1fr auto; }
+    .thumb { height: 29mm; overflow: hidden; border: 1px solid var(--rule); background: var(--shot-bg); }
+    .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .thumb.code { padding: 2.5mm 3mm; background: var(--ink); color: var(--on-dark); font: 5.6pt/1.5 "IBM Plex Mono", monospace; white-space: pre; border-color: var(--ink); }
+    .thumb.code b { font-weight: 400; color: var(--code-kw); }
+    .project h2 { font: 700 13pt/1.1 var(--sans); letter-spacing: -0.02em; }
+    .project p { color: var(--body); }
+    .project .tech { color: var(--ink-2); font-size: 8.2pt; }
+    .proof { display: grid; grid-template-columns: 15mm minmax(0, 1fr); gap: 3mm; align-items: center; margin-top: 2mm; font-size: 8pt; color: var(--ink-2); }
+    .proof img { width: 15mm; }
+
+    /* Black band: education, languages, contact */
+    .base { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) 20mm; gap: 7mm; padding: 6mm 14mm 8mm; background: var(--ink); color: var(--on-dark); }
+    .base h3 { font: 700 9pt var(--sans); color: var(--on-dark); margin-bottom: 1.5mm; }
+    .base li { padding: .5mm 0; }
+    .base span { color: var(--muted-dark); }
+    .base .qr-tile { align-self: end; padding: 1.5mm; background: var(--on-dark); }
+    .base .qr-tile img { width: 100%; }
+    .base .qr-note { margin-top: 1mm; font-size: 7pt; color: var(--muted-dark); text-align: center; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <p class="role">Desarrollador Full Stack junior, Valencia</p>
+      <h1>Jose Manuel<br>Balaguer<br>Salas</h1>
+      <ul class="contact">
+        <li><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></li>
+        <li><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></li>
+        <li><a href="https://jbalaguersalas.github.io/">jbalaguersalas.github.io</a></li>
+        <li>Carnet B y coche propio</li>
+      </ul>
+      <img class="portrait" src="../foto.png" alt="Foto de Jose Manuel Balaguer Salas">
+    </header>
+
+    <section class="band">
+      <p>Busco mi <strong>primer empleo</strong> como desarrollador Full Stack junior.</p>
+      <span>Presencial en Valencia. Formado en el bootcamp Full Stack Developer de The Bridge.</span>
+    </section>
+
+    <section class="projects" aria-label="Proyectos">
+      <article class="project">
+        <p class="num">1</p>
+        <h2>Furniro, en equipo</h2>
+<pre class="thumb code"><b>const</b> inCart = line?.quantity ?? 0;
+<b>if</b> (inCart + item.quantity &gt; item.stock)
+  <b>return</b> `Solo quedan ${item.stock}`;
+<b>return</b> null; // hay stock
+
+// cartSlice.ts, mi código en Furniro</pre>
+        <p>La tienda de muebles de toda la clase, con Jira, pull requests revisados, SonarQube y despliegue automático. Hice el carrito: stock, cantidades, quitar productos y resumen con IVA y envío, con su endpoint en NestJS y sus tests.</p>
+        <p class="tech">React, Redux Toolkit, NestJS, PostgreSQL y Vitest.</p>
+        <a class="proof" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas"><img src="../qr/furniro.svg" alt="">Escanea para ver mis pull requests</a>
+      </article>
+      <article class="project">
+        <p class="num">2</p>
+        <h2>Rastro, web y API</h2>
+        <div class="thumb"><img src="../shots/rastro-listado.png" alt="Captura de Rastro"></div>
+        <p>Compraventa de segunda mano con filtros, ficha del anuncio y formulario para publicar, conectada a mi propia API REST.</p>
+        <p class="tech">React, TypeScript, Redux Toolkit, Express y MongoDB.</p>
+        <a class="proof" href="https://rastro-jbalaguer.netlify.app"><img src="../qr/rastro.svg" alt="">Escanea para abrir la demo</a>
+      </article>
+      <article class="project">
+        <p class="num">3</p>
+        <h2>FitVal, API REST</h2>
+        <div class="thumb"><img src="../shots/fitval-endpoints.png" alt="Captura de la API de FitVal en Swagger"></div>
+        <p>La API de un gimnasio: planes, horario de clases, login con JWT y permisos por rol, con tests e2e y lint en cada pull request.</p>
+        <p class="tech">NestJS, PostgreSQL, JWT y Swagger.</p>
+        <a class="proof" href="https://api-gimnasio-fitval.onrender.com/docs"><img src="../qr/fitval.svg" alt="">Escanea para probar la API</a>
+      </article>
+    </section>
+
+    <footer class="base">
+      <div>
+        <h3>Formación</h3>
+        <ul>
+          <li>Full Stack Developer, The Bridge <span>2026</span></li>
+          <li>Bachillerato de Ciencias Sociales y Economía <span>2021 a 2024</span></li>
+          <li>ESO, Colegio El Ave María <span>2017 a 2021</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tecnologías</h3>
+        <p>React, TypeScript, Node.js, NestJS, Express, PostgreSQL, MongoDB, Vitest, Git, GitHub Actions, Docker y Jira.</p>
+      </div>
+      <div>
+        <h3>Idiomas</h3>
+        <ul>
+          <li>Español y valenciano <span>nativos</span></li>
+          <li>Inglés <span>intermedio</span></li>
+        </ul>
+        <h3 style="margin-top: 2mm">Cómo trabajo</h3>
+        <p>Aprendo rápido, soy puntual y constante.</p>
+      </div>
+      <div>
+        <a class="qr-tile" href="https://jbalaguersalas.github.io/" style="display:block"><img src="../qr/portfolio.svg" alt="QR a mi portfolio"></a>
+        <p class="qr-note">Mi portfolio</p>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
