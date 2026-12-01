@@ -723,15 +723,17 @@
     requestAnimationFrame(frame);
   }
 
-  /* ---------- Hero portrait torch (works without GSAP too) ---------- */
+  /* ---------- Portrait torches: hero photo and the About card (work without GSAP too) ---------- */
   function setupHeroLight() {
-    const hero = $(".hero"), light = $(".photo-light");
-    if (!hero || !light || !finePointer) return;
-    hero.addEventListener("pointermove", (e) => {
+    if (!finePointer) return;
+    const torch = (area, light, x, y) => area?.addEventListener("pointermove", (e) => {
       const r = light.getBoundingClientRect();
-      light.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-      light.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+      light.style.setProperty(x, `${((e.clientX - r.left) / r.width) * 100}%`);
+      light.style.setProperty(y, `${((e.clientY - r.top) / r.height) * 100}%`);
     });
+    const heroLight = $(".photo-light"), cardLight = $(".dossier-photo-lit");
+    if (heroLight) torch($(".hero"), heroLight, "--mx", "--my");
+    if (cardLight) torch($(".dossier"), cardLight, "--px", "--py");
   }
 
   /* ================= GSAP animations ================= */
@@ -907,28 +909,31 @@
     });
   }
 
-  // About me: the facts rise one by one; the case file is revealed top to bottom behind a scan
-  // line, then the education rail draws itself and each stage appears as the rail reaches it
+  // About me. Left: the lead line and the traits rise in order. Right: the card swings in
+  // from below in 3D while a scan line reveals it, the portrait develops like a print in a
+  // darkroom, the education rail draws itself stage by stage and the barcode prints last.
   function animateProfile() {
-    gsap.from(".facts > div", { opacity: 0, y: 24, duration: 0.8, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: ".facts", start: "top 88%" } });
+    gsap.from(".profile-lead", { opacity: 0, y: 30, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".profile-lead", start: "top 88%" } });
+    gsap.from(".traits li", { opacity: 0, y: 24, duration: 0.8, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: ".traits", start: "top 90%" } });
 
     const dossier = $(".dossier");
     if (!dossier) return;
-    const stages = $$(".dossier-timeline li", dossier);
-    gsap.timeline({ scrollTrigger: { trigger: dossier, start: "top 75%" } })
-      .from(dossier, { y: 50, opacity: 0, duration: 0.6, ease: "power2.out" })
-      .fromTo(dossier, { clipPath: "inset(0 0 100% 0 round 16px)" }, { clipPath: "inset(0 0 0% 0 round 16px)", duration: 1.2, ease: "power2.inOut", clearProps: "clipPath" }, 0)
-      .fromTo(".dossier-scan", { top: "0%", opacity: 1 }, { top: "100%", duration: 1.2, ease: "power2.inOut" }, 0)
+    gsap.set(dossier, { transformPerspective: 1200, transformOrigin: "50% 100%" });
+    gsap.timeline({ defaults: { ease: "power3.out" }, scrollTrigger: { trigger: dossier, start: "top 78%" } })
+      .from(dossier, { rotationX: 28, y: 80, opacity: 0, duration: 1.2, ease: "expo.out" })
+      .fromTo(dossier, { clipPath: "inset(0 0 100% 0 round 20px)" }, { clipPath: "inset(0 0 0% 0 round 20px)", duration: 1.1, ease: "power2.inOut", clearProps: "clipPath" }, 0)
+      .fromTo(".dossier-scan", { top: "0%", opacity: 1 }, { top: "100%", duration: 1.1, ease: "power2.inOut" }, 0)
       .to(".dossier-scan", { opacity: 0, duration: 0.3 })
-      .from(".dossier-head > *", { opacity: 0, y: 8, duration: 0.5, stagger: 0.1, ease: "power2.out" }, 0.5)
-      .fromTo(".dossier-timeline", { "--rail": 0 }, { "--rail": 1, duration: 1.1, ease: "power2.inOut" }, 0.7)
-      .from(stages, { opacity: 0, x: -14, duration: 0.6, stagger: 0.3, ease: "power3.out" }, 0.75)
-      .from(".dossier-cols > div", { opacity: 0, y: 16, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 1.4);
+      .from(".dossier-photo img", { filter: "grayscale(1) brightness(0) contrast(1.15)", duration: 1.6, ease: "power2.inOut", clearProps: "filter" }, 0.4)
+      .from(".dossier-id > div:last-child > *", { opacity: 0, x: 16, duration: 0.6, stagger: 0.1 }, 0.5)
+      .from(".dossier-meta > div", { opacity: 0, y: 12, duration: 0.5, stagger: 0.08 }, 0.8)
+      .fromTo(".dossier-timeline", { "--rail": 0 }, { "--rail": 1, duration: 1.1, ease: "power2.inOut" }, 0.9)
+      .from(".dossier-timeline li", { opacity: 0, x: -14, duration: 0.6, stagger: 0.3 }, 0.95)
+      .from(".dossier-langs li", { opacity: 0, y: 10, duration: 0.5, stagger: 0.08 }, 1.6)
+      .from(".barcode", { scaleX: 0, duration: 0.8, ease: "steps(14)" }, 1.8)
+      .from(".dossier-foot > span:last-child", { opacity: 0, duration: 0.4 }, 2.2);
 
-    if (finePointer) {
-      gsap.set(dossier, { transformPerspective: 1200 });
-      tilt(dossier, dossier, 5, 4);
-    }
+    if (finePointer) tilt(dossier, dossier, 5, 4);
   }
 
   function animateFooterSections() {
