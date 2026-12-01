@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!-- Designed CV for A4 (the sober, ATS-first version is cv-ats.html).
+     Build the PDFs with: node tools/build.mjs
+     The private copy (with phone) is generated outside the repo. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV · Jose Manuel Balaguer Salas · Desarrollador Full Stack junior</title>
+  <meta name="robots" content="noindex">
+  <!-- Paper is always light: stops browser auto dark mode and Dark Reader from inverting it -->
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <link rel="stylesheet" href="cv.css">
+</head>
+<body>
+  <main class="page">
+    <span class="bracket bracket-top" aria-hidden="true"></span>
+    <span class="bracket bracket-bottom" aria-hidden="true"></span>
+
+    <header class="masthead">
+      <p class="kicker">Desarrollador Full Stack junior / Valencia</p>
+      <p class="title" aria-hidden="true">CURRÍCULUM</p>
+    </header>
+
+    <div class="columns">
+
+      <!-- LEFT: portrait, name, contact, about -->
+      <div class="col-left">
+        <div class="portrait">
+          <span class="bracket bracket-portrait" aria-hidden="true"></span>
+          <p class="initials" aria-hidden="true"><span>JO</span><span>SE</span></p>
+          <img class="photo" src="foto.png" alt="Foto de Jose Manuel Balaguer Salas">
+          <p class="nickname" aria-hidden="true">Shema</p>
+        </div>
+
+        <h1>Jose Manuel<br>Balaguer Salas</h1>
+        <p class="role">Desarrollador Full Stack junior</p>
+
+        <ul class="contact">
+          <!-- private:phone -->
+          <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="M2.5 4.5 8 9l5.5-4.5"/></svg></span><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></li>
+          <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3"/></svg></span><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></li>
+          <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c-2 2-2 9 0 11M8 2.5c2 2 2 9 0 11"/></svg></span><a href="https://jbalaguersalas.github.io/">jbalaguersalas.github.io</a></li>
+          <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 14s4.5-4.2 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14Z"/><circle cx="8" cy="6.5" r="1.6"/></svg></span>Valencia · Carnet B y coche propio</li>
+        </ul>
+
+        <section class="about">
+          <h2 class="sr-heading">Perfil</h2>
+          <p>Soy Jose Manuel, desarrollador Full Stack junior de Valencia. Hago el bootcamp Full Stack Developer de The Bridge desde septiembre de 2026 y lo termino el 17 de diciembre.</p>
+          <p>Construyo webs con React y TypeScript y APIs con Node.js, NestJS y PostgreSQL. En Furniro, la tienda que hacemos entre toda la clase, me encargué del carrito, con sus tests.</p>
+          <p>Busco prácticas o un primer empleo presencial en Valencia. Aprendo rápido, soy puntual y constante.</p>
+        </section>
+
+        <section class="langs">
+          <h2>Idiomas <span>Languages</span></h2>
+          <p>Español <b>nativo</b> · Valenciano <b>nativo</b> · Inglés <b>intermedio</b></p>
+        </section>
+      </div>
+
+      <!-- RIGHT: education, projects, skills -->
+      <div class="col-right">
+        <section>
+          <h2>Formación <span>Education</span></h2>
+          <ol class="education">
+            <li>
+              <p class="year" aria-hidden="true"><span>20</span><span>26</span></p>
+              <div><h3>Full Stack Developer</h3><p class="where">Bootcamp · The Bridge, Valencia</p><p class="when">sep. 2026 – dic. 2026</p></div>
+            </li>
+            <li>
+              <p class="year" aria-hidden="true"><span>20</span><span>24</span></p>
+              <div><h3>Bachillerato de Ciencias Sociales y Economía</h3><p class="where">IES Benimamet</p><p class="when">2021 – 2024</p></div>
+            </li>
+            <li>
+              <p class="year" aria-hidden="true"><span>20</span><span>21</span></p>
+              <div><h3>Educación Secundaria Obligatoria</h3><p class="where">Colegio El Ave María</p><p class="when">2017 – 2021</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>Proyectos <span>Projects</span></h2>
+          <article class="project">
+            <h3>Furniro <span>/ En equipo</span></h3>
+            <p class="where">Tienda online del bootcamp · mi parte: el carrito</p>
+            <p>Tienda y backoffice de toda la clase con Jira, pull requests revisados, SonarQube Cloud y CI/CD. Hice el carrito: control de stock, cantidades, quitar productos y resumen con IVA y envío, con su endpoint en NestJS y sus tests.</p>
+            <p class="stack">React · Redux Toolkit · NestJS · Vitest · <a href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas">mis pull requests</a></p>
+          </article>
+          <article class="project">
+            <h3>Rastro <span>/ Web y API</span></h3>
+            <p class="where">Compraventa de segunda mano</p>
+            <p>Web con filtros, ficha del anuncio y formulario para publicar, conectada a mi propia API REST con Express y MongoDB.</p>
+            <p class="stack">React · TypeScript · Express · MongoDB · <a href="https://rastro-jbalaguer.netlify.app">rastro-jbalaguer.netlify.app</a></p>
+          </article>
+          <article class="project">
+            <h3>FitVal <span>/ API REST</span></h3>
+            <p class="where">API para un gimnasio</p>
+            <p>Planes, clases, login con JWT y permisos por rol. Swagger, tests e2e y lint en cada pull request.</p>
+            <p class="stack">NestJS · PostgreSQL · JWT · <a href="https://api-gimnasio-fitval.onrender.com/docs">demo en Swagger</a></p>
+          </article>
+          <article class="project">
+            <h3>Portfolio <span>/ Personal</span></h3>
+            <p class="where">jbalaguersalas.github.io</p>
+            <p>Web sin frameworks con canvas y GSAP, usable con teclado. GitHub Actions mantiene despiertas las APIs de Render.</p>
+            <p class="stack">HTML · CSS · JavaScript · GSAP</p>
+          </article>
+        </section>
+
+        <section class="skills-section">
+          <h2>Habilidades <span>Skills</span></h2>
+          <div class="skills">
+            <span class="bracket bracket-skills" aria-hidden="true"></span>
+            <ul class="tiles">
+              <li><b aria-hidden="true">Re</b><i aria-hidden="true">Front</i><span>React</span></li>
+              <li><b aria-hidden="true">Ts</b><i aria-hidden="true">Front</i><span>TypeScript</span></li>
+              <li><b aria-hidden="true">Nd</b><i aria-hidden="true">Back</i><span>Node.js</span></li>
+              <li><b aria-hidden="true">Ns</b><i aria-hidden="true">Back</i><span>NestJS</span></li>
+              <li><b aria-hidden="true">Pg</b><i aria-hidden="true">Datos</i><span>PostgreSQL</span></li>
+              <li><b aria-hidden="true">Mg</b><i aria-hidden="true">Datos</i><span>MongoDB</span></li>
+            </ul>
+            <p class="more">También: Redux Toolkit, Express, JWT, Swagger, SQL, Vitest, Testing Library, Git, GitHub Actions, Docker, Jira</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="signature" aria-hidden="true">
+      <span>Jose Manuel</span>
+      <b>Shema</b>
+      <span>Balaguer Salas</span>
+    </footer>
+  </main>
+</body>
+</html>

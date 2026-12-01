@@ -3,26 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shema · Desarrollador Full Stack junior</title>
-  <meta name="description" content="Shema, desarrollador Full Stack junior. Webs con React y APIs con Node, NestJS y PostgreSQL, con demo y código en GitHub.">
+  <title>Shema · Desarrollador Full Stack junior en Valencia</title>
+  <meta name="description" content="Desarrollador Full Stack junior en Valencia. React, NestJS y PostgreSQL. Busco prácticas o mi primer empleo. Proyectos con demo y código.">
+  <meta name="author" content="Shema">
   <link rel="canonical" href="https://jbalaguersalas.github.io/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
   <meta property="og:url" content="https://jbalaguersalas.github.io/">
   <meta property="og:title" content="Shema · Desarrollador Full Stack junior">
-  <meta property="og:description" content="Proyectos con React, Node, NestJS y PostgreSQL hechos en el bootcamp de The Bridge, con demo y código.">
-  <meta property="og:image" content="https://jbalaguersalas.github.io/avatar.jpg">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:description" content="React, NestJS y PostgreSQL. Busco prácticas o mi primer empleo en Valencia. Proyectos con demo y código.">
+  <meta property="og:image" content="https://jbalaguersalas.github.io/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0d0c0b">
-  <link rel="icon" href="avatar.jpg">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="avatar.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Shema",
+    "jobTitle": "Desarrollador Full Stack junior",
+    "url": "https://jbalaguersalas.github.io/",
+    "email": "mailto:paysecuredev@protonmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Valencia", "addressCountry": "ES" },
+    "knowsAbout": ["React", "TypeScript", "Node.js", "NestJS", "Express", "PostgreSQL", "MongoDB", "Docker"],
+    "sameAs": ["https://github.com/jbalaguersalas"]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Newsreader:opsz,wght@6..72,300;6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- Hide the hero until script.js is ready; if it never gets there, show everything after 4s -->
-  <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("ready"))h.classList.remove("js");},4000);</script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <!-- Hide the hero until script.js is ready; if it never gets there, show everything after 2s -->
+  <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("ready"))h.classList.remove("js");},2000);</script>
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/lenis.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -34,10 +54,14 @@
     <a class="brand" href="#inicio" aria-label="Inicio">Shema</a>
     <nav class="navbar-links" aria-label="Secciones">
       <a href="#proyectos">Proyectos</a>
-      <a href="#recorrido">Recorrido</a>
+      <a href="#sobre-mi">Sobre mí</a>
+      <a class="nav-optional" href="#recorrido">Recorrido</a>
       <a href="#contacto">Contacto</a>
     </nav>
-    <a class="pill pill-cream" href="https://github.com/jbalaguersalas" target="_blank" rel="noopener">GitHub</a>
+    <div class="navbar-actions">
+      <a class="pill pill-outline" href="https://github.com/jbalaguersalas" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill pill-cream" href="cv/CV-Shema-Full-Stack-Junior.pdf" download>Descargar CV</a>
+    </div>
   </header>
 
   <main id="inicio">
@@ -46,12 +70,12 @@
     <section class="hero">
       <div class="hero-photo" aria-hidden="true">
         <div class="hero-photo-inner">
-          <img class="photo-base" src="avatar.jpg" alt="" width="628" height="600">
+          <img class="photo-base" src="avatar.jpg" alt="" width="628" height="600" fetchpriority="high">
           <img class="photo-light" src="avatar.jpg" alt="" width="628" height="600">
         </div>
       </div>
       <div class="grain" aria-hidden="true"></div>
-      <h1 class="hero-name" aria-label="Shema, desarrollador Full Stack junior">
+      <h1 class="hero-name" aria-label="Shema, desarrollador Full Stack junior en Valencia">
         <span class="letter" aria-hidden="true"><span class="letter-inner">S</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">h</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">e</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">m</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">a</span></span>
       </h1>
       <div class="hero-row">
@@ -59,13 +83,16 @@
         <i aria-hidden="true"></i>
         <p>Full Stack</p>
         <i aria-hidden="true"></i>
-        <p>The Bridge 2026</p>
+        <p>Valencia</p>
       </div>
       <div class="hero-footer">
-        <p class="lede">Desarrollador Full Stack junior. Me estoy formando en el bootcamp de The Bridge.</p>
+        <div class="hero-intro">
+          <p class="signal"><i aria-hidden="true"></i>Busco prácticas o primer empleo en Valencia</p>
+          <p class="lede">Hago webs con React y APIs con NestJS y PostgreSQL. Me formo en el bootcamp Full Stack de The Bridge.</p>
+        </div>
         <div class="actions">
           <a class="pill pill-cream" href="#proyectos">Ver mis proyectos</a>
-          <a class="pill pill-outline" href="#contacto">Escribirme</a>
+          <a class="pill pill-outline" href="cv/CV-Shema-Full-Stack-Junior.pdf" download>Descargar CV <span class="pill-note">PDF</span></a>
         </div>
       </div>
     </section>
@@ -75,10 +102,10 @@
       <canvas id="ascii"></canvas>
     </div>
 
-    <!-- ABOUT: bento of four cards -->
-    <section class="about">
-      <h2 class="serif about-title">Hago webs con React y APIs con NestJS</h2>
-      <p class="about-text">Estoy en el bootcamp Full Stack de The Bridge. Debajo tienes mis proyectos, con su demo y su código.</p>
+    <!-- AT A GLANCE: bento of four cards -->
+    <section class="about" aria-labelledby="about-title">
+      <h2 class="serif about-title" id="about-title">Hago webs con React y APIs con NestJS</h2>
+      <p class="about-text">Estoy en el bootcamp Full Stack de The Bridge desde septiembre de 2026. Debajo tienes lo que he construido, con su código y, si la tiene, su demo.</p>
       <div class="bento">
 
         <article class="card card-level">
@@ -87,7 +114,7 @@
             <p class="status"><i aria-hidden="true"></i>Aprendiendo</p>
           </div>
           <p class="card-value">Junior</p>
-          <p class="card-note">Tres meses de bootcamp Full Stack en The Bridge, con proyectos desplegados y trabajo en equipo.</p>
+          <p class="card-note">En el bootcamp Full Stack desde septiembre, con proyectos desplegados y trabajo en equipo.</p>
           <ol class="months" aria-label="Meses en el bootcamp">
             <li class="done"><span>Sep</span></li>
             <li class="done"><span>Oct</span></li>
@@ -96,12 +123,12 @@
           </ol>
           <div class="now-box">
             <p>Ahora estoy con</p>
-            <p class="now-topic">Furniro, una tienda en equipo</p>
+            <p class="now-topic">El carrito de Furniro, una tienda en equipo</p>
             <p class="now-tech">React · Redux Toolkit · NestJS · Jira</p>
           </div>
           <dl class="card-stats">
-            <div><dt>Meses en The Bridge</dt><dd data-count="3">3</dd></div>
-            <div><dt>Proyectos en esta web</dt><dd data-count="10">10</dd></div>
+            <div><dt>Proyectos</dt><dd data-count="5">5</dd></div>
+            <div><dt>Prácticas de clase</dt><dd data-count="5">5</dd></div>
             <div><dt>Proyectos desplegados</dt><dd data-count="3">3</dd></div>
           </dl>
         </article>
@@ -109,17 +136,17 @@
         <article class="card card-tech">
           <div class="card-header">
             <p class="card-label">He practicado</p>
-            <p class="card-hint">Pulsa una para ver sus prácticas</p>
+            <p class="card-hint">Pulsa una para ver sus proyectos</p>
           </div>
           <div class="split">
             <p class="split-bar" aria-hidden="true"><span style="--n:5"></span><span style="--n:3"></span><span style="--n:2"></span></p>
-            <p class="split-legend">Mis 10 proyectos: <span><i></i>5 frontend</span> <span><i></i>3 backend</span> <span><i></i>2 de JS y TS</span></p>
+            <p class="split-legend">En esta web: <span><i></i>5 frontend</span> <span><i></i>3 backend</span> <span><i></i>2 de JS y TS</span></p>
           </div>
           <div class="tech-groups">
             <div class="tech-group"><b>Frontend</b><p><button type="button" class="tech">React</button><button type="button" class="tech">HTML</button><button type="button" class="tech">CSS</button><button type="button" class="tech">JavaScript</button><button type="button" class="tech">TypeScript</button></p></div>
             <div class="tech-group"><b>Backend</b><p><button type="button" class="tech">Node.js</button><button type="button" class="tech">NestJS</button><button type="button" class="tech">Express</button><button type="button" class="tech">JWT</button></p></div>
             <div class="tech-group"><b>Datos</b><p><button type="button" class="tech">SQL</button><button type="button" class="tech">PostgreSQL</button><button type="button" class="tech">MongoDB</button></p></div>
-            <div class="tech-group"><b>Flujo</b><p><button type="button" class="tech">Git</button><button type="button" class="tech">Docker</button><button type="button" class="tech">GitHub Actions</button></p></div>
+            <div class="tech-group"><b>Flujo</b><p><button type="button" class="tech">Git</button><button type="button" class="tech">Docker</button><button type="button" class="tech">Vitest</button><button type="button" class="tech">GitHub Actions</button></p></div>
           </div>
         </article>
 
@@ -137,10 +164,10 @@
         </article>
 
         <article class="card card-learn">
-          <p class="card-label">Aprendo con</p>
+          <p class="card-label">Cómo trabajo</p>
           <ul class="card-list">
-            <li><span class="icon" aria-hidden="true">{ }</span><div><b>El bootcamp</b> Full Stack de The Bridge, con prácticas cada semana.</div></li>
-            <li><span class="icon" aria-hidden="true">✦</span><div><b>La IA</b> me explica los errores y me ayuda cuando me atasco.</div></li>
+            <li><span class="icon" aria-hidden="true">PR</span><div><b>En equipo</b> Tareas en Jira, una rama por tarea y pull requests revisados en Furniro.</div></li>
+            <li><span class="icon" aria-hidden="true">✓</span><div><b>Con tests</b> Mi parte del carrito lleva sus tests con Vitest y Testing Library.</div></li>
           </ul>
         </article>
 
@@ -150,22 +177,48 @@
     <!-- PROJECTS -->
     <section id="proyectos" class="section">
       <div class="section-header">
-        <h2 class="serif">Mis proyectos del bootcamp</h2>
-        <p>Arriba, mis proyectos más completos. Debajo, más prácticas y ejercicios de clase.</p>
+        <h2 class="serif">Lo que he construido</h2>
+        <p>Arriba, lo más completo: la tienda que hacemos en equipo, una web con su propia API y dos APIs con NestJS. Debajo, prácticas y ejercicios de clase.</p>
       </div>
 
       <!-- The counters inside <sup> are recalculated by script.js -->
       <div class="filters" role="group" aria-label="Filtrar proyectos">
         <button class="filter is-active" data-filter="all" aria-pressed="true">Todos <sup>10</sup></button>
         <button class="filter" data-filter="frontend" aria-pressed="false">Frontend <sup>5</sup></button>
-        <button class="filter" data-filter="javascript" aria-pressed="false">JavaScript <sup>2</sup></button>
-        <button class="filter" data-filter="typescript" aria-pressed="false">TypeScript <sup>6</sup></button>
         <button class="filter" data-filter="backend" aria-pressed="false">Backend <sup>3</sup></button>
+        <button class="filter" data-filter="typescript" aria-pressed="false">TypeScript <sup>6</sup></button>
+        <button class="filter" data-filter="javascript" aria-pressed="false">JavaScript <sup>2</sup></button>
         <span class="filter-underline" aria-hidden="true"></span>
       </div>
 
-      <p class="grid-title"><span>Proyectos destacados</span><i aria-hidden="true"></i><span class="grid-note">Lo más completo que he hecho</span></p>
+      <p class="grid-title"><span>Proyectos destacados</span><i aria-hidden="true"></i></p>
       <div class="grid">
+
+        <article class="project full has-demo" data-tags="frontend typescript">
+          <div class="panel" aria-hidden="true">
+            <p class="panel-header">// redux toolkit · mi carrito en furniro</p>
+<pre><span class="c-lavender">export function</span> getAddToCartError(items, item) {
+  <span class="c-lavender">const</span> line = items.find((l) =&gt; l.productId === item.productId);
+  <span class="c-lavender">const</span> inCart = line?.quantity ?? <span class="c-cream">0</span>;
+  <span class="c-lavender">if</span> (inCart + item.quantity &gt; item.stock)
+    <span class="c-lavender">return</span> <span class="c-cream">`Solo quedan ${item.stock} unidades`</span>;
+  <span class="c-lavender">return</span> <span class="c-lavender">null</span>; <span class="c-muted">// hay stock: se puede añadir</span>
+}</pre>
+            <span class="panel-badge panel-badge-team">En equipo</span>
+          </div>
+          <div class="project-body">
+            <h3><a class="project-link" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas" target="_blank" rel="noopener">Furniro: tienda de muebles en equipo</a></h3>
+            <p>La hacemos entre toda la clase: tienda y backoffice en React, API en NestJS y PostgreSQL. Cada tarea sale de Jira, va en su rama y entra con un pull request revisado, Sonar y despliegue automático. Yo me encargué del carrito, con sus tests:</p>
+            <ul class="task-list">
+              <li><b>FUR-36</b>Añadir al carrito con control de stock</li>
+              <li><b>FUR-37</b>Cambiar la cantidad, con el IVA de cada producto</li>
+              <li><b>FUR-38</b>Quitar productos del carrito</li>
+              <li><b>FUR-39</b>Resumen con totales y el endpoint de gastos de envío</li>
+            </ul>
+            <p class="chips"><span>React</span><span>TypeScript</span><span>Redux Toolkit</span><span>NestJS</span><span>Vitest</span><span>Jira</span></p>
+            <p class="project-buttons"><a class="btn-demo" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas" target="_blank" rel="noopener">Mis pull requests <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack" target="_blank" rel="noopener">Repo del equipo</a></p>
+          </div>
+        </article>
 
         <article class="project wide has-demo" data-tags="frontend typescript">
           <div class="panel panel-shot" aria-hidden="true">
@@ -174,13 +227,30 @@
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://rastro-jbalaguer.netlify.app" target="_blank" rel="noopener">Rastro: web de segunda mano</a></h3>
-            <p>Web de compraventa hecha con React y TypeScript, conectada a mi API de Express y MongoDB. Tiene listado con filtros por categoría, ciudad y precio, ficha del anuncio como comprador o vendedor, y formulario para publicar. La primera versión iba con json-server.</p>
+            <p>Web de compraventa con React y TypeScript, conectada a mi API de Express y MongoDB. Tiene listado con filtros por categoría, ciudad y precio, ficha del anuncio como comprador o vendedor, y formulario para publicar.</p>
             <p class="chips"><span>React</span><span>TypeScript</span><span>Redux Toolkit</span><span>React Router</span><span>Netlify</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://rastro-jbalaguer.netlify.app" target="_blank" rel="noopener">Ver demo <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/jbalaguersalas/Rastro-con-React" target="_blank" rel="noopener">Código</a></p>
           </div>
         </article>
 
-        <article class="project has-demo" data-tags="backend typescript" data-wake-url="https://api-gimnasio-fitval.onrender.com/api/v1/health">
+        <article class="project has-demo" data-tags="backend typescript" data-wake-url="https://api-rastro-lo94.onrender.com/api/health">
+          <div class="panel" aria-hidden="true">
+            <p class="panel-header">// git</p>
+<pre>main
+├─ <span class="c-lavender">feature/create-listing</span>
+└─ <span class="c-lavender">feature/offers</span>
+   <span class="c-muted">pull request a main</span></pre>
+            <span class="panel-badge">En línea</span>
+          </div>
+          <div class="project-body">
+            <h3><a class="project-link" href="https://api-rastro-lo94.onrender.com/api/listings" target="_blank" rel="noopener">API Rastro</a></h3>
+            <p>La API que usa la web de Rastro: anuncios y ofertas con Express y MongoDB. Cada parte fue en su rama, con pull request.</p>
+            <p class="chips"><span>Express</span><span>TypeScript</span><span>MongoDB</span></p>
+            <p class="project-buttons"><a class="btn-demo" href="https://api-rastro-lo94.onrender.com/api/listings" target="_blank" rel="noopener">Ver los datos <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/jbalaguersalas/api-rastro" target="_blank" rel="noopener">Código</a></p>
+          </div>
+        </article>
+
+        <article class="project wide has-demo" data-tags="backend typescript" data-wake-url="https://api-gimnasio-fitval.onrender.com/api/v1/health">
           <div class="panel" aria-hidden="true">
             <p class="panel-header">// nestjs</p>
 <pre><span class="c-lavender">@Delete</span>(<span class="c-cream">':id'</span>)
@@ -198,23 +268,6 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
         </article>
 
-        <article class="project has-demo" data-tags="backend typescript" data-wake-url="https://api-rastro-lo94.onrender.com/api/health">
-          <div class="panel" aria-hidden="true">
-            <p class="panel-header">// git</p>
-<pre>main
-├─ <span class="c-lavender">feature/create-listing</span>
-└─ <span class="c-lavender">feature/offers</span>
-   <span class="c-muted">pull request a main</span></pre>
-            <span class="panel-badge">En línea</span>
-          </div>
-          <div class="project-body">
-            <h3><a class="project-link" href="https://api-rastro-lo94.onrender.com/api/listings" target="_blank" rel="noopener">API Rastro</a></h3>
-            <p>La API que usa la web de Rastro: anuncios y ofertas. Trabajé cada parte en su rama con pull requests.</p>
-            <p class="chips"><span>Express</span><span>TypeScript</span><span>MongoDB</span></p>
-            <p class="project-buttons"><a class="btn-demo" href="https://api-rastro-lo94.onrender.com/api/listings" target="_blank" rel="noopener">Ver los datos <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/jbalaguersalas/api-rastro" target="_blank" rel="noopener">Código</a></p>
-          </div>
-        </article>
-
         <a class="project" data-tags="backend typescript" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">
           <div class="panel" aria-hidden="true">
             <p class="panel-header">// postgresql</p>
@@ -225,29 +278,10 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
           <div class="project-body">
             <h3>Libros y pedidos</h3>
-            <p>API con NestJS y PostgreSQL. Partí del código que hicimos en clase con el profesor y le añadí los pedidos y los ejercicios del tema.</p>
+            <p>API con NestJS y PostgreSQL. Partí del código que hicimos en clase y le añadí los pedidos, con transacciones para el stock.</p>
             <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>Supabase</span></p>
           </div>
         </a>
-
-        <article class="project has-demo" data-tags="frontend typescript">
-          <div class="panel" aria-hidden="true">
-            <p class="panel-header">// redux toolkit · carrito</p>
-<pre><span class="c-lavender">itemAdded</span>: (state, action) =&gt; {
-  <span class="c-lavender">if</span> (getAddToCartError(
-      state.items, item))
-    <span class="c-lavender">return</span> state; <span class="c-muted">// sin stock</span>
-  <span class="c-muted">// si ya está, sumo la cantidad</span>
-}</pre>
-            <span class="panel-badge panel-badge-team">En equipo</span>
-          </div>
-          <div class="project-body">
-            <h3><a class="project-link" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pull/37" target="_blank" rel="noopener">Furniro: tienda de muebles</a></h3>
-            <p>Proyecto en equipo de todo el bootcamp, con tareas en Jira y revisión de pull requests: tienda en React, backoffice y API en NestJS. Yo hice añadir al carrito con control de stock y la página del carrito con IVA y totales, con sus tests.</p>
-            <p class="chips"><span>React</span><span>TypeScript</span><span>Redux Toolkit</span><span>Tests</span></p>
-            <p class="project-buttons"><a class="btn-demo" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pull/37" target="_blank" rel="noopener">Mi pull request <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack" target="_blank" rel="noopener">Repo del equipo</a></p>
-          </div>
-        </article>
 
       </div>
 
@@ -281,7 +315,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
           <div class="project-body">
             <h3>Varita mágica</h3>
-            <p>Ejercicio de DOM: al pasar el ratón o hacer click sobre una página, cambian las imágenes y los colores.</p>
+            <p>Ejercicio de DOM: al pasar el ratón o hacer clic sobre una página, cambian las imágenes y los colores.</p>
             <p class="chips"><span>JavaScript</span><span>Eventos</span></p>
           </div>
         </a>
@@ -317,7 +351,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
           <div class="project-body">
             <h3>Maqueta de Figma en Docker</h3>
-            <p>Pasar a HTML y CSS el diseño de Figma de un portfolio, empezando por móvil, y servirlo en un contenedor de Docker con nginx.</p>
+            <p>El diseño de Figma de un portfolio pasado a HTML y CSS, empezando por móvil, y servido en un contenedor de Docker con nginx.</p>
             <p class="chips"><span>HTML</span><span>CSS</span><span>Docker</span></p>
           </div>
         </a>
@@ -327,10 +361,74 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
       <a class="pill pill-outline all-repos" href="https://github.com/jbalaguersalas?tab=repositories" target="_blank" rel="noopener">Ver todos mis repositorios en GitHub</a>
     </section>
 
+    <!-- ABOUT ME: who I am and what I'm looking for, with a case file of education and languages -->
+    <section id="sobre-mi" class="section profile">
+      <div class="profile-intro">
+        <h2 class="serif">Quién soy y qué busco</h2>
+        <div class="profile-text">
+          <p>Vivo en Valencia. Vengo del Bachillerato de Ciencias Sociales y Economía y desde septiembre de 2026 hago el bootcamp Full Stack Developer de The Bridge, que termino el 17 de diciembre.</p>
+          <p>Allí he construido los proyectos que ves arriba. El más grande es Furniro, una tienda que hacemos entre toda la clase con tareas en Jira, revisión de código y despliegue automático. Yo me encargué del carrito, con sus tests.</p>
+          <p>Aprendo rápido, soy puntual y constante.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Busco</dt><dd>Prácticas o primer empleo</dd></div>
+          <div><dt>Puesto</dt><dd>Desarrollador Full Stack junior</dd></div>
+          <div><dt>Modalidad</dt><dd>Presencial en Valencia</dd></div>
+          <div><dt>Disponible</dt><dd>Al terminar el bootcamp, el 17 de diciembre</dd></div>
+        </dl>
+        <div class="actions">
+          <a class="pill pill-cream" href="cv/CV-Shema-Full-Stack-Junior.pdf" download>Descargar CV <span class="pill-note">PDF</span></a>
+          <a class="pill pill-outline" href="#contacto">Escribirme</a>
+        </div>
+      </div>
+
+      <article class="dossier" aria-labelledby="dossier-label">
+        <span class="dossier-scan" aria-hidden="true"></span>
+        <header class="dossier-head">
+          <p id="dossier-label">Ficha</p>
+          <p class="dossier-status"><i aria-hidden="true"></i>Disponible en diciembre</p>
+        </header>
+
+        <h3 class="dossier-title">Formación</h3>
+        <ol class="dossier-timeline">
+          <li class="is-current">
+            <p class="dossier-when">sep – dic 2026</p>
+            <p class="dossier-what">Full Stack Developer</p>
+            <p class="dossier-where">Bootcamp · The Bridge, Valencia</p>
+          </li>
+          <li>
+            <p class="dossier-when">2021 – 2024</p>
+            <p class="dossier-what">Bachillerato de Ciencias Sociales y Economía</p>
+            <p class="dossier-where">IES Benimamet</p>
+          </li>
+          <li>
+            <p class="dossier-when">2017 – 2021</p>
+            <p class="dossier-what">Educación Secundaria (ESO)</p>
+            <p class="dossier-where">Colegio El Ave María</p>
+          </li>
+        </ol>
+
+        <div class="dossier-cols">
+          <div>
+            <h3 class="dossier-title">Idiomas</h3>
+            <dl class="dossier-langs">
+              <div><dt>Español</dt><dd>Nativo</dd></div>
+              <div><dt>Valenciano</dt><dd>Nativo</dd></div>
+              <div><dt>Inglés</dt><dd>Intermedio</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3 class="dossier-title">Otros datos</h3>
+            <p class="dossier-extra">Carnet B y coche propio</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
     <!-- TIMELINE: one row per month -->
     <section id="recorrido" class="section timeline">
       <div class="timeline-aside">
-        <h2 class="serif">Mis tres meses en The Bridge</h2>
+        <h2 class="serif">Mi paso por The Bridge</h2>
         <p>Lo que he ido aprendiendo, mes a mes.</p>
       </div>
       <ol class="timeline-list">
@@ -346,7 +444,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           <p class="timeline-date"><b>Oct</b> 2026</p>
           <div>
             <h3>JavaScript, DOM y TypeScript</h3>
-            <p>map, filter y reduce, peticiones con async/await y ejercicios que había que hacer pasar los tests de Jasmine que nos daban. Al final del mes metí una web en Docker.</p>
+            <p>map, filter y reduce, peticiones con async/await y ejercicios que tenían que pasar los tests de Jasmine que nos daban. Al final del mes metí una web en Docker.</p>
             <p class="chips"><span>JavaScript</span><span>TypeScript</span><span>Docker</span></p>
           </div>
         </li>
@@ -362,30 +460,31 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           <p class="timeline-date"><b>Ahora</b></p>
           <div>
             <h3>React y proyectos completos</h3>
-            <p>React con Redux Toolkit: la web de Rastro, conectada a mi propia API. Y ahora Furniro, una tienda de muebles que hacemos entre toda la clase con Jira y pull requests.</p>
+            <p>React con Redux Toolkit: la web de Rastro, conectada a mi propia API. Y Furniro, la tienda que hacemos entre toda la clase, donde llevo el carrito.</p>
           </div>
         </li>
       </ol>
     </section>
 
-    <!-- TOOLS: dashed grid -->
-    <section class="section">
+    <!-- STACK: dashed grid -->
+    <section class="section" aria-labelledby="stack-title">
       <div class="section-header">
-        <h2 class="serif">Lo que he tocado en el bootcamp</h2>
+        <h2 class="serif" id="stack-title">Con qué trabajo</h2>
+        <p>Lo que he usado en el bootcamp y en mis proyectos.</p>
       </div>
       <div class="tools">
         <p class="tools-group">Frontend</p>
-        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>TypeScript</span>
+        <span>React</span><span>TypeScript</span><span>Redux Toolkit</span><span>HTML y CSS</span>
         <p class="tools-group">Backend</p>
         <span>Node.js</span><span>NestJS</span><span>Express</span><span>JWT</span>
         <p class="tools-group">Datos</p>
         <span>PostgreSQL</span><span>MongoDB</span><span>Supabase</span><span>SQL</span>
+        <p class="tools-group">Calidad</p>
+        <span>Vitest</span><span>Testing Library</span><span>ESLint y Prettier</span><span>SonarQube Cloud</span>
         <p class="tools-group">Flujo</p>
-        <span>Git y GitHub</span><span>GitHub Actions</span><span>Docker</span><span>Postman</span>
-        <p class="tools-group">React</p>
-        <span>React</span><span>Redux Toolkit</span><span>React Router</span><span>Vite</span>
+        <span>Git y GitHub</span><span>GitHub Actions</span><span>Docker</span><span>Jira</span>
         <p class="tools-group">Y además</p>
-        <span class="tools-wide">IA para aprender</span>
+        <span>Vite</span><span>Postman</span><span>Swagger</span><span>Netlify y Render</span>
       </div>
     </section>
 
@@ -393,10 +492,11 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
     <section id="contacto" class="contact">
       <div class="contact-inner">
         <h2 class="contact-title" aria-label="¿Hablamos?"><span aria-hidden="true">¿</span><span aria-hidden="true">H</span><span aria-hidden="true">a</span><span aria-hidden="true">b</span><span aria-hidden="true">l</span><span aria-hidden="true">a</span><span aria-hidden="true">m</span><span aria-hidden="true">o</span><span aria-hidden="true">s</span><span aria-hidden="true">?</span></h2>
-        <p>Si quieres comentarme algo sobre mis proyectos, mándame un correo.</p>
+        <p>Busco prácticas o mi primer empleo como desarrollador Full Stack, presencial en Valencia. Si tienes un puesto o quieres preguntarme por un proyecto, escríbeme.</p>
         <div class="actions">
           <a class="pill pill-dark" href="mailto:paysecuredev@protonmail.com">paysecuredev@protonmail.com</a>
           <button class="pill pill-outline-dark" id="copy-email" type="button">Copiar correo</button>
+          <a class="pill pill-outline-dark" href="cv/CV-Shema-Full-Stack-Junior.pdf" download>Descargar CV</a>
         </div>
         <p class="notice" id="notice" role="status" aria-live="polite"></p>
       </div>
@@ -410,11 +510,14 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
       <div class="footer-col">
         <p class="mono">Secciones</p>
         <a href="#proyectos">Proyectos</a>
+        <a href="#sobre-mi">Sobre mí</a>
         <a href="#recorrido">Recorrido</a>
         <a href="#contacto">Contacto</a>
       </div>
       <div class="footer-col">
-        <p class="mono">Código</p>
+        <p class="mono">Enlaces</p>
+        <a href="cv/CV-Shema-Full-Stack-Junior.pdf" download>Currículum en PDF</a>
+        <a href="cv/CV-Shema-Full-Stack-Junior-ATS.pdf" download>Currículum en formato simple (ATS)</a>
         <a href="https://github.com/jbalaguersalas" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/jbalaguersalas/jbalaguersalas.github.io" target="_blank" rel="noopener">Código de esta web</a>
       </div>
