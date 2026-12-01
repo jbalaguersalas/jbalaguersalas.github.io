@@ -9,7 +9,7 @@
 //   { "phone": "+34 ...", "photo": "foto.jpg" }
 // "photo" goes in the private ATS CV; the designed CV already shows cv/foto.png.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -50,8 +50,19 @@ function buildPrivateCvs() {
   }
 }
 
+// Edge prints to a temp file first: it fails silently if the target is locked (a PDF
+// left open in a viewer), so the copy is what reports that error
 function printPdf(html, pdf) {
-  runEdge("--no-pdf-header-footer", `--print-to-pdf=${pdf}`, pathToFileURL(html).href);
+  const temp = join(tmpdir(), `portfolio-build-${Date.now()}.pdf`);
+  runEdge("--no-pdf-header-footer", `--print-to-pdf=${temp}`, pathToFileURL(html).href);
+  if (!existsSync(temp)) throw new Error(`Edge did not print ${html}`);
+  try {
+    copyFileSync(temp, pdf);
+  } catch (error) {
+    throw new Error(`Cannot write ${pdf}. Close it if it is open in a PDF viewer or browser tab. (${error.code})`);
+  } finally {
+    rmSync(temp, { force: true });
+  }
   console.log("PDF:", pdf);
 }
 
