@@ -93,3 +93,5 @@ a { color: inherit; }
 .side .print-qr span { white-space: nowrap; overflow-wrap: normal; font-size: 5.8pt; }
 .side .print-qr img { width: 14mm; }
 @media print { .grain { display: none; } }
+.foot .print-qr span { white-space: nowrap; }
+.foot > span:last-child { white-space: nowrap; }

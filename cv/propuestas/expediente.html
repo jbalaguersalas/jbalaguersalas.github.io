@@ -10,42 +10,42 @@
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="ficha.css">
   <style>
-    .page { background: var(--noir); padding: 15mm 8mm 8mm; }
-    .folder { position: relative; height: 100%; border-radius: 0 4mm 4mm 4mm; padding: 8mm 9mm 7mm; display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 4.5mm; }
+    .page { background: var(--noir); padding: 17mm 11mm 11mm; }
+    .folder { position: relative; height: 100%; border-radius: 0 4mm 4mm 4mm; padding: 10mm 12mm 8mm; display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 4.2mm; }
     .tab { position: absolute; left: 0; bottom: 100%; padding: 2.6mm 6mm 2mm; border-radius: 3mm 3mm 0 0; font: 500 7.4pt/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
     .tab b { font-weight: 500; color: var(--lav-ink); }
 
     /* The form: numbered fields in ruled cells */
-    .form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 30mm; border-top: 2px solid var(--rule-strong); border-left: 1px solid var(--ink); }
-    .form > div { position: relative; min-width: 0; padding: 2mm 2.6mm 2.4mm; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+    .form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 23mm; border-top: 2px solid var(--rule-strong); border-left: 1px solid var(--ink); }
+    .form > div { position: relative; min-width: 0; padding: 1.6mm 2.4mm 1.8mm; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
     .form dt { display: flex; gap: 1.6mm; }
     .form dt span { color: var(--lav-ink); }
-    .form dd { margin: 1.2mm 0 0; font: 500 9.4pt/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .form dd { margin: 1mm 0 0; font: 500 9pt/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .form .contact-row { grid-column: span 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
-    .form .contact-row > div { padding: 2mm 2.6mm 2.4mm; border-left: 1px solid var(--ink); min-width: 0; }
+    .form .contact-row > div { padding: 1.6mm 2.4mm 1.8mm; border-left: 1px solid var(--ink); min-width: 0; }
     .form .contact-row > div:first-child { border-left: 0; }
     .form dd a { text-decoration: none; }
-    .form .big dd { font: 700 19pt/1 var(--sans); letter-spacing: -0.035em; }
+    .form .big dd { font: 700 16pt/1 var(--sans); letter-spacing: -0.035em; }
     .form .wide { grid-column: span 4; }
     .form .photo-cell { grid-column: 5; grid-row: 1 / span 3; padding: 0; }
     .form .photo-cell img { width: 100%; height: 100%; }
-    .form .role dd { font: italic 300 12pt/1.2 var(--serif); }
+    .form .role dd { font: italic 300 11pt/1.2 var(--serif); }
 
     .report { display: grid; grid-template-columns: 24mm minmax(0, 1fr); gap: 4mm; }
-    .report p:last-child { font: 400 10.8pt/1.45 var(--serif); }
+    .report p:last-child { font: 400 10.4pt/1.45 var(--serif); }
 
     /* Evidence: one tag per project */
-    .evidence { display: grid; gap: 3mm; }
-    .piece { display: grid; grid-template-columns: 24mm minmax(0, 1fr); gap: 4mm; padding-bottom: 3mm; border-bottom: 1px dashed var(--rule); }
+    .evidence { display: grid; gap: 2.8mm; }
+    .piece { display: grid; grid-template-columns: 22mm minmax(0, 1fr); gap: 4mm; padding-bottom: 2.8mm; border-bottom: 1px dashed var(--rule); }
     .piece:last-child { border-bottom: 0; padding-bottom: 0; }
     .tag { align-self: start; padding: 2.2mm 2.4mm; border-radius: 1.5mm; background: var(--noir); color: var(--cream); }
-    .tag b { display: block; font: 500 13pt/1 var(--mono); letter-spacing: -0.02em; }
+    .tag b { display: block; font: 500 11.5pt/1 var(--mono); letter-spacing: -0.02em; }
     .tag span { display: block; margin-top: 1.4mm; font: 400 6.6pt/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
     .tag span.live { color: var(--green); }
     .piece h3 { font: 600 10.2pt/1.25 var(--sans); }
     .piece h3 span { font-weight: 400; color: var(--ink-2); }
 
-    .annex { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .8fr); border-top: 2px solid var(--rule-strong); align-self: end; }
+    .annex { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr) minmax(0, .75fr); border-top: 2px solid var(--rule-strong); align-self: end; }
     .annex > section { padding: 3mm 4mm 0; border-left: 1px dashed var(--rule); }
     .annex > section:first-child { padding-left: 0; border-left: 0; }
     .annex .tech { grid-template-columns: 16mm minmax(0, 1fr); }
@@ -147,8 +147,8 @@
 
       <footer class="foot">
         <span class="barcode" aria-hidden="true"></span>
-        <a class="print-qr" href="https://jbalaguersalas.github.io/"><img src="../qr/portfolio.svg" alt="QR a mi portfolio"><span>Escanea o entra en<br><b>jbalaguersalas.github.io</b><br>proyectos, demos y código</span></a>
-        <span>Valencia · Carnet B y coche propio</span>
+        <a class="print-qr" href="https://jbalaguersalas.github.io/"><img src="../qr/portfolio.svg" alt="QR a mi portfolio"><span>Escanea o entra en<br><b>jbalaguersalas.github.io</b></span></a>
+        <span>Carnet B y coche</span>
       </footer>
     </main>
   </div>
