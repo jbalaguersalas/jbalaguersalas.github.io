@@ -21,6 +21,7 @@
   // Scrolls an element into view; swapped for Lenis' smooth version when it loads
   let scrollToEl = (el) => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
 
+  setupMonths();
   setupCopyEmail();
   setupCodePanels();
   setupFilters();
@@ -36,6 +37,20 @@
   setupProgressBolt();
   root.classList.add("ready");
   if (animate) setupAnimations();
+
+  /* ---------- Months in the bootcamp, counted from the start so the bar never goes stale ---------- */
+  function setupMonths() {
+    const list = $(".months");
+    if (!list) return;
+    const start = new Date(2026, 8), now = new Date(); // September 2026
+    const done = Math.max(0, (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth());
+    const monthName = new Intl.DateTimeFormat("es", { month: "short" });
+    // "sept." -> "Sep"
+    const label = (i) => { const m = monthName.format(new Date(2026, 8 + i)).slice(0, 3); return m[0].toUpperCase() + m.slice(1); };
+    const items = Array.from({ length: done }, (_, i) => `<li class="done"><span>${label(i)}</span></li>`);
+    list.innerHTML = [...items, '<li class="current"><span>Ahora</span></li>'].join("");
+    list.style.gridTemplateColumns = `repeat(${done + 1}, minmax(0, 1fr))`;
+  }
 
   /* ---------- Copy email ---------- */
   function setupCopyEmail() {
@@ -74,6 +89,9 @@
     };
     moveUnderline();
     document.fonts?.ready.then(() => moveUnderline());
+    // On mobile the tabs scroll sideways: the fade hint goes away at the end
+    const bar = $(".filters");
+    bar?.addEventListener("scroll", () => bar.classList.toggle("at-end", bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 1), { passive: true });
     addEventListener("resize", () => moveUnderline());
 
     // Counters are computed so they never get out of date when projects are added
@@ -140,7 +158,7 @@
       }
       chip.dataset.n = count;
       chip.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${count}</sup>`);
-      chip.setAttribute("aria-label", `${tech}: ver ${count === 1 ? "la práctica" : `las ${count} prácticas`} que la usan`);
+      chip.setAttribute("aria-label", `${tech}: ver ${count === 1 ? "el proyecto que la usa" : `los ${count} proyectos que la usan`}`);
       chip.addEventListener("click", () => {
         const all = $('.filter[data-filter="all"]');
         if (all && !all.classList.contains("is-active")) all.click();
@@ -177,10 +195,15 @@
         case "PullRequestEvent":
           if (p.action === "merged" || (p.action === "closed" && p.pull_request?.merged)) return [ICONS.merge, "Fusionó un pull request en"];
           return [ICONS.pr, p.action === "opened" ? "Abrió un pull request en" : "Pull request en"];
+        case "PullRequestReviewEvent":
+          return [ICONS.pr, "Revisó un pull request en"];
+        case "IssueCommentEvent":
+        case "PullRequestReviewCommentEvent":
+          return [ICONS.other, "Comentó en"];
         case "CreateEvent":
           return [ICONS.create, p.ref_type === "repository" ? "Creó el repositorio" : "Creó una rama en"];
         default:
-          return [ICONS.other, "Actividad en"];
+          return null; // forks, stars, deleted branches...: not worth showing
       }
     };
 
@@ -208,7 +231,7 @@
     fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
       // One entry per (event type, repo), latest four
       const seen = new Set();
-      const latest = events.filter((e) => !seen.has(e.type + e.repo.name) && seen.add(e.type + e.repo.name)).slice(0, 4);
+      const latest = events.filter((e) => describe(e) && !seen.has(e.type + e.repo.name) && seen.add(e.type + e.repo.name)).slice(0, 4);
       if (!latest.length) throw new Error("empty");
       list.innerHTML = latest.map((e) => {
         const [svg, what] = describe(e);
@@ -223,7 +246,7 @@
 
   /* ---------- Glow that follows the cursor on panels, cards and the tools grid ---------- */
   function setupCursorGlow() {
-    $$(".panel, .tools, .card").forEach((el) => el.addEventListener("pointermove", (e) => {
+    $$(".panel, .tools, .card, .dossier").forEach((el) => el.addEventListener("pointermove", (e) => {
       const r = el.getBoundingClientRect();
       el.style.setProperty("--x", `${e.clientX - r.left}px`);
       el.style.setProperty("--y", `${e.clientY - r.top}px`);
@@ -276,7 +299,7 @@
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (entry.isIntersecting) links.forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === `#${entry.target.id}`));
     }), { rootMargin: "-45% 0px -50% 0px" });
-    ["proyectos", "recorrido", "contacto"].forEach((id) => { const s = document.getElementById(id); if (s) observer.observe(s); });
+    links.forEach((a) => { const section = $(a.getAttribute("href")); if (section) observer.observe(section); });
   }
 
   /* ---------- ASCII band: two hands about to touch ----------
@@ -472,9 +495,10 @@
       }
     }
 
+    let tick = 0;
     function loop() {
       t += 0.018;
-      draw();
+      if (tick++ % 2 === 0) draw(); // ~30 fps is enough for the effect and halves the work
       frame = onScreen ? requestAnimationFrame(loop) : 0;
     }
     const redraw = () => { resize(); draw(); };
@@ -515,9 +539,9 @@
         badge.classList.toggle("is-waking", waking);
       };
       setBadge("Despertando…", true);
-      // no-cors: the response can't be read, but the promise settles once the server answers
+      // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
       fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
-        .then(() => setBadge("En línea", false), () => badge && (badge.textContent = "En línea (puede tardar)"));
+        .then(() => setBadge("Despierta", false), () => setBadge("Dormida: tarda un minuto", true));
     });
   }
 
@@ -722,6 +746,7 @@
     animateHeadings();
     animateAbout();
     animateProjects();
+    animateProfile();
     animateFooterSections();
     if (finePointer) {
       $$(".pill").forEach(magnetic);
@@ -824,7 +849,7 @@
       h.innerHTML = text.split(/\s+/).map((w) => `<span class="word" aria-hidden="true"><span>${w}</span></span>`).join(" ");
       gsap.from($$(".word > span", h), { yPercent: 110, duration: 1.1, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 85%" } });
     });
-    $$(".about-text, .section-header p, .timeline-aside p").forEach((el) => {
+    $$(".about-text, .section-header p, .timeline-aside p, .profile-text p").forEach((el) => {
       gsap.from(el, { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
     });
   }
@@ -839,8 +864,8 @@
       scrollTrigger: { trigger: ".bento", start: "top 75%" },
     });
     gsap.from(".split-bar span", { scaleX: 0, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".split", start: "top 85%" } });
-    // Stats count up from zero when they appear
-    $$(".card-stats dd[data-count]").forEach((dd) => {
+    // Numbers count up from zero when they appear
+    $$("[data-count]").forEach((dd) => {
       const n = { v: 0 };
       ScrollTrigger.create({
         trigger: dd, start: "top 90%", once: true,
@@ -880,6 +905,30 @@
       });
       project.addEventListener("pointerleave", () => { steps?.kill(); gsap.to(scan, { y: 0, duration: 0.2 }); });
     });
+  }
+
+  // About me: the facts rise one by one; the case file is revealed top to bottom behind a scan
+  // line, then the education rail draws itself and each stage appears as the rail reaches it
+  function animateProfile() {
+    gsap.from(".facts > div", { opacity: 0, y: 24, duration: 0.8, stagger: 0.08, ease: "power3.out", scrollTrigger: { trigger: ".facts", start: "top 88%" } });
+
+    const dossier = $(".dossier");
+    if (!dossier) return;
+    const stages = $$(".dossier-timeline li", dossier);
+    gsap.timeline({ scrollTrigger: { trigger: dossier, start: "top 75%" } })
+      .from(dossier, { y: 50, opacity: 0, duration: 0.6, ease: "power2.out" })
+      .fromTo(dossier, { clipPath: "inset(0 0 100% 0 round 16px)" }, { clipPath: "inset(0 0 0% 0 round 16px)", duration: 1.2, ease: "power2.inOut", clearProps: "clipPath" }, 0)
+      .fromTo(".dossier-scan", { top: "0%", opacity: 1 }, { top: "100%", duration: 1.2, ease: "power2.inOut" }, 0)
+      .to(".dossier-scan", { opacity: 0, duration: 0.3 })
+      .from(".dossier-head > *", { opacity: 0, y: 8, duration: 0.5, stagger: 0.1, ease: "power2.out" }, 0.5)
+      .fromTo(".dossier-timeline", { "--rail": 0 }, { "--rail": 1, duration: 1.1, ease: "power2.inOut" }, 0.7)
+      .from(stages, { opacity: 0, x: -14, duration: 0.6, stagger: 0.3, ease: "power3.out" }, 0.75)
+      .from(".dossier-cols > div", { opacity: 0, y: 16, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 1.4);
+
+    if (finePointer) {
+      gsap.set(dossier, { transformPerspective: 1200 });
+      tilt(dossier, dossier, 5, 4);
+    }
   }
 
   function animateFooterSections() {

@@ -1,1 +1,5 @@
 .hallmark/
+
+# Private CV data never goes in the repo
+contacto.json
+*privado*

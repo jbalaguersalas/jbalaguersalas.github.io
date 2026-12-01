@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!-- CV for A4. Build the PDF with: node tools/build.mjs
+     The private copy (with phone and personal email) is generated outside the repo. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV · Jose Manuel Balaguer Salas · Desarrollador Full Stack junior</title>
+  <meta name="robots" content="noindex">
+  <!-- Paper is always light: stops browser auto dark mode and Dark Reader from inverting it -->
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <link rel="stylesheet" href="cv-ats.css">
+</head>
+<body>
+  <main class="page">
+
+    <header class="cv-header">
+      <div>
+        <h1>Jose Manuel Balaguer Salas</h1>
+        <p class="role">Desarrollador Full Stack junior</p>
+        <ul class="contact">
+          <li>Valencia</li>
+          <!-- private:phone -->
+          <li><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></li>
+          <li><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></li>
+          <li><a href="https://jbalaguersalas.github.io/">jbalaguersalas.github.io</a></li>
+        </ul>
+      </div>
+      <!-- private:photo -->
+    </header>
+
+    <section>
+      <h2>Perfil</h2>
+      <p>Desarrollador Full Stack junior en formación en el bootcamp Full Stack Developer de The Bridge desde septiembre de 2026. Construyo webs con React y TypeScript y APIs con Node.js, NestJS y PostgreSQL. Trabajo con Git, pull requests revisados y tests. Termino el bootcamp el 17 de diciembre de 2026 y busco prácticas o un primer empleo presencial en Valencia. Aprendo rápido, soy puntual y constante.</p>
+    </section>
+
+    <section>
+      <h2>Proyectos</h2>
+
+      <article class="item">
+        <div class="item-head">
+          <h3>Furniro <span>· Tienda online · Proyecto en equipo del bootcamp</span></h3>
+          <p class="stack">React · Redux Toolkit · NestJS · PostgreSQL</p>
+        </div>
+        <ul>
+          <li>Tienda y backoffice hechos por toda la clase con tareas en Jira, una rama por tarea, pull requests revisados, SonarQube Cloud y CI/CD con GitHub Actions.</li>
+          <li>Desarrollé el carrito: añadir con control de stock, cambiar cantidades, quitar productos y el resumen con IVA y gastos de envío, incluido su endpoint en NestJS.</li>
+          <li>Tests unitarios y de componentes con Vitest y Testing Library. Mis pull requests: <a href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas">github.com/migueldonaire/furniro-bootcamp-fullstack/pulls</a></li>
+        </ul>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <h3>Rastro <span>· Web de segunda mano y su API</span></h3>
+          <p class="stack">React · TypeScript · Express · MongoDB</p>
+        </div>
+        <ul>
+          <li>Web de compraventa con React, TypeScript y Redux Toolkit: listado con filtros por categoría, ciudad y precio, ficha del anuncio y formulario para publicar.</li>
+          <li>API REST propia con Express y MongoDB, desarrollada por ramas con pull requests. Web en Netlify y API en Render. <a href="https://rastro-jbalaguer.netlify.app">rastro-jbalaguer.netlify.app</a></li>
+        </ul>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <h3>API gimnasio FitVal</h3>
+          <p class="stack">NestJS · PostgreSQL · JWT</p>
+        </div>
+        <ul>
+          <li>API REST con planes, horario de clases, login con JWT y permisos por rol. Documentada con Swagger, con tests e2e y lint automático en cada pull request. <a href="https://github.com/jbalaguersalas/api-gimnasio-fitval">github.com/jbalaguersalas/api-gimnasio-fitval</a> · <a href="https://api-gimnasio-fitval.onrender.com/docs">demo en Swagger</a></li>
+        </ul>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <h3>Portfolio personal</h3>
+          <p class="stack">HTML · CSS · JavaScript · GSAP</p>
+        </div>
+        <ul>
+          <li>Web sin frameworks con animaciones en canvas y GSAP, usable con teclado y con movimiento reducido. Un workflow de GitHub Actions mantiene despiertas las APIs de Render en horario laboral. <a href="https://jbalaguersalas.github.io/">jbalaguersalas.github.io</a></li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>Formación</h2>
+      <article class="item">
+        <div class="item-head">
+          <h3>Full Stack Developer <span>· Bootcamp · The Bridge, Valencia</span></h3>
+          <p class="date">sep. 2026 – dic. 2026</p>
+        </div>
+        <p class="item-note">Frontend con React, backend con Node.js, Express y NestJS, bases de datos SQL y MongoDB, Git, Docker y trabajo en equipo con Jira y pull requests.</p>
+      </article>
+      <article class="item">
+        <div class="item-head">
+          <h3>Bachillerato de Ciencias Sociales y Economía <span>· IES Benimamet</span></h3>
+          <p class="date">2021 – 2024</p>
+        </div>
+      </article>
+      <article class="item">
+        <div class="item-head">
+          <h3>Educación Secundaria Obligatoria <span>· Colegio El Ave María</span></h3>
+          <p class="date">2017 – 2021</p>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <h2>Habilidades técnicas</h2>
+      <dl class="skills">
+        <div><dt>Frontend</dt><dd>React, TypeScript, JavaScript, Redux Toolkit, React Router, HTML, CSS</dd></div>
+        <div><dt>Backend</dt><dd>Node.js, NestJS, Express, API REST, JWT, Swagger</dd></div>
+        <div><dt>Datos</dt><dd>PostgreSQL, SQL, MongoDB, Supabase</dd></div>
+        <div><dt>Calidad</dt><dd>Vitest, Testing Library, tests e2e, ESLint, Prettier, SonarQube Cloud</dd></div>
+        <div><dt>Herramientas</dt><dd>Git, GitHub, GitHub Actions, Docker, Jira, Postman</dd></div>
+      </dl>
+    </section>
+
+    <div class="cols">
+      <section>
+        <h2>Idiomas</h2>
+        <p>Español: nativo · Valenciano: nativo · Inglés: intermedio</p>
+      </section>
+      <section>
+        <h2>Otros datos</h2>
+        <p>Carnet de conducir B y coche propio</p>
+      </section>
+    </div>
+
+  </main>
+</body>
+</html>
