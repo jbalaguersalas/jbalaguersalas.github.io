@@ -536,7 +536,7 @@
     const canvas = $(".progress");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const HEIGHT = 16, MIDDLE = 5;
+    const HEIGHT = 16, MIDDLE = 7;
     let width = 0, tip = 0, time = 0, flash = 0, lastFrame = performance.now();
 
     function resize() {
@@ -570,65 +570,82 @@
     const lerp = (a, b, t) => a + (b - a) * t;
     const smooth = (t) => t * t * (3 - 2 * t);
 
-    // Big, medium and small kinks added together; calmer at the tail
+    const between = (min, max) => min + Math.random() * (max - min);
+
+    // Lightning shape: long bends, short sharp kinks and a fast crackle on top.
+    // Calmer at the tail, wilder near the tip.
     function boltY(x) {
-      const kinks = zigzag(x, 46, 0.35) * 1.6 + zigzag(x, 14, 0.7) + zigzag(x, 5, 1.3) * 0.6;
+      const kinks = zigzag(x, 40, 0.5) * 2.2 + zigzag(x, 11, 1.2) * 1.6 + zigzag(x, 4, 6) * 0.7;
       const nearTip = x / tip;
-      return MIDDLE + kinks * (0.5 + nearTip * nearTip * 0.8);
+      return MIDDLE + kinks * (0.7 + nearTip * nearTip * 0.5);
     }
 
-    // Draws the current path three times: soft glow, body and bright core
+    // Draws the current path three times: soft glow, body and bright core.
+    // `glow` makes the whole bolt flicker like real lightning.
+    let glow = 1;
     function strokeGlowing(strength) {
       const strokes = [[2, 8, 0.3], [0.9, 3, 0.85], [0.5, 0, 1]];
       for (const [lineWidth, blur, opacity] of strokes) {
         ctx.lineWidth = lineWidth;
-        ctx.shadowBlur = blur;
-        ctx.globalAlpha = Math.min(1, opacity * strength + flash);
+        ctx.shadowBlur = blur * glow;
+        ctx.globalAlpha = Math.min(1, opacity * strength * glow + flash);
         ctx.stroke();
       }
     }
 
-    // Small sparks that pop out of the bolt at random spots, each with its own
-    // length, angle and shape. They grow fast, twist while alive and fade out in a second.
-    const SPARK_LIFE = 1, SPARK_GROW = 0.12;
-    let sparks = [], clock = 0, nextSpark = 0;
-    const between = (min, max) => min + Math.random() * (max - min);
+    // Forks: short branches that shoot forward out of the bolt at random spots,
+    // sometimes split again, crackle while alive and die out within a second.
+    const FORK_LIFE = 0.7, FORK_GROW = 0.08;
+    let forks = [], clock = 0, nextFork = 0, nextStrike = 0;
 
-    function addSpark() {
-      const up = Math.random() < 0.3;
-      sparks.push({
-        x: between(Math.max(0, tip - 300), tip), // somewhere along the visible bolt
-        length: between(6, 15),
-        slope: up ? between(-0.35, -0.15) : between(0.35, 0.9), // less room above than below
-        seed: Math.random() * 1000,                              // gives each spark its own shape
-        born: clock,
-      });
+    function addFork(x, slope) {
+      forks.push({ x, slope, length: between(8, 22), seed: Math.random() * 1000, born: clock });
     }
 
-    function drawSpark(spark) {
-      const age = clock - spark.born;
-      const grown = Math.min(1, age / SPARK_GROW);
-      const opacity = age < SPARK_GROW ? grown : 1 - (age - SPARK_GROW) / (SPARK_LIFE - SPARK_GROW);
-      const startY = boltY(spark.x);
+    function addRandomFork() {
+      const x = between(Math.max(0, tip - 260), tip - 6); // somewhere along the visible bolt
+      const down = Math.random() < 0.7;                   // more room below the bolt than above
+      const slope = down ? between(0.3, 0.8) : between(-0.6, -0.25);
+      addFork(x, slope);
+      if (Math.random() < 0.35) addFork(x, slope * between(0.3, 0.6)); // sometimes splits in two
+    }
+
+    function drawFork(fork) {
+      const age = clock - fork.born;
+      const grown = Math.min(1, age / FORK_GROW);
+      const opacity = age < FORK_GROW ? grown : 1 - (age - FORK_GROW) / (FORK_LIFE - FORK_GROW);
+      const startY = boltY(fork.x);
 
       ctx.beginPath();
-      ctx.moveTo(spark.x, startY);
-      for (let s = 1.5; s <= spark.length * grown; s += 1.5) {
-        const twist = zigzag(s + spark.seed, 3, 2.5) * 1.2; // keeps moving, never rigid
-        const y = startY + spark.slope * s + twist;
-        ctx.lineTo(spark.x - s, Math.min(HEIGHT - 1, Math.max(1, y))); // stays inside the bar
+      ctx.moveTo(fork.x, startY);
+      for (let s = 2.5; s <= fork.length * grown; s += 2.5) {
+        const kink = zigzag(s + fork.seed, 3, 5) * 1.6; // sharp and always moving
+        const y = startY + fork.slope * s + kink;
+        if (y < 1 || y > HEIGHT - 1) break; // ends at the edge of the bar instead of running along it
+        ctx.lineTo(fork.x + s, y);          // shoots forward
       }
-      strokeGlowing(opacity);
+      strokeGlowing(opacity * 0.9);
     }
 
-    function updateSparks(seconds, scrolling) {
+    function updateForks(seconds, scrolling) {
       clock += seconds;
-      sparks = sparks.filter((spark) => clock - spark.born < SPARK_LIFE && spark.x < tip);
-      nextSpark -= seconds;
-      if (nextSpark <= 0 && tip > 40) {
-        addSpark();
-        nextSpark = between(0.12, 0.45) / (1 + scrolling); // more sparks while scrolling
+      forks = forks.filter((fork) => clock - fork.born < FORK_LIFE && fork.x < tip);
+
+      // A new fork every now and then, more of them while scrolling
+      nextFork -= seconds;
+      if (nextFork <= 0 && tip > 40) {
+        addRandomFork();
+        nextFork = between(0.15, 0.5) / (1 + scrolling);
       }
+
+      // Every second or so the bolt "strikes": a bright flicker and a burst of forks
+      nextStrike -= seconds;
+      if (nextStrike <= 0 && tip > 40) {
+        glow = 1.8;
+        for (let i = 0; i < 3; i++) addRandomFork();
+        nextStrike = between(0.6, 1.8);
+      }
+      glow += (between(0.75, 1.05) - glow) * 0.3; // settles back into a light flicker
     }
 
     function draw() {
@@ -649,7 +666,7 @@
       strokeGlowing(1);
 
       ctx.strokeStyle = "white";
-      sparks.forEach(drawSpark);
+      forks.forEach(drawFork);
     }
 
     function frame(now) {
@@ -660,7 +677,7 @@
       const scrolled = Math.abs(target - tip);
       tip += (target - tip) * Math.min(1, seconds * 10);   // follow the scroll smoothly
       time += seconds * 1.2 + Math.min(0.15, scrolled * 0.002); // scrolling speeds it up
-      updateSparks(seconds, Math.min(3, scrolled * 0.05));
+      updateForks(seconds, Math.min(3, scrolled * 0.05));
 
       if (scrollProgress() > 0.995 && flash === 0) flash = 1; // flash once at the bottom
       if (scrollProgress() < 0.98) flash = 0;
