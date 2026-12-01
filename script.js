@@ -577,6 +577,45 @@
       return MIDDLE + kinks * (0.5 + nearTip * nearTip * 0.8);
     }
 
+    // Draws the current path three times: soft glow, body and bright core
+    function strokeGlowing(strength) {
+      const strokes = [[2, 8, 0.3], [0.9, 3, 0.85], [0.5, 0, 1]];
+      for (const [lineWidth, blur, opacity] of strokes) {
+        ctx.lineWidth = lineWidth;
+        ctx.shadowBlur = blur;
+        ctx.globalAlpha = Math.min(1, opacity * strength + flash);
+        ctx.stroke();
+      }
+    }
+
+    // Small sparks branching off near the tip. Each one has its own place behind
+    // the tip, points up or down, and fades in and out smoothly on its own rhythm.
+    const SPARKS = [
+      { behind: 12, length: 12, up: false },
+      { behind: 30, length: 8, up: true },
+      { behind: 52, length: 14, up: false },
+      { behind: 80, length: 8, up: true },
+      { behind: 115, length: 12, up: false },
+      { behind: 160, length: 9, up: false },
+    ];
+
+    function drawSpark(spark, index) {
+      const startX = tip - spark.behind;
+      const visible = zigzag(index * 97, 50, 0.6) * 1.2 + 0.5; // mostly on, now and then fades out
+      if (startX < 0 || visible <= 0) return;
+
+      const startY = boltY(startX);
+      const slope = spark.up ? -0.3 : 0.7; // less room above the bolt than below
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      for (let s = 2; s <= spark.length; s += 2) {
+        const wobble = zigzag(s + index * 31, 3, 1.5) * 0.9;
+        const y = startY + slope * s + wobble; // runs back and out
+        ctx.lineTo(startX - s, Math.min(HEIGHT - 1, Math.max(1, y))); // stays inside the bar
+      }
+      strokeGlowing(Math.min(1, visible));
+    }
+
     function draw() {
       ctx.clearRect(0, 0, width, HEIGHT);
       if (tip < 20) return;
@@ -592,15 +631,10 @@
       ctx.beginPath();
       for (let x = 0; x < tip; x += 2) ctx.lineTo(x, boltY(x));
       ctx.lineTo(tip, boltY(tip));
+      strokeGlowing(1);
 
-      // Three strokes: soft glow, body and bright core
-      const strokes = [[2, 8, 0.3], [0.9, 3, 0.85], [0.5, 0, 1]];
-      for (const [lineWidth, blur, opacity] of strokes) {
-        ctx.lineWidth = lineWidth;
-        ctx.shadowBlur = blur;
-        ctx.globalAlpha = Math.min(1, opacity + flash);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = "white";
+      SPARKS.forEach(drawSpark);
     }
 
     function frame(now) {
