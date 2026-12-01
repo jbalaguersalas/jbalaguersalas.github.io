@@ -529,124 +529,107 @@
   }
 
   /* ---------- Scroll progress: a white lightning bolt along the top edge ----------
-     The bolt grows with the scroll. Its shape comes from layered noise that is
-     straight-lined between random points (sharp kinks, like lightning) and blended
-     smoothly over time, so it morphs every frame instead of jumping between shapes.
-     The noise is driven by the clock and by the scroll position: going down the page
-     reshapes the bolt, and it gets a little livelier the further down you are. */
+     The bolt grows with the scroll. Its shape is made of random points joined by
+     straight lines (sharp kinks), and the points drift smoothly over time, so the
+     bolt keeps changing without jumping. Scrolling makes it change faster. */
   function setupProgressBolt() {
     const canvas = $(".progress");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const H = 16, MID = 5;
-    // Three octaves of detail: [spacing in px, height in px, morph speed]
-    const OCTAVES = [[46, 1.6, 0.35], [14, 1, 0.7], [5, 0.6, 1.3]];
-    let width = 0, tip = 0, phase = 0, flash = 0, wasEnd = false, last = performance.now();
+    const HEIGHT = 16, MIDDLE = 5;
+    let width = 0, tip = 0, time = 0, flash = 0, lastFrame = performance.now();
 
     function resize() {
       const dpr = Math.min(devicePixelRatio || 1, 3);
       width = canvas.clientWidth;
-      canvas.width = Math.round(width * dpr); canvas.height = Math.round(H * dpr);
+      canvas.width = width * dpr;
+      canvas.height = HEIGHT * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
     }
 
-    const progress = () => {
+    function scrollProgress() {
       const max = document.documentElement.scrollHeight - innerHeight;
       return max > 0 ? Math.min(1, scrollY / max) : 0;
-    };
-
-    // Stable random value in [-1, 1] for a lattice point
-    const hash = (i, j) => { const x = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
-    const ease = (t) => t * t * (3 - 2 * t);
-    // Linear between lattice points in x (sharp kinks), smooth in time (no jumps)
-    function noise(x, z) {
-      const i = Math.floor(x), fx = x - i, j = Math.floor(z), fz = ease(z - j);
-      const a = hash(i, j) + (hash(i + 1, j) - hash(i, j)) * fx;
-      const b = hash(i, j + 1) + (hash(i + 1, j + 1) - hash(i, j + 1)) * fx;
-      return a + (b - a) * fz;
     }
 
-    // Vertical offset of the bolt at x; calm at the tail, livelier near the tip
-    function offset(x, seed, liveliness) {
-      const t = tip > 0 ? x / tip : 0;
-      let y = 0;
-      for (const [space, height, speed] of OCTAVES) y += noise(x / space + seed, phase * speed + seed) * height;
-      return y * (0.5 + t * t * 0.8) * liveliness;
+    // Same inputs always give the same number between -1 and 1
+    function random(a, b) {
+      const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+      return (n - Math.floor(n)) * 2 - 1;
     }
 
-    function trace(x0, x1, step, yAt) {
-      ctx.beginPath();
-      for (let x = x0; x <= x1; x += step) ctx.lineTo(x, yAt(x));
-      ctx.lineTo(x1, yAt(x1));
+    // Height of a zigzag at x: straight lines between random points,
+    // blended smoothly from one moment to the next
+    function zigzag(x, spacing, speed) {
+      const i = Math.floor(x / spacing), along = x / spacing - i;
+      const t = time * speed, j = Math.floor(t), blend = smooth(t - j);
+      const now = lerp(random(i, j), random(i + 1, j), along);
+      const next = lerp(random(i, j + 1), random(i + 1, j + 1), along);
+      return lerp(now, next, blend);
+    }
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smooth = (t) => t * t * (3 - 2 * t);
+
+    // Big, medium and small kinks added together; calmer at the tail
+    function boltY(x) {
+      const kinks = zigzag(x, 46, 0.35) * 1.6 + zigzag(x, 14, 0.7) + zigzag(x, 5, 1.3) * 0.6;
+      const nearTip = x / tip;
+      return MIDDLE + kinks * (0.5 + nearTip * nearTip * 0.8);
     }
 
     function draw() {
-      ctx.clearRect(0, 0, width, H);
-      if (flash > 0.01) {
-        const wash = ctx.createLinearGradient(0, 0, 0, H);
-        wash.addColorStop(0, `rgba(255,255,255,${flash * 0.18})`); wash.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = wash; ctx.globalAlpha = 1; ctx.fillRect(0, 0, width, H);
-      }
+      ctx.clearRect(0, 0, width, HEIGHT);
       if (tip < 20) return;
-      ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "#fff";
 
-      const p = progress(), liveliness = 0.85 + p * 0.5 + flash * 0.6;
-      const yAt = (x) => Math.max(1.5, Math.min(H - 1.5, MID + offset(x, 0, liveliness)));
-
-      // Fade in from the left so the bolt reads as travelling towards the tip
+      // Fades in from the left so the bolt seems to travel towards the tip
       const fade = ctx.createLinearGradient(0, 0, tip, 0);
-      fade.addColorStop(0, "rgba(255,255,255,0)");
-      fade.addColorStop(Math.min(0.9, Math.max(0, 1 - 320 / tip)), "#fff");
-      fade.addColorStop(1, "#fff");
+      fade.addColorStop(0, "rgba(255, 255, 255, 0)");
+      fade.addColorStop(Math.max(0, 1 - 320 / tip), "white");
       ctx.strokeStyle = fade;
+      ctx.shadowColor = "white";
+      ctx.lineJoin = "round";
 
-      // Glow, body and white-hot core
-      trace(0, tip, 2, yAt);
-      ctx.globalAlpha = 0.3; ctx.lineWidth = 2; ctx.shadowBlur = 8; ctx.stroke();
-      ctx.globalAlpha = 0.85; ctx.lineWidth = 0.9; ctx.shadowBlur = 3; ctx.stroke();
-      ctx.globalAlpha = 1; ctx.lineWidth = 0.5; ctx.shadowBlur = 0; ctx.stroke();
+      ctx.beginPath();
+      for (let x = 0; x < tip; x += 2) ctx.lineTo(x, boltY(x));
+      ctx.lineTo(tip, boltY(tip));
 
-      // One short branch near the tip that fades in and out smoothly
-      const show = Math.max(0, noise(7.3, phase * 0.5) * 1.6 - 0.4);
-      if (show > 0.02) {
-        const bx = tip - 22 - (noise(3.1, phase * 0.2) + 1) * 14, by = yAt(bx), dir = noise(5.7, phase * 0.15) > 0 ? 1 : -1;
-        const len = 10 + p * 6;
-        ctx.save(); ctx.translate(bx, 0); ctx.scale(-1, 1); // grows back towards the tail
-        trace(0, len, 1.5, (s) => by + dir * s * 0.45 + noise(s / 4 + 50, phase * 1.2) * 1.2);
-        ctx.strokeStyle = "#fff";
-        ctx.globalAlpha = 0.3 * show; ctx.lineWidth = 1.4; ctx.shadowBlur = 6; ctx.stroke();
-        ctx.globalAlpha = 0.9 * show; ctx.lineWidth = 0.5; ctx.shadowBlur = 0; ctx.stroke();
-        ctx.restore();
+      // Three strokes: soft glow, body and bright core
+      const strokes = [[2, 8, 0.3], [0.9, 3, 0.85], [0.5, 0, 1]];
+      for (const [lineWidth, blur, opacity] of strokes) {
+        ctx.lineWidth = lineWidth;
+        ctx.shadowBlur = blur;
+        ctx.globalAlpha = Math.min(1, opacity + flash);
+        ctx.stroke();
       }
-      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
     }
 
-    function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const target = progress() * width;
-      const moved = Math.abs(target - tip);
-      tip += (target - tip) * Math.min(1, dt * 10); // frame-rate independent easing
-      // The clock keeps it alive; scrolling pushes the morph forward
-      phase += dt * 1.2 + Math.min(0.15, moved * 0.002);
+    function frame(now) {
+      const seconds = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
 
-      const atEnd = progress() > 0.995;
-      if (atEnd && !wasEnd) flash = 1;
-      wasEnd = atEnd;
-      flash *= Math.pow(0.02, dt); // fades out in about a second
+      const target = scrollProgress() * width;
+      const scrolled = Math.abs(target - tip);
+      tip += (target - tip) * Math.min(1, seconds * 10);   // follow the scroll smoothly
+      time += seconds * 1.2 + Math.min(0.15, scrolled * 0.002); // scrolling speeds it up
+
+      if (scrollProgress() > 0.995 && flash === 0) flash = 1; // flash once at the bottom
+      if (scrollProgress() < 0.98) flash = 0;
+      else flash *= 0.95;
 
       draw();
-      requestAnimationFrame(loop);
+      requestAnimationFrame(frame);
     }
 
     addEventListener("resize", resize);
     resize();
-    if (reducedMotion) { // a still bolt that only follows the scroll
-      const still = () => { tip = progress() * width; draw(); };
-      addEventListener("scroll", still, { passive: true }); still();
+    if (reducedMotion) {
+      // Still bolt that only follows the scroll
+      const still = () => { tip = scrollProgress() * width; draw(); };
+      addEventListener("scroll", still, { passive: true });
+      still();
       return;
     }
-    requestAnimationFrame(loop);
+    requestAnimationFrame(frame);
   }
 
   /* ---------- Hero portrait torch (works without GSAP too) ---------- */
