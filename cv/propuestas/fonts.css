@@ -1,3 +1,5 @@
+/* Hallmark · custom direction · print CVs (A4 PDFs): no nav, hero or motion; three proposals share these fonts */
+/* critique: one page each, real screenshots and code as proof, labels in sentence case, no tracked caps */
 /* Static font files shared by the CV proposals (real TrueType text in the PDF) */
 @font-face { font-family: "Instrument Sans"; font-weight: 400; src: url(../fonts/instrument-sans-400.woff2) format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 500; src: url(../fonts/instrument-sans-500.woff2) format("woff2"); }
@@ -13,13 +15,15 @@
 
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
-:root { color-scheme: only light; }
+:root { color-scheme: only light; --desk: #8d8d8a; --sheet-shadow: rgba(0, 0, 0, .5); --focus: #c4360f; }
+html, body { overflow-x: clip; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 a { color: inherit; text-decoration: none; }
 .page { position: relative; overflow: hidden; width: 210mm; height: 297mm; margin: 0 auto; }
-@media screen { html { background: #8d8d8a; } .page { margin: 24px auto; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .5); } }
+@media screen { html { background: var(--desk); } .page { margin: 24px auto; box-shadow: 0 20px 60px -20px var(--sheet-shadow); } }
 .qr { display: block; }
 .qr svg, .qr img { display: block; width: 100%; height: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
