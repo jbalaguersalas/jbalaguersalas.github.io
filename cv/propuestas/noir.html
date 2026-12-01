@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!-- Proposal "Noir": the CV as a film poster built from the website's own pieces.
+     Top: the noir scene (giant name in difference over the lit portrait, the portrait again in ASCII).
+     A lightning bolt splits the scene from the cream card with the content. Bottom: a billing block. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CV · Jose Manuel Balaguer Salas · Noir</title>
+  <meta name="description" content="CV de Jose Manuel Balaguer Salas, desarrollador Full Stack junior en Valencia.">
+  <meta name="color-scheme" content="only light">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="ficha.css">
+  <style>
+    .page { display: grid; grid-template-rows: 95mm 1fr; background: var(--noir); }
+
+    /* ---------- The scene ---------- */
+    .scene { position: relative; overflow: hidden; padding: 10mm 14mm 0; color: var(--cream);
+      background: radial-gradient(70mm 80mm at 66% 46%, #2b2824 0%, #161513 45%, var(--noir) 75%); }
+    .ascii { position: absolute; right: -16mm; top: 2mm; height: 104mm; opacity: .8; }
+    .portrait-cut { position: absolute; right: 36mm; bottom: 0; height: 86mm; filter: grayscale(1) contrast(1.12) brightness(1.02);
+      -webkit-mask-image: linear-gradient(#000 70%, transparent 98%); mask-image: linear-gradient(#000 70%, transparent 98%); }
+    .grain { position: absolute; inset: 0; opacity: .12; pointer-events: none; mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    .scene .label { position: relative; color: var(--muted); }
+    .scene h1 { position: relative; z-index: 2; margin-top: 5mm; font: 700 52pt/.84 var(--sans); letter-spacing: -0.055em; text-transform: uppercase; color: var(--cream); mix-blend-mode: difference; }
+    .scene .role { position: relative; margin-top: 4mm; font-size: 15pt; color: var(--lav); }
+    .scene .status { position: relative; margin-top: 4mm; background: rgba(13, 12, 11, .7); border: 1px solid #3a3733; }
+    .scene .tagline { position: absolute; left: 14mm; bottom: 9mm; font: italic 300 12pt/1.3 var(--serif); color: var(--muted); }
+    .bolt { position: absolute; left: 0; right: 0; bottom: -4mm; width: 100%; height: 16mm; z-index: 3; }
+
+    /* ---------- The card ---------- */
+    .card { display: grid; grid-template-columns: minmax(0, 1fr) 54mm; grid-template-rows: 1fr auto; gap: 0 8mm; padding: 8mm 14mm 7mm; }
+    .main { display: grid; align-content: start; gap: 3mm; }
+    .summary { font: 400 10.3pt/1.42 var(--serif); padding-bottom: 3mm; border-bottom: 1px dashed var(--rule); }
+    .entry { padding-bottom: 2.6mm; border-bottom: 1px dashed var(--rule); }
+    .entry:last-child { border-bottom: 0; padding-bottom: 0; }
+    .entry .when { display: flex; justify-content: space-between; }
+    .entry h3 { margin-top: .6mm; font: 600 10.6pt/1.2 var(--sans); }
+    .entry h3 span { font-weight: 400; color: var(--ink-2); }
+
+    .side { min-width: 0; display: grid; align-content: start; gap: 4.2mm; padding-left: 7mm; border-left: 1px dashed var(--rule); }
+    .side dl { display: grid; gap: 2.2mm; margin: 0; }
+    .side dd { margin: .6mm 0 0; font: 500 9pt/1.25 var(--sans); overflow-wrap: anywhere; }
+    .side dd a { text-decoration: none; }
+    .side .timeline { gap: 2.4mm; }
+    .side .what { font-size: 9pt; }
+    .langs-stack div { display: flex; justify-content: space-between; padding: 1.1mm 0; border-bottom: 1px dashed var(--rule); }
+    .langs-stack dt { font-weight: 500; }
+    .langs-stack dd { margin: 0; font: 400 6.6pt/1.9 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+
+    /* ---------- Billing block, like the credits on a film poster ---------- */
+    .credits { grid-column: 1 / -1; margin-top: 4mm; padding-top: 3mm; border-top: 2px solid var(--rule-strong); text-align: center; }
+    .credits p { font: 600 7.8pt/1.45 var(--sans); letter-spacing: .02em; text-transform: uppercase; }
+    .credits i { font: italic 300 9.6pt var(--serif); text-transform: none; letter-spacing: 0; color: var(--ink-2); padding: 0 .6mm; }
+    .credits .coming { margin-top: 2mm; font: 700 14pt/1 var(--sans); letter-spacing: -0.02em; }
+    .credits .row { display: flex; justify-content: space-between; align-items: center; margin-top: 2.6mm; }
+    .credits .row > span { font: 500 7pt/1 var(--mono); letter-spacing: .14em; color: var(--ink-2); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="scene">
+      <img class="ascii" src="../shots/retrato-ascii.png" alt="">
+      <img class="portrait-cut" src="../foto.png" alt="Foto de Jose Manuel Balaguer Salas">
+      <div class="grain" aria-hidden="true"></div>
+      <p class="label">Currículum · Valencia · 2026</p>
+      <h1>Jose Manuel<br>Balaguer<br>Salas</h1>
+      <p class="role">Desarrollador Full Stack junior</p>
+      <p class="status"><i></i>Busco mi primer empleo, presencial</p>
+      <svg class="bolt" viewBox="0 0 2100 160" preserveAspectRatio="none" aria-hidden="true">
+        <defs><filter id="glow" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M-10.0 80.0 L-1.7 79.9 L6.7 79.1 L15.0 79.1 L23.3 79.9 L31.7 80.6 L39.9 82.3 L48.2 81.5 L56.6 81.9 L64.9 82.1 L73.2 82.1 L81.6 81.5 L89.9 82.6 L98.3 82.8 L106.6 82.1 L114.9 81.0 L123.1 79.2 L131.4 79.2 L139.7 78.3 L148.0 77.4 L156.3 76.6 L164.6 75.8 L173.0 76.7 L181.2 75.6 L189.6 75.9 L197.9 75.3 L206.0 73.1 L214.1 70.9 L222.4 70.1 L230.8 70.0 L239.1 69.2 L247.4 69.5 L255.7 68.4 L264.1 67.5 L272.4 68.4 L280.8 68.5 L289.1 67.1 L297.3 68.8 L305.7 69.2 L314.1 69.7 L322.5 68.4 L330.7 70.1 L339.0 70.2 L347.2 72.0 L355.5 72.8 L363.7 74.3 L371.9 76.2 L380.2 76.7 L388.5 78.1 L396.8 78.1 L405.1 77.1 L413.4 78.2 L421.8 77.8 L430.1 78.3 L438.4 79.2 L446.7 79.1 L455.0 80.0 L463.4 79.9 L471.7 80.2 L480.0 81.6 L488.4 81.5 L496.7 80.4 L504.9 79.0 L513.2 78.1 L521.6 77.7 L529.9 77.2 L538.1 76.3 L546.5 76.3 L554.7 75.5 L563.1 75.0 L571.4 75.1 L579.7 74.3 L587.9 72.7 L596.2 72.9 L604.5 73.5 L612.8 72.1 L621.1 71.9 L629.3 70.0 L637.5 68.8 L645.9 69.4 L654.2 68.3 L662.4 70.2 L670.8 70.3 L679.2 70.4 L687.5 70.1 L695.9 69.4 L704.1 67.3 L712.5 68.1 L720.8 67.3 L728.8 64.7 L737.0 63.2 L745.2 61.6 L753.4 59.6 L761.5 57.8 L769.9 57.2 L778.3 57.2 L786.7 57.1 L794.9 55.7 L803.1 54.0 L811.5 54.4 L819.8 53.7 L828.1 55.2 L836.5 55.0 L844.8 54.0 L853.2 53.0 L861.2 50.8 L869.5 49.6 L877.8 48.7 L886.1 48.0 L894.2 46.2 L902.5 45.5 L910.8 44.2 L918.9 42.2 L926.8 39.8 L934.8 37.3 L943.1 36.1 L951.3 34.7 L959.4 32.7 L967.5 30.7 L975.7 29.3 L983.7 27.0 L992.0 25.9 L1000.3 25.3 L1008.6 24.7 L1016.8 23.0 L1024.9 20.8 L1033.3 20.3 L1041.6 19.8 L1050.0 20.0 L1058.3 20.8 L1066.6 21.4 L1074.9 20.2 L1083.2 20.1 L1091.4 22.0 L1099.6 23.2 L1108.0 23.1 L1116.3 23.8 L1124.6 25.0 L1132.6 27.2 L1141.0 27.9 L1149.3 28.0 L1157.6 28.4 L1166.0 29.0 L1174.2 27.4 L1182.6 27.3 L1190.9 28.5 L1199.3 28.8 L1207.7 28.7 L1216.0 27.5 L1224.0 30.0 L1232.3 31.1 L1240.5 32.7 L1248.9 32.9 L1257.2 32.2 L1265.4 30.9 L1273.8 31.4 L1282.1 30.3 L1290.3 28.4 L1298.7 28.1 L1307.0 29.2 L1315.4 29.2 L1323.7 29.6 L1332.0 29.7 L1340.2 31.1 L1348.5 31.8 L1356.8 32.9 L1365.2 32.6 L1373.5 33.6 L1381.5 36.2 L1389.8 35.3 L1398.2 35.7 L1406.5 36.4 L1414.7 38.6 L1423.0 38.2 L1431.3 39.2 L1439.6 38.3 L1447.9 39.0 L1456.3 38.3 L1464.6 39.4 L1472.8 40.7 L1481.1 41.6 L1489.5 42.2 L1497.8 41.2 L1506.0 39.6 L1514.4 39.1 L1522.7 38.1 L1531.0 38.4 L1539.3 37.5 L1547.6 37.7 L1555.9 37.9 L1564.2 37.5 L1572.5 36.4 L1580.8 36.1 L1589.1 35.4 L1597.4 34.8 L1605.7 35.9 L1614.1 35.2 L1622.3 36.5 L1630.5 38.0 L1638.9 38.5 L1647.2 38.3 L1655.5 38.3 L1663.8 37.3 L1672.1 37.5 L1680.4 38.0 L1688.7 37.9 L1697.1 38.0 L1705.4 37.6 L1713.7 38.9 L1721.9 40.1 L1730.0 42.3 L1738.3 43.2 L1746.7 43.1 L1754.9 45.0 L1763.3 45.2 L1771.5 46.9 L1779.3 49.9 L1787.7 50.7 L1796.0 49.9 L1804.3 50.0 L1812.6 50.1 L1821.0 49.0 L1829.4 49.3 L1837.7 50.1 L1845.9 51.9 L1854.0 53.9 L1862.2 55.6 L1870.6 55.5 L1878.9 56.6 L1887.2 57.4 L1895.2 59.8 L1903.5 60.5 L1911.7 62.1 L1920.0 63.0 L1928.3 63.4 L1936.7 62.7 L1945.0 61.8 L1953.3 61.4 L1961.7 61.0 L1969.8 63.1 L1978.2 63.4 L1986.5 64.3 L1994.6 66.6 L2002.9 66.7 L2011.2 67.1 L2019.6 67.0 L2027.9 67.7 L2036.2 68.1 L2044.3 70.3 L2052.6 71.6 L2060.4 74.6 L2068.7 75.1 L2077.0 75.8 L2085.4 76.3 L2093.5 78.1 L2101.8 78.6 L2110.0 80.0" stroke="#b5a8e8" stroke-width="10" opacity=".55" filter="url(#glow)"/>
+          <path d="M371.9 76.2 L379.4 82.0 L386.1 88.8 L395.0 92.0 L404.0 95.3 L413.2 97.3 L422.3 99.4 L431.7 99.9 L441.1 99.6 L447.3 106.9 L455.5 112.0 L462.5 118.4 L470.9 123.1 L480.4 124.2 L490.0 123.6 L498.9 127.2 L508.5 127.8" stroke="#ebe4d8" stroke-width="2" opacity=".7"/>
+          <path d="M861.2 50.8 L867.6 58.7 L877.1 62.6 L887.0 64.5 L896.9 63.6 L905.7 67.7 L915.3 68.7 L922.6 75.6 L932.5 77.1 L940.9 83.0 L951.0 85.4 L958.6 92.4 L963.1 101.7 L973.1 100.6 L982.8 103.0 L991.9 107.4 L1001.9 108.0" stroke="#ebe4d8" stroke-width="2" opacity=".7"/>
+          <path d="M1323.7 29.6 L1332.9 26.3 L1342.8 25.9 L1352.6 26.0 L1362.1 23.5 L1371.9 21.4 L1381.8 20.2 L1389.5 13.8 L1398.0 8.5 L1406.3 4.0 L1416.1 4.0 L1425.1 4.0 L1433.6 4.0 L1443.0 4.0 L1453.0 4.0 L1462.5 4.0 L1468.6 4.0" stroke="#ebe4d8" stroke-width="2" opacity=".7"/>
+          <path d="M1821.0 49.0 L1829.5 52.1 L1833.8 60.0 L1842.1 62.1 L1850.7 61.6 L1856.5 68.5 L1865.1 71.0 L1869.6 78.7 L1869.9 87.6 L1877.4 83.8 L1885.8 83.8 L1892.6 89.2 L1901.3 88.9 L1908.7 92.0 L1916.7 92.6 L1924.8 93.6 L1931.3 98.6" stroke="#ebe4d8" stroke-width="2" opacity=".7"/>
+          <path d="M-10.0 80.0 L-1.7 79.9 L6.7 79.1 L15.0 79.1 L23.3 79.9 L31.7 80.6 L39.9 82.3 L48.2 81.5 L56.6 81.9 L64.9 82.1 L73.2 82.1 L81.6 81.5 L89.9 82.6 L98.3 82.8 L106.6 82.1 L114.9 81.0 L123.1 79.2 L131.4 79.2 L139.7 78.3 L148.0 77.4 L156.3 76.6 L164.6 75.8 L173.0 76.7 L181.2 75.6 L189.6 75.9 L197.9 75.3 L206.0 73.1 L214.1 70.9 L222.4 70.1 L230.8 70.0 L239.1 69.2 L247.4 69.5 L255.7 68.4 L264.1 67.5 L272.4 68.4 L280.8 68.5 L289.1 67.1 L297.3 68.8 L305.7 69.2 L314.1 69.7 L322.5 68.4 L330.7 70.1 L339.0 70.2 L347.2 72.0 L355.5 72.8 L363.7 74.3 L371.9 76.2 L380.2 76.7 L388.5 78.1 L396.8 78.1 L405.1 77.1 L413.4 78.2 L421.8 77.8 L430.1 78.3 L438.4 79.2 L446.7 79.1 L455.0 80.0 L463.4 79.9 L471.7 80.2 L480.0 81.6 L488.4 81.5 L496.7 80.4 L504.9 79.0 L513.2 78.1 L521.6 77.7 L529.9 77.2 L538.1 76.3 L546.5 76.3 L554.7 75.5 L563.1 75.0 L571.4 75.1 L579.7 74.3 L587.9 72.7 L596.2 72.9 L604.5 73.5 L612.8 72.1 L621.1 71.9 L629.3 70.0 L637.5 68.8 L645.9 69.4 L654.2 68.3 L662.4 70.2 L670.8 70.3 L679.2 70.4 L687.5 70.1 L695.9 69.4 L704.1 67.3 L712.5 68.1 L720.8 67.3 L728.8 64.7 L737.0 63.2 L745.2 61.6 L753.4 59.6 L761.5 57.8 L769.9 57.2 L778.3 57.2 L786.7 57.1 L794.9 55.7 L803.1 54.0 L811.5 54.4 L819.8 53.7 L828.1 55.2 L836.5 55.0 L844.8 54.0 L853.2 53.0 L861.2 50.8 L869.5 49.6 L877.8 48.7 L886.1 48.0 L894.2 46.2 L902.5 45.5 L910.8 44.2 L918.9 42.2 L926.8 39.8 L934.8 37.3 L943.1 36.1 L951.3 34.7 L959.4 32.7 L967.5 30.7 L975.7 29.3 L983.7 27.0 L992.0 25.9 L1000.3 25.3 L1008.6 24.7 L1016.8 23.0 L1024.9 20.8 L1033.3 20.3 L1041.6 19.8 L1050.0 20.0 L1058.3 20.8 L1066.6 21.4 L1074.9 20.2 L1083.2 20.1 L1091.4 22.0 L1099.6 23.2 L1108.0 23.1 L1116.3 23.8 L1124.6 25.0 L1132.6 27.2 L1141.0 27.9 L1149.3 28.0 L1157.6 28.4 L1166.0 29.0 L1174.2 27.4 L1182.6 27.3 L1190.9 28.5 L1199.3 28.8 L1207.7 28.7 L1216.0 27.5 L1224.0 30.0 L1232.3 31.1 L1240.5 32.7 L1248.9 32.9 L1257.2 32.2 L1265.4 30.9 L1273.8 31.4 L1282.1 30.3 L1290.3 28.4 L1298.7 28.1 L1307.0 29.2 L1315.4 29.2 L1323.7 29.6 L1332.0 29.7 L1340.2 31.1 L1348.5 31.8 L1356.8 32.9 L1365.2 32.6 L1373.5 33.6 L1381.5 36.2 L1389.8 35.3 L1398.2 35.7 L1406.5 36.4 L1414.7 38.6 L1423.0 38.2 L1431.3 39.2 L1439.6 38.3 L1447.9 39.0 L1456.3 38.3 L1464.6 39.4 L1472.8 40.7 L1481.1 41.6 L1489.5 42.2 L1497.8 41.2 L1506.0 39.6 L1514.4 39.1 L1522.7 38.1 L1531.0 38.4 L1539.3 37.5 L1547.6 37.7 L1555.9 37.9 L1564.2 37.5 L1572.5 36.4 L1580.8 36.1 L1589.1 35.4 L1597.4 34.8 L1605.7 35.9 L1614.1 35.2 L1622.3 36.5 L1630.5 38.0 L1638.9 38.5 L1647.2 38.3 L1655.5 38.3 L1663.8 37.3 L1672.1 37.5 L1680.4 38.0 L1688.7 37.9 L1697.1 38.0 L1705.4 37.6 L1713.7 38.9 L1721.9 40.1 L1730.0 42.3 L1738.3 43.2 L1746.7 43.1 L1754.9 45.0 L1763.3 45.2 L1771.5 46.9 L1779.3 49.9 L1787.7 50.7 L1796.0 49.9 L1804.3 50.0 L1812.6 50.1 L1821.0 49.0 L1829.4 49.3 L1837.7 50.1 L1845.9 51.9 L1854.0 53.9 L1862.2 55.6 L1870.6 55.5 L1878.9 56.6 L1887.2 57.4 L1895.2 59.8 L1903.5 60.5 L1911.7 62.1 L1920.0 63.0 L1928.3 63.4 L1936.7 62.7 L1945.0 61.8 L1953.3 61.4 L1961.7 61.0 L1969.8 63.1 L1978.2 63.4 L1986.5 64.3 L1994.6 66.6 L2002.9 66.7 L2011.2 67.1 L2019.6 67.0 L2027.9 67.7 L2036.2 68.1 L2044.3 70.3 L2052.6 71.6 L2060.4 74.6 L2068.7 75.1 L2077.0 75.8 L2085.4 76.3 L2093.5 78.1 L2101.8 78.6 L2110.0 80.0" stroke="#ffffff" stroke-width="3.2"/>
+        </g>
+      </svg>
+    </header>
+
+    <main class="card paper">
+      <section class="main">
+        <p class="summary">Desarrollador Full Stack junior formado en The Bridge. Construyo webs con React y TypeScript y APIs con NestJS, Express y PostgreSQL, con tests y revisión de código. Aprendo rápido, soy puntual y constante.</p>
+        <p class="section-title" style="margin: 0">Proyectos</p>
+        <article class="entry">
+          <p class="when"><span>Nov – dic 2026 · En equipo</span></p>
+          <h3>Furniro <span>Tienda online de toda la clase</span></h3>
+          <ul>
+            <li>Desarrollé el <b>carrito</b>: control de stock, cantidades, quitar productos y resumen con IVA y envío, con React y Redux Toolkit.</li>
+            <li>Añadí el endpoint de gastos de envío en NestJS y lo conecté con el resumen del carrito.</li>
+            <li>Entregué <b>3 pull requests revisados con 28 tests</b> (Vitest y Testing Library), con Jira, SonarQube Cloud y CI/CD.</li>
+          </ul>
+          <p class="links"><a href="https://github.com/migueldonaire/furniro-bootcamp-fullstack">github.com/migueldonaire/furniro-bootcamp-fullstack</a></p>
+        </article>
+        <article class="entry">
+          <p class="when"><span>2026 · En línea</span></p>
+          <h3>Rastro <span>Web de segunda mano con API propia</span></h3>
+          <ul>
+            <li>Construí la web con filtros por categoría, ciudad y precio, ficha de anuncio y formulario para publicar, con React, TypeScript y Redux Toolkit.</li>
+            <li>Desarrollé su <b>API REST</b> con Express, TypeScript y MongoDB, por ramas y con pull requests. Web en Netlify y API en Render.</li>
+          </ul>
+          <p class="links"><a href="https://rastro-jbalaguer.netlify.app">rastro-jbalaguer.netlify.app</a></p>
+        </article>
+        <article class="entry">
+          <p class="when"><span>2026 · En línea</span></p>
+          <h3>FitVal <span>API REST para un gimnasio</span></h3>
+          <ul>
+            <li>Desarrollé una API de planes y horario de clases con <b>login con JWT y permisos por rol</b>, con NestJS y PostgreSQL, documentada con Swagger.</li>
+            <li>La cubrí con <b>26 tests, 13 de ellos e2e</b>, y lint automático con GitHub Actions en cada pull request.</li>
+          </ul>
+          <p class="links"><a href="https://api-gimnasio-fitval.onrender.com/docs">api-gimnasio-fitval.onrender.com/docs</a></p>
+        </article>
+      </section>
+
+      <aside class="side">
+        <section>
+          <p class="section-title">Contacto</p>
+          <dl>
+            <div><dt class="label">Email</dt><dd><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></dd></div>
+            <div><dt class="label">GitHub</dt><dd><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></dd></div>
+            <div><dt class="label">Ciudad</dt><dd>Valencia, con carnet B y coche</dd></div>
+          </dl>
+        </section>
+        <section>
+          <p class="section-title">Formación</p>
+          <ol class="timeline">
+            <li class="now"><p class="when">Sep – dic 2026</p><p class="what">Full Stack Developer</p><p class="where">Bootcamp, The Bridge</p></li>
+            <li><p class="when">2021 – 2024</p><p class="what">Bachillerato de Ciencias Sociales y Economía</p><p class="where">IES Benimamet</p></li>
+            <li><p class="when">2017 – 2021</p><p class="what">ESO</p><p class="where">Colegio El Ave María</p></li>
+          </ol>
+        </section>
+        <section>
+          <p class="section-title">Idiomas</p>
+          <dl class="langs-stack">
+            <div><dt>Español</dt><dd>Nativo</dd></div>
+            <div><dt>Valenciano</dt><dd>Nativo</dd></div>
+            <div><dt>Inglés</dt><dd>Intermedio</dd></div>
+          </dl>
+        </section>
+        <a class="print-qr" href="https://jbalaguersalas.github.io/"><img src="../qr/portfolio.svg" alt="QR a mi portfolio"><span>Escanea o entra en<br><b>jbalaguersalas.github.io</b></span></a>
+      </aside>
+
+      <footer class="credits">
+        <p>Jose Manuel Balaguer Salas <i>como</i> desarrollador Full Stack junior</p>
+        <p><i>con</i> React · TypeScript · Redux Toolkit · Node.js · NestJS · Express · PostgreSQL · MongoDB · JWT · Vitest · Testing Library · Docker · GitHub Actions · Jira</p>
+        <p><i>formado en</i> The Bridge <i>rodado en</i> Valencia</p>
+        <p class="coming">Próximamente en tu equipo.</p>
+        <div class="row"><span class="barcode" aria-hidden="true"></span><span>SHEMA · FS-JR · VLC · 2026</span></div>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

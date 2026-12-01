@@ -90,3 +90,6 @@ a { color: inherit; }
 .print-qr.on-dark { gap: 2.4mm; font-size: 6pt; }
 .print-qr.on-dark img { width: 14mm; }
 .print-qr.on-dark span { overflow-wrap: normal; white-space: nowrap; }
+.side .print-qr span { white-space: nowrap; overflow-wrap: normal; font-size: 5.8pt; }
+.side .print-qr img { width: 14mm; }
+@media print { .grain { display: none; } }
