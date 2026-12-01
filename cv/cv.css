@@ -89,10 +89,21 @@ h1 { margin-top: 7mm; font: 700 21pt/1.02 var(--sans); letter-spacing: -0.02em; 
 .icon { flex: none; display: grid; place-items: center; width: 5.2mm; height: 5.2mm; background: #343432; }
 .icon svg { width: 3.4mm; height: 3.4mm; fill: none; stroke: #e9e9e5; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 
-.about { margin-top: 5.5mm; display: grid; gap: 2.2mm; text-align: justify; hyphens: auto; color: #3a3a38; }
+/* Goal: the one line a recruiter must not miss */
+.goal { margin-top: 5.5mm; padding: 2.6mm 0 2.6mm 4mm; border-left: 1.2mm solid var(--red); }
+.goal p { font: 500 11.5pt/1.3 var(--sans); letter-spacing: -0.01em; }
+.goal b { font-weight: 700; color: var(--red); }
+.about { margin-top: 4mm; display: grid; gap: 2mm; text-align: justify; hyphens: auto; color: #3a3a38; }
+/* Three traits, numbered like on the website */
+.traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 5mm; }
+.traits li { display: grid; align-content: start; gap: 1mm; padding-top: 2mm; border-top: 1px solid var(--ink); font: 700 9.4pt/1.15 var(--sans); }
+.traits span { font: 700 7pt/1 var(--sans); color: var(--red); letter-spacing: .06em; }
 .sr-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.langs { margin-top: 5mm; }
-.langs p { margin-top: 1.5mm; }
+.langs { margin-top: 5.5mm; }
+.langs ul { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 2.5mm; }
+.langs li { display: grid; gap: .6mm; padding-left: 3mm; border-left: 1px dashed var(--rule); font: 500 9pt/1.2 var(--sans); }
+.langs li:first-child { padding-left: 0; border-left: 0; }
+.langs b { font: italic 400 7.4pt/1.2 var(--mono); color: var(--ink-2); }
 
 /* Section headings: bold title over an italic mono translation */
 h2 { font: 700 14pt/1 var(--sans); letter-spacing: -0.01em; text-transform: uppercase; }
