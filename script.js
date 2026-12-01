@@ -588,32 +588,47 @@
       }
     }
 
-    // Small sparks branching off near the tip. Each one has its own place behind
-    // the tip, points up or down, and fades in and out smoothly on its own rhythm.
-    const SPARKS = [
-      { behind: 12, length: 12, up: false },
-      { behind: 30, length: 8, up: true },
-      { behind: 52, length: 14, up: false },
-      { behind: 80, length: 8, up: true },
-      { behind: 115, length: 12, up: false },
-      { behind: 160, length: 9, up: false },
-    ];
+    // Small sparks that pop out of the bolt at random spots, each with its own
+    // length, angle and shape. They grow fast, twist while alive and fade out in a second.
+    const SPARK_LIFE = 1, SPARK_GROW = 0.12;
+    let sparks = [], clock = 0, nextSpark = 0;
+    const between = (min, max) => min + Math.random() * (max - min);
 
-    function drawSpark(spark, index) {
-      const startX = tip - spark.behind;
-      const visible = zigzag(index * 97, 50, 0.6) * 1.2 + 0.5; // mostly on, now and then fades out
-      if (startX < 0 || visible <= 0) return;
+    function addSpark() {
+      const up = Math.random() < 0.3;
+      sparks.push({
+        x: between(Math.max(0, tip - 300), tip), // somewhere along the visible bolt
+        length: between(6, 15),
+        slope: up ? between(-0.35, -0.15) : between(0.35, 0.9), // less room above than below
+        seed: Math.random() * 1000,                              // gives each spark its own shape
+        born: clock,
+      });
+    }
 
-      const startY = boltY(startX);
-      const slope = spark.up ? -0.3 : 0.7; // less room above the bolt than below
+    function drawSpark(spark) {
+      const age = clock - spark.born;
+      const grown = Math.min(1, age / SPARK_GROW);
+      const opacity = age < SPARK_GROW ? grown : 1 - (age - SPARK_GROW) / (SPARK_LIFE - SPARK_GROW);
+      const startY = boltY(spark.x);
+
       ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      for (let s = 2; s <= spark.length; s += 2) {
-        const wobble = zigzag(s + index * 31, 3, 1.5) * 0.9;
-        const y = startY + slope * s + wobble; // runs back and out
-        ctx.lineTo(startX - s, Math.min(HEIGHT - 1, Math.max(1, y))); // stays inside the bar
+      ctx.moveTo(spark.x, startY);
+      for (let s = 1.5; s <= spark.length * grown; s += 1.5) {
+        const twist = zigzag(s + spark.seed, 3, 2.5) * 1.2; // keeps moving, never rigid
+        const y = startY + spark.slope * s + twist;
+        ctx.lineTo(spark.x - s, Math.min(HEIGHT - 1, Math.max(1, y))); // stays inside the bar
       }
-      strokeGlowing(Math.min(1, visible));
+      strokeGlowing(opacity);
+    }
+
+    function updateSparks(seconds, scrolling) {
+      clock += seconds;
+      sparks = sparks.filter((spark) => clock - spark.born < SPARK_LIFE && spark.x < tip);
+      nextSpark -= seconds;
+      if (nextSpark <= 0 && tip > 40) {
+        addSpark();
+        nextSpark = between(0.12, 0.45) / (1 + scrolling); // more sparks while scrolling
+      }
     }
 
     function draw() {
@@ -634,7 +649,7 @@
       strokeGlowing(1);
 
       ctx.strokeStyle = "white";
-      SPARKS.forEach(drawSpark);
+      sparks.forEach(drawSpark);
     }
 
     function frame(now) {
@@ -645,6 +660,7 @@
       const scrolled = Math.abs(target - tip);
       tip += (target - tip) * Math.min(1, seconds * 10);   // follow the scroll smoothly
       time += seconds * 1.2 + Math.min(0.15, scrolled * 0.002); // scrolling speeds it up
+      updateSparks(seconds, Math.min(3, scrolled * 0.05));
 
       if (scrollProgress() > 0.995 && flash === 0) flash = 1; // flash once at the bottom
       if (scrollProgress() < 0.98) flash = 0;
