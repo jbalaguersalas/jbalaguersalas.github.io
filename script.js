@@ -538,7 +538,7 @@
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const GLOW = "#ffffff", BODY = "#f1eefa", CORE = "#ffffff";
-    const H = 22, MID = 7;
+    const H = 16, MID = 5;
     let width = 0, tip = 0, energy = 0, flash = 0, wasEnd = false;
     let bolt = [], branches = [], nextStrike = 0, lastScroll = scrollY, last = performance.now();
 
@@ -583,21 +583,21 @@
       bolt = []; branches = [];
       if (tip < 20) return;
       // The main bolt is built from chunks with kinked joints, each one fractal inside
-      const wild = 1 + energy * 1.2;
+      const wild = 0.75 + energy * 0.4;
       let x = 0, y = MID;
       bolt.push([x, y]);
       while (x < tip) {
-        const nx = Math.min(tip, x + 30 + Math.random() * 30);
-        const t = nx / tip, ny = nx >= tip ? MID : clampY(MID + (Math.random() - 0.5) * (2.5 + t * t * 6) * wild);
-        fractal(x, y, nx, ny, (2 + t * 2) * wild, bolt);
+        const nx = Math.min(tip, x + 34 + Math.random() * 30);
+        const t = nx / tip, ny = nx >= tip ? MID : clampY(MID + (Math.random() - 0.5) * (1.6 + t * t * 3.5) * wild);
+        fractal(x, y, nx, ny, (1.4 + t * 1.4) * wild, bolt);
         x = nx; y = ny;
       }
       // Branches cluster near the tip, more of them while scrolling
-      const count = 1 + Math.floor(Math.random() * 2 + energy * 3);
+      const count = Math.random() < 0.5 ? 0 : 1 + Math.floor(energy * 1.5);
       for (let k = 0; k < count; k++) {
         const p = bolt[Math.floor(bolt.length * (0.55 + Math.random() * 0.43))];
         const up = Math.random() < 0.5 ? -1 : 1;
-        branch(p[0], p[1], 9 + Math.random() * 18 * wild, Math.PI + up * (0.35 + Math.random() * 0.6), 0);
+        branch(p[0], p[1], 6 + Math.random() * 10 * wild, Math.PI + up * (0.35 + Math.random() * 0.6), 0);
       }
     }
 
@@ -629,9 +629,9 @@
 
       // Glow, body and white-hot core: three passes from wide and soft to thin and bright
       ctx.shadowColor = GLOW;
-      path(bolt); ctx.strokeStyle = fadeTo(GLOW); ctx.globalAlpha = 0.3 * power; ctx.lineWidth = 2.4; ctx.shadowBlur = 10; ctx.stroke();
-      ctx.strokeStyle = fadeTo(BODY); ctx.globalAlpha = 0.9 * power; ctx.lineWidth = 1.1; ctx.shadowBlur = 4; ctx.stroke();
-      ctx.strokeStyle = fadeTo(CORE); ctx.globalAlpha = power; ctx.lineWidth = 0.55; ctx.shadowBlur = 0; ctx.stroke();
+      path(bolt); ctx.strokeStyle = fadeTo(GLOW); ctx.globalAlpha = 0.3 * power; ctx.lineWidth = 2; ctx.shadowBlur = 8; ctx.stroke();
+      ctx.strokeStyle = fadeTo(BODY); ctx.globalAlpha = 0.9 * power; ctx.lineWidth = 0.9; ctx.shadowBlur = 3; ctx.stroke();
+      ctx.strokeStyle = fadeTo(CORE); ctx.globalAlpha = power; ctx.lineWidth = 0.5; ctx.shadowBlur = 0; ctx.stroke();
 
       for (const b of branches) {
         const w = 1 - b.depth * 0.3;
@@ -656,7 +656,7 @@
 
       // Re-strike a few times a second, faster while scrolling
       nextStrike -= dt;
-      if (nextStrike <= 0) { strike(); nextStrike = 0.09 - energy * 0.04 + Math.random() * 0.06; }
+      if (nextStrike <= 0) { strike(); nextStrike = 0.28 - energy * 0.08 + Math.random() * 0.14; }
       draw();
       requestAnimationFrame(loop);
     }
