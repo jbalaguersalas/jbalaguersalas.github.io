@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- Proposal "Dos caras": page 1 is the 10-second read for a recruiter (dark, like the website);
+     page 2 is the detail for a technical lead (light, printable). -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CV · Jose Manuel Balaguer Salas · Dos caras</title>
+  <meta name="color-scheme" content="only light">
+  <link rel="stylesheet" href="fonts.css">
+  <style>
+    :root { --bg: #0d0c0b; --bg-2: #1a1917; --cream: #ebe4d8; --muted: #a49e95; --lav: #b5a8e8; --lav-ink: #4b3f8f; --green: #8fc9a8; --ink: #1a1816; --ink-2: #5a564f; --rule: #d6cfc2; }
+    body { font: 8.8pt/1.5 "Instrument Sans", Arial, sans-serif; }
+    .page + .page { break-before: page; }
+    .mono { font-family: "IBM Plex Mono", monospace; }
+    .folio { display: flex; justify-content: space-between; font: 500 7.4pt "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+
+    /* ---------- Page 1: the 10-second read ---------- */
+    .front { background: var(--bg); color: var(--cream); padding: 12mm 14mm; }
+    .front .folio { color: var(--muted); }
+    .front .folio b { color: var(--lav); font-weight: 500; }
+    .hero { position: relative; display: grid; grid-template-columns: 1fr 58mm; gap: 6mm; margin-top: 10mm; }
+    .signal { display: inline-flex; align-items: center; gap: 2mm; font: 500 8pt "IBM Plex Mono", monospace; color: var(--green); }
+    .signal::before { content: ""; width: 2mm; height: 2mm; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1.2mm rgba(143, 201, 168, .2); }
+    h1 { margin-top: 5mm; font: 700 44pt/.86 "Instrument Sans", sans-serif; letter-spacing: -0.05em; }
+    .role { margin-top: 4mm; font: 300 17pt/1.2 "Newsreader", serif; color: var(--lav); }
+    .goal { margin-top: 6mm; max-width: 100mm; font: 300 13pt/1.35 "Newsreader", serif; }
+    .goal b { font-weight: 400; font-style: italic; color: var(--cream); border-bottom: 1px solid var(--lav); }
+    .photo { width: 58mm; height: 74mm; object-fit: cover; object-position: 50% 18%; border-radius: 3mm; filter: grayscale(1) contrast(1.1) brightness(.95); background: #2a2826; }
+
+    .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 11mm; border-block: 1px solid #3a3733; }
+    .facts div { padding: 4mm 4mm 4mm 0; }
+    .facts div + div { padding-left: 4mm; border-left: 1px solid #3a3733; }
+    .facts dt { font: 500 6.8pt "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lav); }
+    .facts dd { margin-top: 1.6mm; font: 500 10.5pt/1.25 "Instrument Sans", sans-serif; }
+
+    .section-label { margin-top: 9mm; font: 500 7.4pt "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .proofs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 3mm; }
+    .proof { display: grid; grid-template-rows: auto 1fr auto; gap: 2mm; padding: 4mm; border-radius: 3mm; background: var(--bg-2); border: 1px solid #34312d; }
+    .proof .tag { font: 500 6.8pt "IBM Plex Mono", monospace; color: var(--green); }
+    .proof .tag.team { color: var(--lav); }
+    .proof h3 { font: 600 11pt/1.2 "Instrument Sans", sans-serif; }
+    .proof p { font-size: 8.2pt; color: var(--muted); line-height: 1.4; }
+    .proof .scan { display: flex; align-items: center; gap: 3mm; margin-top: 1mm; font: 6.8pt/1.3 "IBM Plex Mono", monospace; color: var(--muted); }
+    .qr-tile { flex: none; width: 15mm; padding: 1.2mm; border-radius: 1.5mm; background: var(--cream); }
+
+    .contact { position: absolute; left: 14mm; right: 14mm; bottom: 12mm; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: end; padding-top: 5mm; border-top: 1px solid #3a3733; }
+    .contact h2 { font: 300 22pt/1 "Newsreader", serif; }
+    .contact ul { display: flex; flex-wrap: wrap; gap: 1mm 6mm; margin-top: 3mm; font: 8.4pt "IBM Plex Mono", monospace; color: var(--cream); }
+    .contact li span { color: var(--muted); }
+    .contact .qr-tile { width: 24mm; padding: 2mm; }
+    .contact .next { font: 500 7pt "IBM Plex Mono", monospace; color: var(--muted); text-align: right; margin-top: 2mm; }
+
+    /* ---------- Page 2: the detail ---------- */
+    .back { background: #f6f3ed; color: var(--ink); padding: 12mm 14mm; }
+    .back .folio { color: var(--ink-2); padding-bottom: 3mm; border-bottom: 2px solid var(--ink); }
+    .back .folio b { color: var(--lav-ink); font-weight: 500; }
+    h2.big { margin-top: 6mm; font: 300 20pt/1.1 "Newsreader", serif; letter-spacing: -0.01em; }
+    h2.big em { color: var(--lav-ink); }
+    .furniro { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 3mm; }
+    .furniro p { color: #3a3833; }
+    .tasks { display: grid; gap: 1.5mm; margin-top: 3mm; }
+    .tasks li { display: grid; grid-template-columns: 14mm 1fr; }
+    .tasks b { font: 500 7.4pt/1.7 "IBM Plex Mono", monospace; color: var(--lav-ink); }
+    .code { padding: 4mm; border-radius: 2mm; background: var(--bg); color: var(--cream); font: 7.4pt/1.6 "IBM Plex Mono", monospace; white-space: pre; overflow: hidden; }
+    .code .k { color: var(--lav); } .code .s { color: #e8a87c; } .code .c { color: #7d776e; }
+    .code-caption { margin-top: 1.5mm; font: 6.8pt "IBM Plex Mono", monospace; color: var(--ink-2); }
+
+    .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 4mm; }
+    .more article { padding-top: 2.5mm; border-top: 1px solid var(--ink); }
+    .more h3 { font: 600 10pt "Instrument Sans", sans-serif; }
+    .more p { margin-top: 1mm; font-size: 8.2pt; color: #3a3833; }
+    .more .stack { font: 6.8pt "IBM Plex Mono", monospace; color: var(--ink-2); }
+    .more a { color: var(--lav-ink); text-decoration: underline; text-underline-offset: 1.5px; }
+
+    .matrix { width: 100%; margin-top: 3mm; border-collapse: collapse; font: 7.6pt "IBM Plex Mono", monospace; }
+    .matrix th, .matrix td { padding: .9mm 1.5mm; border-bottom: 1px solid var(--rule); text-align: center; }
+    .matrix th:first-child, .matrix td:first-child { text-align: left; padding-left: 0; }
+    .matrix thead th { font-weight: 500; color: var(--ink-2); border-bottom: 1.5px solid var(--ink); }
+    .matrix td:first-child { font: 600 8.4pt "Instrument Sans", sans-serif; }
+    .yes::before { content: ""; display: inline-block; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--lav-ink); }
+
+    .bottom { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6mm; margin-top: 6mm; }
+    .bottom h3 { font: 500 7.4pt "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--lav-ink); margin-bottom: 2mm; }
+    .bottom li { padding: 1mm 0; border-bottom: 1px dashed var(--rule); }
+    .bottom li span { display: block; font: 7pt "IBM Plex Mono", monospace; color: var(--ink-2); }
+    .traits li { font: 400 11pt/1.3 "Newsreader", serif; }
+    .traits b { font: 500 7pt "IBM Plex Mono", monospace; color: var(--lav-ink); margin-right: 2mm; }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1 -->
+  <section class="page front">
+    <p class="folio"><span>Currículum · <b>1/2 · en 10 segundos</b></span><span>Valencia · 2026</span></p>
+    <header class="hero">
+      <div>
+        <p class="signal">Busco mi primer empleo</p>
+        <h1>Jose Manuel Balaguer Salas</h1>
+        <p class="role">Desarrollador Full Stack junior</p>
+        <p class="goal">Hago webs con React y APIs con NestJS y PostgreSQL. Busco mi <b>primer empleo</b> en un equipo de desarrollo, presencial en Valencia.</p>
+      </div>
+      <img class="photo" src="../foto.png" alt="Foto de Jose Manuel Balaguer Salas">
+    </header>
+
+    <dl class="facts">
+      <div><dt>Busco</dt><dd>Primer empleo, junior</dd></div>
+      <div><dt>Modalidad</dt><dd>Presencial en Valencia</dd></div>
+      <div><dt>Stack</dt><dd>React · NestJS · PostgreSQL</dd></div>
+      <div><dt>En línea</dt><dd>3 proyectos desplegados</dd></div>
+    </dl>
+
+    <p class="section-label">Tres pruebas · escanea y compruébalo</p>
+    <div class="proofs">
+      <a class="proof" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas">
+        <span class="tag team">● En equipo</span>
+        <div><h3>Furniro</h3><p>El carrito de la tienda de toda la clase: stock, cantidades, IVA y envío, con tests.</p></div>
+        <span class="scan"><span class="qr-tile"><img class="qr" src="../qr/furniro.svg" alt=""></span>Mis pull requests</span>
+      </a>
+      <a class="proof" href="https://rastro-jbalaguer.netlify.app">
+        <span class="tag">● En línea</span>
+        <div><h3>Rastro</h3><p>Web de segunda mano en React con mi propia API de Express y MongoDB.</p></div>
+        <span class="scan"><span class="qr-tile"><img class="qr" src="../qr/rastro.svg" alt=""></span>Ver la demo</span>
+      </a>
+      <a class="proof" href="https://api-gimnasio-fitval.onrender.com/docs">
+        <span class="tag">● En línea</span>
+        <div><h3>FitVal</h3><p>API de un gimnasio en NestJS con JWT, roles, Swagger y tests e2e.</p></div>
+        <span class="scan"><span class="qr-tile"><img class="qr" src="../qr/fitval.svg" alt=""></span>Probar la API</span>
+      </a>
+    </div>
+
+    <footer class="contact">
+      <div>
+        <h2>¿Hablamos?</h2>
+        <ul>
+          <li><a href="mailto:josebala115@gmail.com">josebala115@gmail.com</a></li>
+          <li><a href="https://github.com/jbalaguersalas">github.com/jbalaguersalas</a></li>
+          <li><a href="https://jbalaguersalas.github.io/">jbalaguersalas.github.io</a></li>
+          <li><span>Carnet B y coche propio</span></li>
+        </ul>
+      </div>
+      <div>
+        <span class="qr-tile" style="display:block"><img class="qr" src="../qr/portfolio.svg" alt="QR a mi portfolio"></span>
+        <p class="next">Detalle en la página 2 →</p>
+      </div>
+    </footer>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="page back">
+    <p class="folio"><span>Currículum · <b>2/2 · en detalle</b></span><span>Jose Manuel Balaguer Salas</span></p>
+
+    <h2 class="big">Mi parte en <em>Furniro</em>, la tienda que hacemos entre toda la clase</h2>
+    <div class="furniro">
+      <div>
+        <p>Tienda y backoffice con React y NestJS sobre PostgreSQL. Cada tarea sale de Jira, va en su rama y entra con un pull request revisado, SonarQube Cloud y despliegue automático. Yo hice el carrito, con tests en Vitest y Testing Library:</p>
+        <ul class="tasks">
+          <li><b>FUR-36</b>Añadir al carrito con control de stock</li>
+          <li><b>FUR-37</b>Cambiar la cantidad, con el IVA de cada producto</li>
+          <li><b>FUR-38</b>Quitar productos del carrito</li>
+          <li><b>FUR-39</b>Resumen con totales y el endpoint de gastos de envío en NestJS</li>
+        </ul>
+      </div>
+      <div>
+<pre class="code"><span class="k">export function</span> getAddToCartError(items, item) {
+  <span class="k">if</span> (item.quantity &lt; 1)
+    <span class="k">return</span> <span class="s">"La cantidad mínima es 1"</span>;
+  <span class="k">const</span> line = items.find(
+    (l) =&gt; l.productId === item.productId);
+  <span class="k">const</span> inCart = line?.quantity ?? 0;
+  <span class="k">if</span> (inCart + item.quantity &gt; item.stock)
+    <span class="k">return</span> <span class="s">`Solo quedan ${item.stock} unidades`</span>;
+  <span class="k">return</span> null; <span class="c">// hay stock</span>
+}</pre>
+        <p class="code-caption">Fragmento de mi código en Furniro (cartSlice.ts)</p>
+      </div>
+    </div>
+
+    <div class="more">
+      <article>
+        <h3>Rastro, web y API</h3>
+        <p>Compraventa de segunda mano: filtros, ficha del anuncio y formulario para publicar. API REST propia hecha por ramas con pull requests. <a href="https://rastro-jbalaguer.netlify.app">Demo</a></p>
+        <p class="stack">React · TypeScript · Redux Toolkit · Express · MongoDB</p>
+      </article>
+      <article>
+        <h3>FitVal, API REST</h3>
+        <p>Planes, horario de clases, login con JWT y permisos por rol. Swagger, tests e2e y lint en cada pull request. <a href="https://api-gimnasio-fitval.onrender.com/docs">Probar</a></p>
+        <p class="stack">NestJS · PostgreSQL · JWT · Swagger</p>
+      </article>
+      <article>
+        <h3>Portfolio personal</h3>
+        <p>Web sin frameworks con canvas y GSAP, usable con teclado. GitHub Actions mantiene despiertas las APIs de Render. <a href="https://jbalaguersalas.github.io/">Web</a></p>
+        <p class="stack">HTML · CSS · JavaScript · GSAP</p>
+      </article>
+    </div>
+
+    <h2 class="big">Dónde he usado <em>cada tecnología</em></h2>
+    <table class="matrix">
+      <thead><tr><th>Tecnología</th><th>Furniro</th><th>Rastro web</th><th>API Rastro</th><th>FitVal</th><th>Portfolio</th></tr></thead>
+      <tbody>
+        <tr><td>React y Redux Toolkit</td><td class="yes"></td><td class="yes"></td><td></td><td></td><td></td></tr>
+        <tr><td>TypeScript</td><td class="yes"></td><td class="yes"></td><td class="yes"></td><td class="yes"></td><td></td></tr>
+        <tr><td>NestJS</td><td class="yes"></td><td></td><td></td><td class="yes"></td><td></td></tr>
+        <tr><td>Express y MongoDB</td><td></td><td></td><td class="yes"></td><td></td><td></td></tr>
+        <tr><td>PostgreSQL</td><td class="yes"></td><td></td><td></td><td class="yes"></td><td></td></tr>
+        <tr><td>Tests (Vitest, e2e)</td><td class="yes"></td><td></td><td></td><td class="yes"></td><td></td></tr>
+        <tr><td>GitHub Actions</td><td class="yes"></td><td></td><td></td><td class="yes"></td><td class="yes"></td></tr>
+        <tr><td>JavaScript, HTML, CSS</td><td></td><td></td><td></td><td></td><td class="yes"></td></tr>
+      </tbody>
+    </table>
+
+    <div class="bottom">
+      <div>
+        <h3>Formación</h3>
+        <ul>
+          <li>Full Stack Developer<span>Bootcamp · The Bridge · sep–dic 2026</span></li>
+          <li>Bachillerato de Ciencias Sociales y Economía<span>IES Benimamet · 2021–2024</span></li>
+          <li>ESO<span>Colegio El Ave María · 2017–2021</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Idiomas</h3>
+        <ul>
+          <li>Español<span>nativo</span></li>
+          <li>Valenciano<span>nativo</span></li>
+          <li>Inglés<span>intermedio</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Cómo trabajo</h3>
+        <ul class="traits">
+          <li><b>01</b>Aprendo rápido</li>
+          <li><b>02</b>Soy puntual</li>
+          <li><b>03</b>Soy constante</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

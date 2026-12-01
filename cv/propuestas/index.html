@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- Side-by-side gallery to compare the CV proposals. Not linked from the website. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Propuestas de CV</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="fonts.css">
+  <style>
+    html, body { background: #0d0c0b; color: #ebe4d8; font: 15px/1.5 "Instrument Sans", sans-serif; }
+    body { padding: 40px clamp(16px, 4vw, 48px) 80px; }
+    h1 { font: 300 44px/1.1 "Newsreader", serif; }
+    .intro { max-width: 70ch; margin-top: 12px; color: #a49e95; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 40px 32px; margin-top: 40px; }
+    .card { display: grid; gap: 14px; align-content: start; }
+    /* An A4 page (794 x 1123 px) scaled down to fit the card */
+    .frame { position: relative; width: 100%; aspect-ratio: 210 / 297; overflow: hidden; border-radius: 10px; background: #222; box-shadow: 0 30px 60px -30px #000; }
+    .frame iframe { position: absolute; top: 0; left: 0; width: 794px; height: 1171px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .card h2 { font: 600 20px/1.2 "Instrument Sans", sans-serif; }
+    .card h2 span { font: 500 12px "IBM Plex Mono", monospace; color: #b5a8e8; margin-left: 8px; }
+    .card p { color: #a49e95; font-size: 14px; }
+    .card ul { margin: 0; padding-left: 18px; color: #cfc8bc; font-size: 14px; list-style: disc; }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .links a { padding: 8px 14px; border-radius: 999px; border: 1px solid #4a4640; font-size: 13px; }
+    .links a:first-child { background: #ebe4d8; color: #0d0c0b; border-color: #ebe4d8; }
+  </style>
+</head>
+<body>
+  <h1>Propuestas de CV</h1>
+  <p class="intro">Cuatro maneras de contar lo mismo. Todas usan solo datos reales, se leen en PDF, llevan enlaces que funcionan y QR para comprobar los proyectos desde papel. Elige una (o mezcla ideas) y la dejo como CV principal.</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="frame"><iframe src="terminal.html" title="Propuesta Terminal" loading="lazy"></iframe></div>
+      <h2>A · Terminal <span>1 página</span></h2>
+      <p>El CV como una sesión de editor: el lenguaje de quien contrata programadores.</p>
+      <ul>
+        <li>Una sola columna: los programas de filtrado (ATS) lo leen en orden.</li>
+        <li>QR al lado de cada proyecto y estado "en línea".</li>
+        <li>Matriz "dónde usé cada tecnología" en vez de porcentajes.</li>
+      </ul>
+      <p class="links"><a href="terminal.pdf">Abrir PDF</a><a href="terminal.html">Ver en HTML</a></p>
+    </section>
+
+    <section class="card">
+      <div class="frame"><iframe src="editorial.html" title="Propuesta Editorial" loading="lazy"></iframe></div>
+      <h2>B · Editorial <span>1 página</span></h2>
+      <p>Maquetado como una página de revista: elegante y distinto a cualquier plantilla.</p>
+      <ul>
+        <li>Cada proyecto es un "artículo" con su prueba en el margen (QR).</li>
+        <li>Recuadro "En cifras" con datos comprobables.</li>
+        <li>Captura real de Rastro y pie con QR al portfolio.</li>
+      </ul>
+      <p class="links"><a href="editorial.pdf">Abrir PDF</a><a href="editorial.html">Ver en HTML</a></p>
+    </section>
+
+    <section class="card">
+      <div class="frame"><iframe src="dos-caras.html" title="Propuesta Dos caras" loading="lazy"></iframe></div>
+      <h2>C · Dos caras <span>2 páginas</span></h2>
+      <p>Una página para cada lector: el reclutador y el responsable técnico.</p>
+      <ul>
+        <li>Página 1 en oscuro, como la web: quién, qué busca y tres pruebas con QR.</li>
+        <li>Página 2: tu parte en Furniro con código real y la matriz de tecnologías.</li>
+        <li>Es la que más convence en una entrevista técnica.</li>
+      </ul>
+      <p class="links"><a href="dos-caras.pdf">Abrir PDF</a><a href="dos-caras.html">Ver en HTML</a></p>
+    </section>
+
+    <section class="card">
+      <div class="frame"><iframe src="../cv.html" title="CV actual, Hormigón" loading="lazy"></iframe></div>
+      <h2>Actual · Hormigón <span>1 página</span></h2>
+      <p>La que tienes ahora, inspirada en tu referencia: papel gris, letras grandes y acento rojo.</p>
+      <ul>
+        <li>La más llamativa a primera vista.</li>
+        <li>Sin QR ni pruebas en el papel.</li>
+      </ul>
+      <p class="links"><a href="../CV-Shema-Full-Stack-Junior.pdf">Abrir PDF</a><a href="../cv.html">Ver en HTML</a></p>
+    </section>
+  </div>
+
+  <script>
+    // Scale each A4 iframe to its card width
+    const fit = () => document.querySelectorAll(".frame").forEach((f) => {
+      const scale = f.clientWidth / 794, frame = f.querySelector("iframe");
+      frame.style.transform = `scale(${scale})`;
+      frame.style.top = `${-24 * scale}px`; // the page has a 24px screen margin on top
+    });
+    addEventListener("resize", fit);
+    fit();
+  </script>
+</body>
+</html>
