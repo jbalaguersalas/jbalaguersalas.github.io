@@ -33,6 +33,7 @@
   wakeRenderApis();
   setupTimeline();
   setupHeroLight();
+  setupProgressBolt();
   root.classList.add("ready");
   if (animate) setupAnimations();
 
@@ -527,6 +528,149 @@
     $$(".timeline-item").forEach((item) => (reducedMotion ? item.classList.add("is-active") : observer.observe(item)));
   }
 
+  /* ---------- Scroll progress: a white lightning bolt along the top edge ----------
+     The bolt grows with the scroll. Its path is fractal (midpoint displacement), so it
+     has the fine, crooked detail of real lightning, and forked branches split off it.
+     It re-strikes a few times a second, crackles harder while you scroll, and fires
+     a flash when you reach the end of the page. */
+  function setupProgressBolt() {
+    const canvas = $(".progress");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const GLOW = "#ffffff", BODY = "#f1eefa", CORE = "#ffffff";
+    const H = 22, MID = 7;
+    let width = 0, tip = 0, energy = 0, flash = 0, wasEnd = false;
+    let bolt = [], branches = [], nextStrike = 0, lastScroll = scrollY, last = performance.now();
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 3);
+      width = canvas.clientWidth;
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      strike(); draw();
+    }
+
+    const progress = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      return max > 0 ? Math.min(1, scrollY / max) : 0;
+    };
+    const clampY = (y) => Math.max(2, Math.min(H - 2, y));
+
+    // Midpoint displacement: split the segment, push the middle sideways, repeat
+    // with half the push until the pieces are tiny. Result: crooked, detailed lightning.
+    function fractal(ax, ay, bx, by, disp, out) {
+      const len = Math.hypot(bx - ax, by - ay);
+      if (len < 3) { out.push([bx, by]); return; }
+      const nx = -(by - ay) / len, ny = (bx - ax) / len, off = (Math.random() - 0.5) * 2 * disp;
+      const mx = (ax + bx) / 2 + nx * off, my = clampY((ay + by) / 2 + ny * off);
+      fractal(ax, ay, mx, my, disp * 0.56, out);
+      fractal(mx, my, bx, by, disp * 0.56, out);
+    }
+
+    // A forked branch heading back and out from the bolt; it may split again
+    function branch(x, y, len, angle, depth) {
+      const ex = x + Math.cos(angle) * len, ey = clampY(y + Math.sin(angle) * len);
+      const pts = [[x, y]];
+      fractal(x, y, ex, ey, len * 0.22, pts);
+      branches.push({ pts, depth });
+      if (depth < 2 && Math.random() < 0.55) {
+        const p = pts[Math.floor(pts.length * (0.3 + Math.random() * 0.4))];
+        branch(p[0], p[1], len * 0.55, angle + (Math.random() - 0.5) * 1.4, depth + 1);
+      }
+    }
+
+    function strike() {
+      bolt = []; branches = [];
+      if (tip < 20) return;
+      // The main bolt is built from chunks with kinked joints, each one fractal inside
+      const wild = 1 + energy * 1.2;
+      let x = 0, y = MID;
+      bolt.push([x, y]);
+      while (x < tip) {
+        const nx = Math.min(tip, x + 30 + Math.random() * 30);
+        const t = nx / tip, ny = nx >= tip ? MID : clampY(MID + (Math.random() - 0.5) * (2.5 + t * t * 6) * wild);
+        fractal(x, y, nx, ny, (2 + t * 2) * wild, bolt);
+        x = nx; y = ny;
+      }
+      // Branches cluster near the tip, more of them while scrolling
+      const count = 1 + Math.floor(Math.random() * 2 + energy * 3);
+      for (let k = 0; k < count; k++) {
+        const p = bolt[Math.floor(bolt.length * (0.55 + Math.random() * 0.43))];
+        const up = Math.random() < 0.5 ? -1 : 1;
+        branch(p[0], p[1], 9 + Math.random() * 18 * wild, Math.PI + up * (0.35 + Math.random() * 0.6), 0);
+      }
+    }
+
+    function path(pts) {
+      ctx.beginPath();
+      pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, H);
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      if (flash > 0.01) {
+        const wash = ctx.createLinearGradient(0, 0, 0, H);
+        wash.addColorStop(0, `rgba(255,255,255,${flash * 0.18})`); wash.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = wash; ctx.fillRect(0, 0, width, H);
+      }
+      if (bolt.length < 2) return;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+
+      // Fade in from the left so the bolt reads as travelling towards the tip
+      const fadeTo = (color) => {
+        const g = ctx.createLinearGradient(0, 0, tip, 0);
+        g.addColorStop(0, "rgba(255,255,255,0)");
+        g.addColorStop(Math.min(0.9, Math.max(0, 1 - 320 / tip)), color);
+        g.addColorStop(1, color);
+        return g;
+      };
+      const power = Math.min(1, 0.7 + energy * 0.3 + flash);
+
+      // Glow, body and white-hot core: three passes from wide and soft to thin and bright
+      ctx.shadowColor = GLOW;
+      path(bolt); ctx.strokeStyle = fadeTo(GLOW); ctx.globalAlpha = 0.3 * power; ctx.lineWidth = 2.4; ctx.shadowBlur = 10; ctx.stroke();
+      ctx.strokeStyle = fadeTo(BODY); ctx.globalAlpha = 0.9 * power; ctx.lineWidth = 1.1; ctx.shadowBlur = 4; ctx.stroke();
+      ctx.strokeStyle = fadeTo(CORE); ctx.globalAlpha = power; ctx.lineWidth = 0.55; ctx.shadowBlur = 0; ctx.stroke();
+
+      for (const b of branches) {
+        const w = 1 - b.depth * 0.3;
+        path(b.pts);
+        ctx.strokeStyle = GLOW; ctx.globalAlpha = 0.4 * w * power; ctx.lineWidth = 1.6 * w; ctx.shadowBlur = 7; ctx.stroke();
+        ctx.strokeStyle = BODY; ctx.globalAlpha = 0.85 * w * power; ctx.lineWidth = 0.75 * w; ctx.shadowBlur = 3; ctx.stroke();
+        ctx.strokeStyle = CORE; ctx.globalAlpha = 0.7 * w * power; ctx.lineWidth = 0.45; ctx.shadowBlur = 0; ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const moved = Math.abs(scrollY - lastScroll); lastScroll = scrollY;
+      energy += (Math.min(1, moved * 0.03) - energy) * (moved ? 0.25 : 0.05);
+      tip += (progress() * width - tip) * 0.25;
+
+      const atEnd = progress() > 0.995;
+      if (atEnd && !wasEnd) { flash = 1; energy = 1; }
+      wasEnd = atEnd;
+      flash *= 0.93;
+
+      // Re-strike a few times a second, faster while scrolling
+      nextStrike -= dt;
+      if (nextStrike <= 0) { strike(); nextStrike = 0.09 - energy * 0.04 + Math.random() * 0.06; }
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+    if (reducedMotion) { // a still bolt that only follows the scroll
+      const still = () => { tip = progress() * width; strike(); draw(); };
+      addEventListener("scroll", still, { passive: true }); still();
+      return;
+    }
+    requestAnimationFrame(loop);
+  }
+
   /* ---------- Hero portrait torch (works without GSAP too) ---------- */
   function setupHeroLight() {
     const hero = $(".hero"), light = $(".photo-light");
@@ -546,7 +690,6 @@
     addEventListener("load", () => ScrollTrigger.refresh());
 
     setupSmoothScroll();
-    gsap.to(".progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
     animateHero();
     animateHeadings();
     animateAbout();
