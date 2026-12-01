@@ -78,3 +78,15 @@ a { color: inherit; }
 
 /* The paper texture is a raster in print and triples the PDF size; on screen it stays */
 @media print { .paper::before { display: none; } }
+
+/* One small QR for printed copies, with the address written next to it */
+.print-qr { display: flex; align-items: center; gap: 3mm; text-decoration: none; font: 400 7pt/1.35 var(--mono); letter-spacing: .02em; text-transform: none; color: var(--ink-2); }
+.print-qr img { width: 15mm; flex: none; }
+.print-qr b { font-weight: 500; color: var(--ink); }
+.print-qr.on-dark { color: var(--muted); }
+.print-qr.on-dark img { padding: 1.2mm; background: var(--cream); width: 17mm; }
+.print-qr.on-dark b { color: var(--cream); }
+.print-qr span { min-width: 0; overflow-wrap: anywhere; }
+.print-qr.on-dark { gap: 2.4mm; font-size: 6pt; }
+.print-qr.on-dark img { width: 14mm; }
+.print-qr.on-dark span { overflow-wrap: normal; white-space: nowrap; }

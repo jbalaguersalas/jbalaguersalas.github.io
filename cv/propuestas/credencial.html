@@ -13,7 +13,7 @@
     .page { display: grid; grid-template-columns: 64mm minmax(0, 1fr); }
 
     /* Noir side */
-    .side { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6mm; padding: 0 7mm 9mm; background: var(--noir); color: var(--cream); }
+    .side { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 6mm; padding: 0 7mm 9mm; background: var(--noir); color: var(--cream); }
     .side .shot { position: relative; margin: 0 -7mm; height: 84mm; }
     .side .portrait { width: 100%; height: 100%; }
     .side .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, var(--noir)); }
@@ -73,7 +73,8 @@
         </section>
       </div>
       <div>
-        <span class="barcode" aria-hidden="true" style="display:block"></span>
+        <a class="print-qr on-dark" href="https://jbalaguersalas.github.io/"><img src="../qr/portfolio.svg" alt="QR a mi portfolio"><span>Escanea o entra en<br><b>jbalaguersalas.github.io</b><br>proyectos, demos y código</span></a>
+        <span class="barcode" aria-hidden="true" style="display:block; margin-top: 4mm"></span>
         <p class="code">SHEMA · FS-JR · VLC</p>
       </div>
     </aside>
@@ -93,7 +94,7 @@
               <li>Añadí el endpoint de gastos de envío en NestJS y lo conecté con el resumen.</li>
               <li>Entregué <b>3 pull requests revisados con 28 tests</b> (Vitest y Testing Library), con Jira, SonarQube Cloud y CI/CD.</li>
             </ul>
-            <p class="links"><a href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas">Mis pull requests</a></p>
+            <p class="links"><a href="https://github.com/migueldonaire/furniro-bootcamp-fullstack">github.com/migueldonaire/furniro-bootcamp-fullstack</a></p>
           </li>
           <li class="entry">
             <p class="when">2026 · En línea</p>
@@ -102,7 +103,7 @@
               <li>Construí la web con filtros, ficha de anuncio y formulario para publicar, con React, TypeScript y Redux Toolkit.</li>
               <li>Desarrollé su <b>API REST</b> con Express, TypeScript y MongoDB, por ramas y con pull requests.</li>
             </ul>
-            <p class="links"><a href="https://rastro-jbalaguer.netlify.app">rastro-jbalaguer.netlify.app</a><a href="https://github.com/jbalaguersalas/api-rastro">Código API</a></p>
+            <p class="links"><a href="https://rastro-jbalaguer.netlify.app">rastro-jbalaguer.netlify.app</a></p>
           </li>
           <li class="entry">
             <p class="when">2026 · En línea</p>
@@ -111,7 +112,7 @@
               <li>Desarrollé una API con <b>login con JWT y permisos por rol</b>, con NestJS y PostgreSQL, documentada con Swagger.</li>
               <li>La cubrí con <b>26 tests, 13 de ellos e2e</b>, y lint en cada pull request.</li>
             </ul>
-            <p class="links"><a href="https://api-gimnasio-fitval.onrender.com/docs">Probar la API</a><a href="https://github.com/jbalaguersalas/api-gimnasio-fitval">Código</a></p>
+            <p class="links"><a href="https://api-gimnasio-fitval.onrender.com/docs">api-gimnasio-fitval.onrender.com/docs</a></p>
           </li>
           <li class="entry">
             <p class="when">2026 · En línea</p>
