@@ -34,7 +34,7 @@ Me inspiré en la web de Griffin y en las plantillas Keynote y Soren que vi en g
 
 Hay dos versiones, las dos en HTML preparado para A4 y exportadas a PDF con Edge:
 
-- `cv/cv.html`: el diseño, con papel gris, tipografía grande y un acento rojo. Es el que se descarga desde la web.
+- `cv/cv.html`: mi CV de siempre (foto, nombre en recuadro gris y dos columnas) con el contenido de desarrollador. Es el que se descarga desde la web.
 - `cv/cv-ats.html`: una columna y sin adornos, para los portales de empleo que leen el CV de forma automática (ATS).
 
 ```
