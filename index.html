@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Content-Security-Policy: what the page may load, and from where. GitHub Pages can't send
+       security headers, so it goes in a <meta>. If someone managed to inject a <script> or a
+       style="" into the page, the browser would refuse to run it.
+       - script-src 'self': only scripts from files on this site (no inline <script>, see boot.js)
+       - style-src / font-src: this site's CSS plus Google Fonts
+       - img-src: this site's images, and data: for the noise texture in style.css
+       - connect-src: fetch() may only reach GitHub's API (activity) and the two Render APIs (wake-up)
+       - object-src, base-uri, form-action: plugins, <base> and forms are not used, so they're blocked
+       If you add a new external service, add its domain to the right line. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://api-rastro-lo94.onrender.com https://api-gimnasio-fitval.onrender.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Shema · Desarrollador Full Stack junior en Valencia</title>
   <meta name="description" content="Desarrollador Full Stack junior en Valencia. React, NestJS y PostgreSQL. Busco mi primer empleo. Proyectos con demo y código.">
   <meta name="author" content="Shema">
@@ -38,8 +49,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Newsreader:opsz,wght@6..72,300;6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- Hide the hero until script.js is ready; if it never gets there, show everything after 2s -->
-  <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("ready"))h.classList.remove("js");},2000);</script>
+  <!-- Hide the hero until script.js is ready; if it never gets there, show everything after 2s.
+       Without defer on purpose: it has to run before the page is painted -->
+  <script src="boot.js"></script>
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="vendor/lenis.min.js" defer></script>
@@ -139,7 +151,7 @@
             <p class="card-hint">Pulsa una para ver sus proyectos</p>
           </div>
           <div class="split">
-            <p class="split-bar" aria-hidden="true"><span style="--n:5"></span><span style="--n:3"></span><span style="--n:2"></span></p>
+            <p class="split-bar" aria-hidden="true"><span></span><span></span><span></span></p>
             <p class="split-legend">En esta web: <span><i></i>5 frontend</span> <span><i></i>3 backend</span> <span><i></i>2 de JS y TS</span></p>
           </div>
           <div class="tech-groups">

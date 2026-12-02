@@ -158,7 +158,8 @@
       }
       chip.dataset.n = count;
       chip.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${count}</sup>`);
-      chip.setAttribute("aria-label", `${tech}: ver ${count === 1 ? "el proyecto que la usa" : `los ${count} proyectos que la usan`}`);
+      const whatToSee = count === 1 ? "el proyecto que la usa" : `los ${count} proyectos que la usan`;
+      chip.setAttribute("aria-label", `${tech}: ver ${whatToSee}`);
       chip.addEventListener("click", () => {
         const all = $('.filter[data-filter="all"]');
         if (all && !all.classList.contains("is-active")) all.click();
@@ -387,22 +388,42 @@
       return points;
     }
 
-    // Rasterise the polyline into grid cells (Bresenham), each with a / \ | - matching its direction
+    // The character that draws a step of the bolt: - when it moves sideways, | up or down,
+    // and \ or / when it moves diagonally (stepCol and stepRow are -1, 0 or 1)
+    function boltChar(stepCol, stepRow) {
+      if (stepRow === 0) return "-";
+      if (stepCol === 0) return "|";
+      if (stepCol === stepRow) return "\\";
+      return "/";
+    }
+
+    // The grid cells crossed by the straight line from one point to another (Bresenham's algorithm)
+    function lineCells(from, to) {
+      let col = Math.round(from.x / cellW), row = Math.round(from.y / cellH);
+      const endCol = Math.round(to.x / cellW), endRow = Math.round(to.y / cellH);
+      const dc = Math.abs(endCol - col), dr = Math.abs(endRow - row);
+      const colDir = col < endCol ? 1 : -1, rowDir = row < endRow ? 1 : -1;
+      let err = dc - dr;
+      const cells = [];
+      while (col !== endCol || row !== endRow) {
+        const e2 = 2 * err;
+        let stepCol = 0, stepRow = 0;
+        if (e2 > -dr) { err -= dr; col += colDir; stepCol = colDir; }
+        if (e2 < dc) { err += dc; row += rowDir; stepRow = rowDir; }
+        cells.push({ c: col, r: row, ch: boltChar(stepCol, stepRow) });
+      }
+      return cells;
+    }
+
+    // Turn the bolt's polyline into grid cells, skipping cells already used
     function toCells(points) {
       const cells = [], seen = new Set();
       for (let k = 1; k < points.length; k++) {
-        let c0 = Math.round(points[k - 1].x / cellW), r0 = Math.round(points[k - 1].y / cellH);
-        const c1 = Math.round(points[k].x / cellW), r1 = Math.round(points[k].y / cellH);
-        const dc = Math.abs(c1 - c0), dr = Math.abs(r1 - r0), sc = c0 < c1 ? 1 : -1, sr = r0 < r1 ? 1 : -1;
-        let err = dc - dr;
-        while (c0 !== c1 || r0 !== r1) {
-          const e2 = 2 * err; let mc = 0, mr = 0;
-          if (e2 > -dr) { err -= dr; c0 += sc; mc = sc; }
-          if (e2 < dc) { err += dc; r0 += sr; mr = sr; }
-          const key = `${c0},${r0}`;
+        for (const cell of lineCells(points[k - 1], points[k])) {
+          const key = `${cell.c},${cell.r}`;
           if (seen.has(key)) continue;
           seen.add(key);
-          cells.push({ c: c0, r: r0, ch: mr === 0 ? "-" : mc === 0 ? "|" : mc === mr ? "\\" : "/" });
+          cells.push(cell);
         }
       }
       return cells;
@@ -426,73 +447,136 @@
       bolt = { trunk: toCells(trunk), branches };
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
-      // Now and then a row glitches for a moment
-      if (!reducedMotion && t > glitchUntil && Math.random() < 0.01) { glitchRow = Math.floor(Math.random() * rows); glitchUntil = t + 0.25; }
+    // Now and then a row glitches for a moment
+    function updateGlitch() {
+      if (!reducedMotion && t > glitchUntil && Math.random() < 0.01) {
+        glitchRow = Math.floor(Math.random() * rows);
+        glitchUntil = t + 0.25;
+      }
       if (t > glitchUntil) glitchRow = -1;
+    }
 
+    // The closer the pointer gets to the gap between the fingertips, the stronger the spark;
+    // touching it (or tapping on mobile) fires the bolt
+    function updateTouch() {
       ambient += ((pointer.inside ? 0.7 : 1) - ambient) * 0.06;
       const gapDist = pointer.inside ? Math.hypot((pointer.x - gap.x) / 1.4, pointer.y - gap.y) : 9999;
       pull += (Math.max(0, 1 - gapDist / 260) - pull) * 0.12;
-      if (gapDist < Math.max(40, cellH * 4.5) || t < tapUntil) {
+
+      const touching = gapDist < Math.max(40, cellH * 4.5) || t < tapUntil;
+      if (touching) {
         flash = 1;
         // Reshape ~8 times per second
-        if (t > nextBoltAt) { newBolt(); nextBoltAt = t + 0.08 + Math.random() * 0.06; }
+        if (t > nextBoltAt) {
+          newBolt();
+          nextBoltAt = t + 0.08 + Math.random() * 0.06;
+        }
       } else {
         flash *= 0.95; // fades out in a bit over half a second
         if (flash < 0.03) bolt = null;
       }
+    }
 
-      const torchRadius = Math.max(140, width * 0.13);
+    // How much the torch lights a cell: 1 under the pointer, 0 far away or with the pointer outside
+    function torchLight(x, y, torchRadius) {
+      if (!pointer.inside) return 0;
+      const distance = Math.hypot((x - pointer.x) / 1.3, y - pointer.y);
+      return Math.pow(Math.max(0, 1 - distance / torchRadius), 1.6);
+    }
+
+    // The flash travels along the arms, from the fingers to the shoulders
+    function flashWave(x) {
+      const front = (1 - flash) * width * 0.6; // how far from the gap the wave has got
+      return flash * Math.max(0, 1 - Math.abs(Math.abs(x - gap.x) - front) / 120);
+    }
+
+    // Colour of a normal character: lavender in the flash wave, cream when bright or lit by the torch,
+    // and greyer the darker it is
+    function cellColor(brightness, torch, wave) {
+      if (wave > 0.3) return colLight;
+      if (brightness > 0.55 || torch > 0.5) return colHigh;
+      if (brightness > 0.22) return colMid;
+      return colLow;
+    }
+
+    // Paint one cell: a spark near the gap, a glitch character, or the photo's character
+    function drawCell(c, r, light) {
+      const x = c * cellW, y = r * cellH;
+      const base = luminance[r * cols + c] || 0;
+      const torch = torchLight(x, y, light.torchRadius);
+      const wave = flashWave(x);
+      const brightness = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.5) + base * wave * 0.6);
+      const rampIndex = Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length));
+      const sparkDistance = Math.hypot((x - gap.x) / 1.6, y - gap.y);
+      const spark = Math.max(0, 1 - sparkDistance / light.sparkRadius) * light.sparkStrength;
+
+      if (spark > 0.15 && Math.random() < spark) {
+        ctx.fillStyle = spark > 0.55 ? colHigh : colLight;
+        ctx.fillText(randomSpark(), x, y);
+      } else if (r === glitchRow && rampIndex > 0) {
+        ctx.fillStyle = colLight;
+        ctx.fillText(randomSpark(), x, y);
+      } else if (rampIndex > 0) {
+        ctx.fillStyle = cellColor(brightness, torch, wave);
+        ctx.fillText(RAMP[rampIndex], x, y);
+      }
+    }
+
+    // Paint the photo as characters, with the torch and the spark on top
+    function drawGrid() {
       const beat = reducedMotion ? 0.6 : Math.pow(0.5 + 0.5 * Math.sin(t * (2.2 + pull * 6)), 3);
-      const sparkRadius = cellH * (flash > 0.5 ? 1.6 : 2.2 + pull * 1.6);
-
+      // Values shared by every cell in this frame (worked out once, not 7000 times)
+      const light = {
+        torchRadius: Math.max(140, width * 0.13),
+        sparkRadius: cellH * (flash > 0.5 ? 1.6 : 2.2 + pull * 1.6),
+        sparkStrength: Math.max(beat, pull * 0.8) * (1 - flash * 0.9), // while the bolt is on, the spark steps aside
+      };
       for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = c * cellW, y = r * cellH;
-          const base = luminance[r * cols + c] || 0;
-          const torch = pointer.inside ? Math.pow(Math.max(0, 1 - Math.hypot((x - pointer.x) / 1.3, y - pointer.y) / torchRadius), 1.6) : 0;
-          // The flash travels along the arms, from the fingers to the shoulders
-          const wave = flash * Math.max(0, 1 - Math.abs(Math.abs(x - gap.x) - (1 - flash) * width * 0.6) / 120);
-          const v = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.5) + base * wave * 0.6);
-          const i = Math.min(RAMP.length - 1, Math.floor(v * RAMP.length));
-          // While the bolt is on, the spark steps aside
-          const spark = Math.max(0, 1 - Math.hypot((x - gap.x) / 1.6, y - gap.y) / sparkRadius) * Math.max(beat, pull * 0.8) * (1 - flash * 0.9);
+        for (let c = 0; c < cols; c++) drawCell(c, r, light);
+      }
+    }
 
-          if (spark > 0.15 && Math.random() < spark) {
-            ctx.fillStyle = spark > 0.55 ? colHigh : colLight;
-            ctx.fillText(randomSpark(), x, y);
-          } else if (r === glitchRow && i > 0) {
-            ctx.fillStyle = colLight;
-            ctx.fillText(randomSpark(), x, y);
-          } else if (i > 0) {
-            ctx.fillStyle = wave > 0.3 ? colLight : v > 0.55 || torch > 0.5 ? colHigh : v > 0.22 ? colMid : colLow;
-            ctx.fillText(RAMP[i], x, y);
-          }
-        }
-      }
+    // On touch the whole band tints lavender for an instant
+    function drawFlashTint() {
+      if (flash <= 0.6) return;
+      ctx.save();
+      ctx.globalAlpha = (flash - 0.6) * 0.15;
+      ctx.fillStyle = colLight;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
 
-      // On touch the whole band tints lavender for an instant
-      if (flash > 0.6) {
-        ctx.save(); ctx.globalAlpha = (flash - 0.6) * 0.15; ctx.fillStyle = colLight;
-        ctx.fillRect(0, 0, width, height); ctx.restore();
+    // Paint the cells of the bolt, clearing what was under them first
+    function paintBoltCells(cells) {
+      for (const { c, r, ch } of cells) {
+        ctx.clearRect(c * cellW, r * cellH, cellW, cellH);
+        ctx.fillText(ch, c * cellW, r * cellH - 1);
       }
-      if (bolt) {
-        const flicker = 0.8 + 0.2 * Math.sin(t * 40);
-        const paintCells = (cells) => cells.forEach(({ c, r, ch }) => {
-          ctx.clearRect(c * cellW, r * cellH, cellW, cellH);
-          ctx.fillText(ch, c * cellW, r * cellH - 1);
-        });
-        ctx.save();
-        ctx.font = `700 ${fontSize + 2}px ${fontFamily}`;
-        ctx.globalAlpha = flash * 0.75 * flicker; ctx.fillStyle = colLight; // branches: lavender, fainter
-        paintCells(bolt.branches);
-        ctx.globalAlpha = flash * flicker; ctx.fillStyle = colHigh;          // trunk: cream core, lavender halo
-        ctx.shadowColor = colLight; ctx.shadowBlur = 14 * flash;
-        paintCells(bolt.trunk);
-        ctx.restore();
-      }
+    }
+
+    // The bolt: fainter lavender branches, and a cream trunk with a lavender halo
+    function drawBolt() {
+      const flicker = 0.8 + 0.2 * Math.sin(t * 40);
+      ctx.save();
+      ctx.font = `700 ${fontSize + 2}px ${fontFamily}`;
+      ctx.globalAlpha = flash * 0.75 * flicker;
+      ctx.fillStyle = colLight;
+      paintBoltCells(bolt.branches);
+      ctx.globalAlpha = flash * flicker;
+      ctx.fillStyle = colHigh;
+      ctx.shadowColor = colLight;
+      ctx.shadowBlur = 14 * flash;
+      paintBoltCells(bolt.trunk);
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+      updateGlitch();
+      updateTouch();
+      drawGrid();
+      drawFlashTint();
+      if (bolt) drawBolt();
     }
 
     let tick = 0;
