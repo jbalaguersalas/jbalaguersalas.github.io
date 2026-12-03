@@ -41,15 +41,21 @@ h2 { padding-bottom: 1.4mm; margin-bottom: 2.6mm; border-bottom: 1px solid var(-
 .icon { display: grid; place-items: center; width: 4.4mm; height: 4.4mm; border-radius: 1mm; background: var(--icon); }
 .icon svg { width: 2.8mm; height: 2.8mm; fill: none; stroke: #ffffff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .contact .plain { grid-template-columns: 1fr; padding-left: 6.8mm; }
+/* "GitHub:" / "Portfolio:" on a small line above the link, so the link still fits the column */
+.contact .label { display: block; font-weight: 400; font-size: 7.2pt; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
 
 .edu li + li { margin-top: 3.4mm; }
 .edu b { display: block; font: 700 9.2pt/1.25 var(--title); color: var(--head); }
 .edu span { display: block; margin-top: 1mm; text-transform: uppercase; font-size: 8.4pt; }
 .edu em { display: block; margin-top: .6mm; font-style: normal; font-size: 8.4pt; }
+/* What the bootcamp covered: normal case, so it reads as a list of technologies */
+.edu .topics { margin-top: .6mm; text-transform: none; color: var(--ink-2); }
 .langs li + li { margin-top: 1.4mm; }
 .qr { display: grid; grid-template-columns: 15mm minmax(0, 1fr); gap: 2.4mm; align-items: center; font-size: 7.4pt; color: var(--ink-2); }
 .qr img { width: 15mm; display: block; }
 
+/* The line under "Experiencia práctica" that says where the projects come from */
+.lead { margin: -1mm 0 2mm; font-size: 8.6pt; font-style: italic; color: var(--ink-2); }
 .project + .project { margin-top: 2.4mm; }
 .project h3 { font: 700 9.6pt/1.3 var(--title); color: var(--head); }
 .project h3 span { font: 400 9pt var(--text); color: var(--ink-2); }
@@ -58,4 +64,4 @@ h2 { padding-bottom: 1.4mm; margin-bottom: 2.6mm; border-bottom: 1px solid var(-
 .bullets li + li { margin-top: .8mm; }
 .project .url { margin-top: .8mm; font-size: 8.4pt; color: var(--ink-2); }
 .skills li + li { margin-top: 1mm; }
-.skills b, .soft b { font-weight: 700; }
+.skills b { font-weight: 700; }
