@@ -191,18 +191,18 @@
       switch (type) {
         case "PushEvent": {
           const n = p.size || (p.commits || []).length;
-          return [ICONS.push, n > 1 ? `Subió ${n} commits a` : "Subió cambios a"];
+          return [ICONS.push, n > 1 ? `Subí ${n} commits a` : "Subí cambios a"];
         }
         case "PullRequestEvent":
-          if (p.action === "merged" || (p.action === "closed" && p.pull_request?.merged)) return [ICONS.merge, "Fusionó un pull request en"];
-          return [ICONS.pr, p.action === "opened" ? "Abrió un pull request en" : "Pull request en"];
+          if (p.action === "merged" || (p.action === "closed" && p.pull_request?.merged)) return [ICONS.merge, "Fusioné un pull request en"];
+          return [ICONS.pr, p.action === "opened" ? "Abrí un pull request en" : "Pull request en"];
         case "PullRequestReviewEvent":
-          return [ICONS.pr, "Revisó un pull request en"];
+          return [ICONS.pr, "Revisé un pull request en"];
         case "IssueCommentEvent":
         case "PullRequestReviewCommentEvent":
-          return [ICONS.other, "Comentó en"];
+          return [ICONS.other, "Comenté en"];
         case "CreateEvent":
-          return [ICONS.create, p.ref_type === "repository" ? "Creó el repositorio" : "Creó una rama en"];
+          return [ICONS.create, p.ref_type === "repository" ? "Creé el repositorio" : "Creé una rama en"];
         default:
           return null; // forks, stars, deleted branches...: not worth showing
       }
