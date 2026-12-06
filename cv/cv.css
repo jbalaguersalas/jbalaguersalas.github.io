@@ -63,5 +63,6 @@ h2 { padding-bottom: 1.4mm; margin-bottom: 2.6mm; border-bottom: 1px solid var(-
 .bullets li { padding-left: .8mm; }
 .bullets li + li { margin-top: .8mm; }
 .project .url { margin-top: .8mm; font-size: 8.4pt; color: var(--ink-2); }
+.project .url a { text-decoration: underline; text-underline-offset: 1.5px; text-decoration-thickness: .5px; }
 .skills li + li { margin-top: 1mm; }
 .skills b { font-weight: 700; }

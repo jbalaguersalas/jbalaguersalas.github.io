@@ -594,9 +594,10 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .dossier-name { margin-top: 6px; font: 700 34px/.95 var(--font-display); font-stretch: 90%; letter-spacing: -0.04em; }
 .dossier-role { margin-top: 6px; font: italic 300 17px/1.2 var(--font-serif); }
 
-.dossier-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-bottom: 1px dashed var(--rule); }
+.dossier-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-bottom: 1px dashed var(--rule); }
 .dossier-meta div { padding: 14px 0 14px 14px; border-left: 1px dashed var(--rule); }
-.dossier-meta div:first-child { padding-left: 0; border-left: 0; }
+.dossier-meta div:nth-child(odd) { padding-left: 0; border-left: 0; }
+.dossier-meta div:nth-child(n + 3) { border-top: 1px dashed var(--rule); }
 .dossier-meta dt { font: 500 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; opacity: .55; }
 .dossier-meta dd { margin: 6px 0 0; font: 500 15px/1.2 var(--font-display); }
 
