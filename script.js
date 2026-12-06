@@ -932,7 +932,16 @@
     $$("h2.serif").forEach((h) => {
       const text = h.textContent.trim();
       h.setAttribute("aria-label", text);
-      h.innerHTML = text.split(/\s+/).map((w) => `<span class="word" aria-hidden="true"><span>${w}</span></span>`).join(" ");
+      const words = text.split(/\s+/).map((word) => {
+        const inner = document.createElement("span");
+        inner.textContent = word;
+        const outer = document.createElement("span");
+        outer.className = "word";
+        outer.setAttribute("aria-hidden", "true");
+        outer.append(inner);
+        return outer;
+      });
+      h.replaceChildren(...words.flatMap((word, i) => (i ? [" ", word] : [word])));
       gsap.from($$(".word > span", h), { yPercent: 110, duration: 1.1, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 85%" } });
     });
     $$(".about-text, .section-header p, .timeline-aside p, .profile-text p").forEach((el) => {
