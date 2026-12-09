@@ -49,9 +49,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Newsreader:opsz,wght@6..72,300;6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- Hide the hero until script.js is ready; if it never gets there, show everything after 2s.
-       Without defer on purpose: it has to run before the page is painted -->
-  <script src="boot.js"></script>
+  <script src="boot.js"></script> <!-- without defer on purpose: it runs before the page is painted -->
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="vendor/lenis.min.js" defer></script>

@@ -6,8 +6,9 @@
   const animate = typeof window.gsap !== "undefined" && !reducedMotion;
   const styles = getComputedStyle(root);
   const cssVar = (name) => styles.getPropertyValue(name).trim();
-  const $ = (sel, el = document) => el.querySelector(sel);
-  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+  // $ finds the first element that matches a CSS selector; $$ finds all of them, as an array
+  const $ = (selector, parent = document) => parent.querySelector(selector);
+  const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
   const EMAIL = "paysecuredev@protonmail.com";
   const GITHUB_USER = "jbalaguersalas";
@@ -46,8 +47,8 @@
     const done = Math.max(0, (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth());
     const monthName = new Intl.DateTimeFormat("es", { month: "short" });
     // "sept." -> "Sep"
-    const label = (i) => { const m = monthName.format(new Date(2026, 8 + i)).slice(0, 3); return m[0].toUpperCase() + m.slice(1); };
-    const items = Array.from({ length: done }, (_, i) => `<li class="done"><span>${label(i)}</span></li>`);
+    const label = (index) => { const name = monthName.format(new Date(2026, 8 + index)).slice(0, 3); return name[0].toUpperCase() + name.slice(1); };
+    const items = Array.from({ length: done }, (_, index) => `<li class="done"><span>${label(index)}</span></li>`);
     list.innerHTML = [...items, '<li class="current"><span>Ahora</span></li>'].join("");
     list.style.gridTemplateColumns = `repeat(${done + 1}, minmax(0, 1fr))`;
   }
@@ -56,9 +57,9 @@
   function setupCopyEmail() {
     const button = $("#copy-email"), notice = $("#notice");
     if (!button) return;
-    let reset;
+    let resetTimer;
     button.addEventListener("click", async () => {
-      clearTimeout(reset);
+      clearTimeout(resetTimer);
       try {
         await navigator.clipboard.writeText(EMAIL);
         notice.textContent = "Correo copiado.";
@@ -66,7 +67,7 @@
       } catch {
         notice.textContent = `No he podido copiarlo. El correo es ${EMAIL}`;
       }
-      reset = setTimeout(() => { notice.textContent = ""; button.textContent = "Copiar correo"; }, 2500);
+      resetTimer = setTimeout(() => { notice.textContent = ""; button.textContent = "Copiar correo"; }, 2500);
     });
   }
 
@@ -77,7 +78,7 @@
       pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
     });
     // Links that open a new tab say so to screen readers
-    $$('a[target="_blank"]').forEach((a) => a.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
+    $$('a[target="_blank"]').forEach((link) => link.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
   }
 
   /* ---------- Project filters ---------- */
@@ -97,11 +98,11 @@
     // Counters are computed so they never get out of date when projects are added
     filters.forEach((button) => {
       const tag = button.dataset.filter, count = $("sup", button);
-      if (count) count.textContent = tag === "all" ? projects.length : projects.filter((p) => tagsOf(p).includes(tag)).length;
+      if (count) count.textContent = tag === "all" ? projects.length : projects.filter((project) => tagsOf(project).includes(tag)).length;
     });
 
     const applyFilter = (tag) => {
-      projects.forEach((p) => p.classList.toggle("is-hidden", tag !== "all" && !tagsOf(p).includes(tag)));
+      projects.forEach((project) => project.classList.toggle("is-hidden", tag !== "all" && !tagsOf(project).includes(tag)));
       // A group left without projects hides its title too
       gridTitles.forEach((title) => {
         const grid = title.nextElementSibling;
@@ -109,13 +110,12 @@
       });
     };
 
-    // Cross-fade: visible cards fade out, the filter applies, the new set rises in.
-    // (Moving cards between positions made them overlap mid-way; a fade never does.)
+    // Fade out, filter, fade in: moving the cards between positions made them overlap mid-way
     let transition = null;
     filters.forEach((button) => button.addEventListener("click", () => {
-      filters.forEach((b) => {
-        b.classList.toggle("is-active", b === button);
-        b.setAttribute("aria-pressed", String(b === button));
+      filters.forEach((other) => {
+        other.classList.toggle("is-active", other === button);
+        other.setAttribute("aria-pressed", String(other === button));
       });
       moveUnderline(button);
       const tag = button.dataset.filter;
@@ -140,17 +140,17 @@
   function setupTechChips() {
     const uses = (project, tech) => {
       const name = tech.toLowerCase();
-      return $$(".chips span", project).some((s) => s.textContent.trim().toLowerCase() === name) || tagsOf(project).includes(name);
+      return $$(".chips span", project).some((chip) => chip.textContent.trim().toLowerCase() === name) || tagsOf(project).includes(name);
     };
     let timer;
     const clearHighlight = () => {
       clearTimeout(timer);
-      projects.forEach((p) => p.classList.remove("is-highlighted", "is-dimmed"));
+      projects.forEach((project) => project.classList.remove("is-highlighted", "is-dimmed"));
     };
 
     $$(".tech").forEach((chip) => {
       const tech = chip.textContent.trim();
-      const count = projects.filter((p) => uses(p, tech)).length;
+      const count = projects.filter((project) => uses(project, tech)).length;
       if (!count) { // nothing to show: becomes plain text
         const span = document.createElement("span");
         span.className = "tech"; span.textContent = tech;
@@ -164,12 +164,12 @@
         const all = $('.filter[data-filter="all"]');
         if (all && !all.classList.contains("is-active")) all.click();
         clearHighlight();
-        projects.forEach((p) => p.classList.add(uses(p, tech) ? "is-highlighted" : "is-dimmed"));
-        scrollToEl(projects.find((p) => p.classList.contains("is-highlighted")));
+        projects.forEach((project) => project.classList.add(uses(project, tech) ? "is-highlighted" : "is-dimmed"));
+        scrollToEl(projects.find((project) => project.classList.contains("is-highlighted")));
         timer = setTimeout(clearHighlight, 5000);
       });
     });
-    filters.forEach((f) => f.addEventListener("click", clearHighlight));
+    filters.forEach((filter) => filter.addEventListener("click", clearHighlight));
   }
 
   /* ---------- Live GitHub activity (cached for 10 minutes per session) ---------- */
@@ -187,44 +187,46 @@
     };
 
     // Returns [icon, Spanish description] for a GitHub event
-    const describe = ({ type, payload: p = {} }) => {
+    const describe = ({ type, payload = {} }) => {
       switch (type) {
         case "PushEvent": {
-          const n = p.size || (p.commits || []).length;
-          return [ICONS.push, n > 1 ? `Subí ${n} commits a` : "Subí cambios a"];
+          const commits = payload.size || (payload.commits || []).length;
+          return [ICONS.push, commits > 1 ? `Subí ${commits} commits a` : "Subí cambios a"];
         }
         case "PullRequestEvent":
-          if (p.action === "merged" || (p.action === "closed" && p.pull_request?.merged)) return [ICONS.merge, "Fusioné un pull request en"];
-          return [ICONS.pr, p.action === "opened" ? "Abrí un pull request en" : "Pull request en"];
+          if (payload.action === "merged" || (payload.action === "closed" && payload.pull_request?.merged)) return [ICONS.merge, "Fusioné un pull request en"];
+          return [ICONS.pr, payload.action === "opened" ? "Abrí un pull request en" : "Pull request en"];
         case "PullRequestReviewEvent":
           return [ICONS.pr, "Revisé un pull request en"];
         case "IssueCommentEvent":
         case "PullRequestReviewCommentEvent":
           return [ICONS.other, "Comenté en"];
         case "CreateEvent":
-          return [ICONS.create, p.ref_type === "repository" ? "Creé el repositorio" : "Creé una rama en"];
+          return [ICONS.create, payload.ref_type === "repository" ? "Creé el repositorio" : "Creé una rama en"];
         default:
           return null; // forks, stars, deleted branches...: not worth showing
       }
     };
 
+    // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough
     const relative = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
     const timeAgo = (date) => {
-      let value = (new Date(date) - Date.now()) / 1000;
+      let amount = (new Date(date) - Date.now()) / 1000;
       for (const [limit, unit] of [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]]) {
-        if (Math.abs(value) < limit) return relative.format(Math.round(value), unit);
-        value /= limit;
+        if (Math.abs(amount) < limit) return relative.format(Math.round(amount), unit);
+        amount /= limit;
       }
     };
 
+    // GitHub only allows 60 requests an hour without a login: keep the answer for 10 minutes
     const fetchCached = async (url, key) => {
       try {
         const cached = JSON.parse(sessionStorage.getItem(key));
-        if (cached && Date.now() - cached.t < 600000) return cached.d;
+        if (cached && Date.now() - cached.t < 10 * 60 * 1000) return cached.d;
       } catch { /* no storage */ }
-      const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
-      if (!res.ok) throw new Error(res.status);
-      const data = await res.json();
+      const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+      if (!response.ok) throw new Error(response.status);
+      const data = await response.json();
       try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch { /* no storage */ }
       return data;
     };
@@ -232,12 +234,13 @@
     fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
       // One entry per (event type, repo), latest four
       const seen = new Set();
-      const latest = events.filter((e) => describe(e) && !seen.has(e.type + e.repo.name) && seen.add(e.type + e.repo.name)).slice(0, 4);
+      const isNew = (event) => !seen.has(event.type + event.repo.name) && seen.add(event.type + event.repo.name);
+      const latest = events.filter((event) => describe(event) && isNew(event)).slice(0, 4);
       if (!latest.length) throw new Error("empty");
-      list.innerHTML = latest.map((e) => {
-        const [svg, what] = describe(e);
-        const repo = e.repo.name.replace(`${GITHUB_USER}/`, "");
-        return `<li><a href="https://github.com/${e.repo.name}" target="_blank" rel="noopener"><span class="activity-icon" aria-hidden="true">${svg}</span><span class="activity-text"><span class="activity-what">${what}</span><span class="activity-repo">${repo}</span><span class="activity-when">${timeAgo(e.created_at)}</span></span>${NEW_TAB_NOTE}</a></li>`;
+      list.innerHTML = latest.map((event) => {
+        const [svg, what] = describe(event);
+        const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
+        return `<li><a href="https://github.com/${event.repo.name}" target="_blank" rel="noopener"><span class="activity-icon" aria-hidden="true">${svg}</span><span class="activity-text"><span class="activity-what">${what}</span><span class="activity-repo">${repo}</span><span class="activity-when">${timeAgo(event.created_at)}</span></span>${NEW_TAB_NOTE}</a></li>`;
       }).join("");
       if (animate) gsap.from($$("li", list), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08, ease: "power2.out" });
     }).catch(() => {
@@ -247,10 +250,10 @@
 
   /* ---------- Glow that follows the cursor on panels, cards and the tools grid ---------- */
   function setupCursorGlow() {
-    $$(".panel, .tools, .card, .dossier").forEach((el) => el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--x", `${e.clientX - r.left}px`);
-      el.style.setProperty("--y", `${e.clientY - r.top}px`);
+    $$(".panel, .tools, .card, .dossier").forEach((box) => box.addEventListener("pointermove", (event) => {
+      const rect = box.getBoundingClientRect();
+      box.style.setProperty("--x", `${event.clientX - rect.left}px`);
+      box.style.setProperty("--y", `${event.clientY - rect.top}px`);
     }));
   }
 
@@ -259,23 +262,24 @@
     const panel = $(".panel-wand");
     if (!panel) return;
     const words = $$(".wand-page .w", panel);
-    let last = null, lastSpark = 0;
+    let lastWord = null, lastSpark = 0;
+    // Next of the four colours (data-c = 1..4, see style.css)
     const paint = (word) => {
       word.dataset.c = String(((Number(word.dataset.c) || 0) % 4) + 1);
       word.classList.add("is-touched");
       setTimeout(() => word.classList.remove("is-touched"), 250);
     };
-    panel.addEventListener("pointermove", (e) => {
-      const under = document.elementFromPoint(e.clientX, e.clientY);
-      if (words.includes(under) && under !== last) { paint(under); last = under; }
+    panel.addEventListener("pointermove", (event) => {
+      const under = document.elementFromPoint(event.clientX, event.clientY);
+      if (words.includes(under) && under !== lastWord) { paint(under); lastWord = under; }
       const now = performance.now();
-      if (!animate || now - lastSpark <= 28) return;
+      if (!animate || now - lastSpark <= 28) return; // one spark every 28 ms at most, even with a fast mouse
       lastSpark = now;
-      const r = panel.getBoundingClientRect();
+      const rect = panel.getBoundingClientRect();
       const spark = document.createElement("span");
       spark.className = "spark";
-      spark.style.left = `${e.clientX - r.left}px`;
-      spark.style.top = `${e.clientY - r.top}px`;
+      spark.style.left = `${event.clientX - rect.left}px`;
+      spark.style.top = `${event.clientY - rect.top}px`;
       spark.style.background = cssVar(`--wand-${1 + Math.floor(Math.random() * 4)}`);
       panel.appendChild(spark);
       gsap.to(spark, {
@@ -283,7 +287,7 @@
         duration: gsap.utils.random(0.5, 0.9), ease: "power2.out", onComplete: () => spark.remove(),
       });
     });
-    panel.addEventListener("pointerleave", () => (last = null));
+    panel.addEventListener("pointerleave", () => (lastWord = null));
   }
 
   /* ---------- Navbar: hides when scrolling down, comes back up; marks the current section ---------- */
@@ -298,16 +302,14 @@
 
     const links = $$(".navbar-links a");
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) links.forEach((a) => a.classList.toggle("is-current", a.getAttribute("href") === `#${entry.target.id}`));
+      if (entry.isIntersecting) links.forEach((link) => link.classList.toggle("is-current", link.getAttribute("href") === `#${entry.target.id}`));
     }), { rootMargin: "-45% 0px -50% 0px" });
-    links.forEach((a) => { const section = $(a.getAttribute("href")); if (section) observer.observe(section); });
+    links.forEach((link) => { const section = $(link.getAttribute("href")); if (section) observer.observe(section); });
   }
 
   /* ---------- ASCII band: two hands about to touch ----------
-     img/manos.jpg is shrunk to a grid and each cell picks a character by brightness.
-     The pointer is a torch: what's near it lights up. Bringing it to the gap between
-     the fingertips grows a spark, and touching it fires a lightning bolt between them.
-     On touch screens, tapping the band fires the bolt for a second. */
+     img/manos.jpg as characters (darker pixel, lighter character). The pointer is a torch; near the gap
+     between the fingertips a spark grows, and touching it (or tapping, on mobile) fires a bolt. */
   function setupAsciiBand() {
     const canvas = $("#ascii");
     if (!canvas) return;
@@ -338,24 +340,25 @@
     function sample() {
       luminance = new Float32Array(cols * rows);
       if (!photo.complete || !photo.naturalWidth) return;
-      const pw = photo.naturalWidth, ph = photo.naturalHeight;
-      const scale = Math.max(width / pw, (height * 0.62) / ph);
-      const ox = width / 2 - ((LEFT_TIP.x + RIGHT_TIP.x) / 2) * pw * scale;
-      const oy = (height - ph * scale) / 2;
-      const toPx = (p) => ({ x: ox + p.x * pw * scale, y: oy + p.y * ph * scale });
-      tipA = toPx(LEFT_TIP); tipB = toPx(RIGHT_TIP);
+      const photoW = photo.naturalWidth, photoH = photo.naturalHeight;
+      const scale = Math.max(width / photoW, (height * 0.62) / photoH);
+      const offsetX = width / 2 - ((LEFT_TIP.x + RIGHT_TIP.x) / 2) * photoW * scale;
+      const offsetY = (height - photoH * scale) / 2;
+      const toPixels = (point) => ({ x: offsetX + point.x * photoW * scale, y: offsetY + point.y * photoH * scale });
+      tipA = toPixels(LEFT_TIP); tipB = toPixels(RIGHT_TIP);
       gap = { x: (tipA.x + tipB.x) / 2, y: (tipA.y + tipB.y) / 2 };
 
+      // Draw the photo on a canvas with one pixel per cell and read those pixels back
       const small = document.createElement("canvas");
       small.width = cols; small.height = rows;
-      const sctx = small.getContext("2d", { willReadFrequently: true });
-      sctx.fillStyle = "#000"; sctx.fillRect(0, 0, cols, rows);
-      sctx.drawImage(photo, ox / cellW, oy / cellH, (pw * scale) / cellW, (ph * scale) / cellH);
-      let data;
-      try { data = sctx.getImageData(0, 0, cols, rows).data; } catch { return; } // file:// blocks reading the pixels
+      const smallCtx = small.getContext("2d", { willReadFrequently: true });
+      smallCtx.fillStyle = "#000"; smallCtx.fillRect(0, 0, cols, rows);
+      smallCtx.drawImage(photo, offsetX / cellW, offsetY / cellH, (photoW * scale) / cellW, (photoH * scale) / cellH);
+      let pixels;
+      try { pixels = smallCtx.getImageData(0, 0, cols, rows).data; } catch { return; } // file:// blocks reading the pixels
       for (let i = 0; i < cols * rows; i++) {
-        const l = data[i * 4] / 255;
-        luminance[i] = l < 0.1 ? 0 : Math.min(1, 1.08 * Math.pow((l - 0.1) / 0.9, 0.68)); // black background stays empty
+        const gray = pixels[i * 4] / 255; // the photo is black and white: the red channel is enough
+        luminance[i] = gray < 0.1 ? 0 : Math.min(1, 1.08 * Math.pow((gray - 0.1) / 0.9, 0.68)); // black background stays empty
       }
     }
 
@@ -378,10 +381,11 @@
       for (let n = 0; n < levels; n++, spread *= 0.55) {
         const next = [points[0]];
         for (let k = 1; k < points.length; k++) {
-          const p = points[k - 1], q = points[k];
-          const len = Math.hypot(q.x - p.x, q.y - p.y);
-          const d = (Math.random() - 0.5) * spread;
-          next.push({ x: (p.x + q.x) / 2 - ((q.y - p.y) / len) * d, y: (p.y + q.y) / 2 + ((q.x - p.x) / len) * d }, q);
+          const from = points[k - 1], to = points[k];
+          const length = Math.hypot(to.x - from.x, to.y - from.y);
+          const push = (Math.random() - 0.5) * spread;
+          // The midpoint, moved `push` pixels at a right angle to the segment
+          next.push({ x: (from.x + to.x) / 2 - ((to.y - from.y) / length) * push, y: (from.y + to.y) / 2 + ((to.x - from.x) / length) * push }, to);
         }
         points = next;
       }
@@ -401,15 +405,15 @@
     function lineCells(from, to) {
       let col = Math.round(from.x / cellW), row = Math.round(from.y / cellH);
       const endCol = Math.round(to.x / cellW), endRow = Math.round(to.y / cellH);
-      const dc = Math.abs(endCol - col), dr = Math.abs(endRow - row);
+      const colDistance = Math.abs(endCol - col), rowDistance = Math.abs(endRow - row);
       const colDir = col < endCol ? 1 : -1, rowDir = row < endRow ? 1 : -1;
-      let err = dc - dr;
+      let error = colDistance - rowDistance; // how far the drawn cells have drifted from the true line
       const cells = [];
       while (col !== endCol || row !== endRow) {
-        const e2 = 2 * err;
+        const doubleError = 2 * error;
         let stepCol = 0, stepRow = 0;
-        if (e2 > -dr) { err -= dr; col += colDir; stepCol = colDir; }
-        if (e2 < dc) { err += dc; row += rowDir; stepRow = rowDir; }
+        if (doubleError > -rowDistance) { error -= rowDistance; col += colDir; stepCol = colDir; }
+        if (doubleError < colDistance) { error += colDistance; row += rowDir; stepRow = rowDir; }
         cells.push({ c: col, r: row, ch: boltChar(stepCol, stepRow) });
       }
       return cells;
@@ -431,18 +435,18 @@
 
     function newBolt() {
       // Start well behind each fingertip so the bolt reads as long
-      const dir = { x: tipB.x - tipA.x, y: tipB.y - tipA.y };
-      const ext = Math.max(50, width * 0.08) / Math.hypot(dir.x, dir.y);
-      const start = { x: tipA.x - dir.x * ext, y: tipA.y - dir.y * ext };
-      const end = { x: tipB.x + dir.x * ext, y: tipB.y + dir.y * ext };
+      const direction = { x: tipB.x - tipA.x, y: tipB.y - tipA.y };
+      const extra = Math.max(50, width * 0.08) / Math.hypot(direction.x, direction.y);
+      const start = { x: tipA.x - direction.x * extra, y: tipA.y - direction.y * extra };
+      const end = { x: tipB.x + direction.x * extra, y: tipB.y + direction.y * extra };
       const trunk = zigzag(start, end, Math.hypot(end.x - start.x, end.y - start.y) * 0.45, 5);
       const branches = [];
       for (let n = 2 + Math.floor(Math.random() * 2); n > 0; n--) {
         const from = trunk[2 + Math.floor(Math.random() * (trunk.length - 4))];
         const angle = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.9) + (Math.random() < 0.5 ? 0 : Math.PI);
-        const len = cellH * (2.5 + Math.random() * 3.5);
-        const to = { x: from.x + Math.cos(angle) * len * 1.5, y: from.y + Math.sin(angle) * len };
-        branches.push(...toCells(zigzag(from, to, len * 0.5, 3)));
+        const length = cellH * (2.5 + Math.random() * 3.5);
+        const to = { x: from.x + Math.cos(angle) * length * 1.5, y: from.y + Math.sin(angle) * length };
+        branches.push(...toCells(zigzag(from, to, length * 0.5, 3)));
       }
       bolt = { trunk: toCells(trunk), branches };
     }
@@ -592,12 +596,12 @@
     document.fonts?.ready.then(redraw);
     addEventListener("resize", redraw);
     const band = canvas.parentElement;
-    band.addEventListener("pointermove", (e) => {
-      const r = canvas.getBoundingClientRect();
-      Object.assign(pointer, { x: e.clientX - r.left, y: e.clientY - r.top, inside: true });
+    band.addEventListener("pointermove", (event) => {
+      const rect = canvas.getBoundingClientRect();
+      Object.assign(pointer, { x: event.clientX - rect.left, y: event.clientY - rect.top, inside: true });
       if (reducedMotion) draw();
     });
-    band.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") tapUntil = t + 60 * 0.018; }); // ~1 s
+    band.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") tapUntil = t + 60 * 0.018; }); // a tap: ~1 s of bolt
     band.addEventListener("pointerleave", () => {
       Object.assign(pointer, OFF, { inside: false });
       if (reducedMotion) draw();
@@ -611,9 +615,8 @@
     frame = requestAnimationFrame(loop);
   }
 
-  /* ---------- Wake the Render APIs ----------
-     On Render's free plan the APIs sleep when idle and take up to a minute to start.
-     Ping them as soon as the page opens so they wake while it's being read; the badge shows progress. */
+  /* ---------- Wake the Render APIs: on the free plan they sleep and take up to a minute to start,
+     so ping them as soon as the page opens. The badge shows how it goes. ---------- */
   function wakeRenderApis() {
     $$("[data-wake-url]").forEach((project) => {
       const badge = $(".panel-badge", project);
@@ -637,9 +640,8 @@
   }
 
   /* ---------- Scroll progress: a white lightning bolt along the top edge ----------
-     The bolt grows with the scroll. Its shape is made of random points joined by
-     straight lines (sharp kinks), and the points drift smoothly over time, so the
-     bolt keeps changing without jumping. Scrolling makes it change faster. */
+     It grows with the scroll. Its shape is random points joined by straight lines that drift
+     smoothly over time, so it keeps changing without jumping. Scrolling makes it change faster. */
   function setupProgressBolt() {
     const canvas = $(".progress");
     if (!canvas) return;
@@ -660,36 +662,33 @@
       return max > 0 ? Math.min(1, scrollY / max) : 0;
     }
 
-    // Same inputs always give the same number between -1 and 1
-    function random(a, b) {
-      const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    // A "random" number between -1 and 1, always the same for the same point and moment
+    function fixedRandom(point, moment) {
+      const n = Math.sin(point * 127.1 + moment * 311.7) * 43758.5453;
       return (n - Math.floor(n)) * 2 - 1;
     }
 
-    // Height of a zigzag at x: straight lines between random points,
-    // blended smoothly from one moment to the next
+    // Height of a zigzag at x: straight lines between random points, blended from one moment to the next
     function zigzag(x, spacing, speed) {
-      const i = Math.floor(x / spacing), along = x / spacing - i;
-      const t = time * speed, j = Math.floor(t), blend = smooth(t - j);
-      const now = lerp(random(i, j), random(i + 1, j), along);
-      const next = lerp(random(i, j + 1), random(i + 1, j + 1), along);
-      return lerp(now, next, blend);
+      const point = Math.floor(x / spacing), along = x / spacing - point;
+      const moments = time * speed, moment = Math.floor(moments), blend = smooth(moments - moment);
+      const now = mix(fixedRandom(point, moment), fixedRandom(point + 1, moment), along);
+      const next = mix(fixedRandom(point, moment + 1), fixedRandom(point + 1, moment + 1), along);
+      return mix(now, next, blend);
     }
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const smooth = (t) => t * t * (3 - 2 * t);
+    const mix = (a, b, amount) => a + (b - a) * amount; // amount 0 gives a, 1 gives b
+    const smooth = (amount) => amount * amount * (3 - 2 * amount);
 
     const between = (min, max) => min + Math.random() * (max - min);
 
-    // Lightning shape: long bends, short sharp kinks and a fast crackle on top.
-    // Calmer at the tail, wilder near the tip.
+    // Long bends + short sharp kinks + a fast crackle; calmer at the tail, wilder near the tip
     function boltY(x) {
       const kinks = zigzag(x, 40, 0.5) * 2.2 + zigzag(x, 11, 1.2) * 1.6 + zigzag(x, 4, 6) * 0.7;
       const nearTip = x / tip;
       return MIDDLE + kinks * (0.7 + nearTip * nearTip * 0.5);
     }
 
-    // Draws the current path three times: soft glow, body and bright core.
-    // `glow` makes the whole bolt flicker like real lightning.
+    // Draws the path three times (soft glow, body, bright core); `glow` makes it flicker
     let glow = 1;
     function strokeGlowing(strength) {
       const strokes = [[2, 8, 0.3], [0.9, 3, 0.85], [0.5, 0, 1]];
@@ -701,8 +700,7 @@
       }
     }
 
-    // Forks: short branches that shoot forward out of the bolt at random spots,
-    // sometimes split again, crackle while alive and die out within a second.
+    // Forks: short branches that shoot forward from random spots and die out within a second
     const FORK_LIFE = 0.7, FORK_GROW = 0.08;
     let forks = [], clock = 0, nextFork = 0, nextStrike = 0;
 
@@ -810,10 +808,10 @@
   /* ---------- Portrait torches: hero photo and the About card (work without GSAP too) ---------- */
   function setupHeroLight() {
     if (!finePointer) return;
-    const torch = (area, light, x, y) => area?.addEventListener("pointermove", (e) => {
-      const r = light.getBoundingClientRect();
-      light.style.setProperty(x, `${((e.clientX - r.left) / r.width) * 100}%`);
-      light.style.setProperty(y, `${((e.clientY - r.top) / r.height) * 100}%`);
+    const torch = (area, light, xVar, yVar) => area?.addEventListener("pointermove", (event) => {
+      const rect = light.getBoundingClientRect();
+      light.style.setProperty(xVar, `${((event.clientX - rect.left) / rect.width) * 100}%`);
+      light.style.setProperty(yVar, `${((event.clientY - rect.top) / rect.height) * 100}%`);
     });
     const heroLight = $(".photo-light"), cardLight = $(".dossier-photo-lit");
     if (heroLight) torch($(".hero"), heroLight, "--mx", "--my");
@@ -840,45 +838,46 @@
     }
   }
 
-  function follow(el, prop, duration = 0.5) {
-    return gsap.quickTo(el, prop, { duration, ease: "power3.out" });
+  // Returns a function that glides `property` of `element` to each value it's given
+  function follow(element, property, duration = 0.5) {
+    return gsap.quickTo(element, property, { duration, ease: "power3.out" });
   }
 
   // Rotates `target` in 3D towards the pointer while it moves over `area`
   function tilt(area, target, degrees, lift) {
-    const rotX = follow(target, "rotationX"), rotY = follow(target, "rotationY"), y = follow(target, "y");
-    area.addEventListener("pointermove", (e) => {
-      const r = target.getBoundingClientRect();
-      rotY(((e.clientX - r.left) / r.width - 0.5) * degrees);
-      rotX(-((e.clientY - r.top) / r.height - 0.5) * degrees);
-      y(-lift);
+    const rotateX = follow(target, "rotationX"), rotateY = follow(target, "rotationY"), moveY = follow(target, "y");
+    area.addEventListener("pointermove", (event) => {
+      const rect = target.getBoundingClientRect();
+      rotateY(((event.clientX - rect.left) / rect.width - 0.5) * degrees);
+      rotateX(-((event.clientY - rect.top) / rect.height - 0.5) * degrees);
+      moveY(-lift);
     });
-    area.addEventListener("pointerleave", () => { rotX(0); rotY(0); y(0); });
+    area.addEventListener("pointerleave", () => { rotateX(0); rotateY(0); moveY(0); });
   }
 
   // Button drifts a little towards the pointer and springs back on leave
   function magnetic(button) {
-    const x = follow(button, "x"), y = follow(button, "y");
-    button.addEventListener("pointermove", (e) => {
-      const r = button.getBoundingClientRect();
-      x((e.clientX - r.left - r.width / 2) * 0.3);
-      y((e.clientY - r.top - r.height / 2) * 0.4);
+    const moveX = follow(button, "x"), moveY = follow(button, "y");
+    button.addEventListener("pointermove", (event) => {
+      const rect = button.getBoundingClientRect();
+      moveX((event.clientX - rect.left - rect.width / 2) * 0.3);
+      moveY((event.clientY - rect.top - rect.height / 2) * 0.4);
     });
-    button.addEventListener("pointerleave", () => { x(0); y(0); });
+    button.addEventListener("pointerleave", () => { moveX(0); moveY(0); });
   }
 
   // Letters near the pointer rise; `boxes` are measured, `letters` are moved
   function letterWave(area, boxes, letters, { reach, rise, stretch = 0, duration }) {
-    const ys = letters.map((l) => follow(l, "y", duration));
-    const scales = stretch ? letters.map((l) => follow(l, "scaleY", duration)) : [];
-    area.addEventListener("pointermove", (e) => {
-      boxes.map((b) => b.getBoundingClientRect()).forEach((r, i) => {
-        const strength = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width / 2)) / reach);
-        ys[i](-strength * rise * r.height);
-        if (stretch) scales[i](1 + strength * stretch);
+    const moveYs = letters.map((letter) => follow(letter, "y", duration));
+    const stretches = stretch ? letters.map((letter) => follow(letter, "scaleY", duration)) : [];
+    area.addEventListener("pointermove", (event) => {
+      boxes.map((box) => box.getBoundingClientRect()).forEach((rect, i) => {
+        const strength = Math.max(0, 1 - Math.abs(event.clientX - (rect.left + rect.width / 2)) / reach);
+        moveYs[i](-strength * rise * rect.height);
+        if (stretch) stretches[i](1 + strength * stretch);
       });
     });
-    area.addEventListener("pointerleave", () => { ys.forEach((f) => f(0)); scales.forEach((f) => f(1)); });
+    area.addEventListener("pointerleave", () => { moveYs.forEach((move) => move(0)); stretches.forEach((move) => move(1)); });
   }
 
   function setupSmoothScroll() {
@@ -888,11 +887,11 @@
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
     scrollToEl = (el) => lenis.scrollTo(el, { duration: 1.4, offset: -120 });
-    $$('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
-      const id = a.getAttribute("href");
+    $$('a[href^="#"]').forEach((link) => link.addEventListener("click", (event) => {
+      const id = link.getAttribute("href");
       const target = id === "#inicio" ? 0 : $(id);
       if (target === null) return;
-      e.preventDefault();
+      event.preventDefault();
       lenis.scrollTo(target, { duration: 1.4 });
       if (target !== 0) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
     }));
@@ -919,9 +918,10 @@
     if (!finePointer) return;
     const hero = $(".hero");
     const photoX = follow(".hero-photo-inner", "x", 1.2), photoY = follow(".hero-photo-inner", "y", 1.2), nameX = follow(".hero-name", "x", 1);
-    hero.addEventListener("pointermove", (e) => {
-      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-      photoX(nx * -30); photoY(ny * -20); nameX(nx * 18);
+    // Parallax: the photo moves against the pointer and the name with it
+    hero.addEventListener("pointermove", (event) => {
+      const fromCenterX = event.clientX / innerWidth - 0.5, fromCenterY = event.clientY / innerHeight - 0.5;
+      photoX(fromCenterX * -30); photoY(fromCenterY * -20); nameX(fromCenterX * 18);
     });
     hero.addEventListener("pointerleave", () => { photoX(0); photoY(0); nameX(0); });
     letterWave(hero, letters, inners, { reach: 320, rise: 0.06, stretch: 0.05, duration: 0.6 });
@@ -929,9 +929,9 @@
 
   // Serif headings rise word by word; intro paragraphs fade up
   function animateHeadings() {
-    $$("h2.serif").forEach((h) => {
-      const text = h.textContent.trim();
-      h.setAttribute("aria-label", text);
+    $$("h2.serif").forEach((heading) => {
+      const text = heading.textContent.trim();
+      heading.setAttribute("aria-label", text);
       const words = text.split(/\s+/).map((word) => {
         const inner = document.createElement("span");
         inner.textContent = word;
@@ -941,11 +941,11 @@
         outer.append(inner);
         return outer;
       });
-      h.replaceChildren(...words.flatMap((word, i) => (i ? [" ", word] : [word])));
-      gsap.from($$(".word > span", h), { yPercent: 110, duration: 1.1, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 85%" } });
+      heading.replaceChildren(...words.flatMap((word, i) => (i ? [" ", word] : [word]))); // a space between words
+      gsap.from($$(".word > span", heading), { yPercent: 110, duration: 1.1, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: heading, start: "top 85%" } });
     });
-    $$(".about-text, .section-header p, .timeline-aside p, .profile-text p").forEach((el) => {
-      gsap.from(el, { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+    $$(".about-text, .section-header p, .timeline-aside p, .profile-text p").forEach((paragraph) => {
+      gsap.from(paragraph, { opacity: 0, y: 24, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: paragraph, start: "top 88%" } });
     });
   }
 
@@ -960,14 +960,14 @@
     });
     gsap.from(".split-bar span", { scaleX: 0, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".split", start: "top 85%" } });
     // Numbers count up from zero when they appear
-    $$("[data-count]").forEach((dd) => {
-      const n = { v: 0 };
+    $$("[data-count]").forEach((number) => {
+      const counter = { value: 0 };
       ScrollTrigger.create({
-        trigger: dd, start: "top 90%", once: true,
-        onEnter: () => gsap.to(n, {
-          v: Number(dd.dataset.count), duration: 1.4, ease: "power2.out",
-          onUpdate: () => (dd.textContent = Math.round(n.v)),
-          onComplete: () => (dd.textContent = dd.dataset.count),
+        trigger: number, start: "top 90%", once: true,
+        onEnter: () => gsap.to(counter, {
+          value: Number(number.dataset.count), duration: 1.4, ease: "power2.out",
+          onUpdate: () => (number.textContent = Math.round(counter.value)),
+          onComplete: () => (number.textContent = number.dataset.count),
         }),
       });
     });
@@ -979,9 +979,9 @@
       onEnter: (batch) => {
         // fromTo, not from(): from() would take a half-faded value (mid filter change) as the end state
         gsap.fromTo(batch, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 1, stagger: 0.08, ease: "expo.out", overwrite: "auto", clearProps: "opacity,transform" });
-        batch.forEach((project, k) => {
+        batch.forEach((project, i) => {
           const lines = $$(".code-line", project);
-          if (lines.length) gsap.from(lines, { opacity: 0, x: -10, duration: 0.5, stagger: 0.045, delay: 0.25 + k * 0.08, ease: "power2.out" });
+          if (lines.length) gsap.from(lines, { opacity: 0, x: -10, duration: 0.5, stagger: 0.045, delay: 0.25 + i * 0.08, ease: "power2.out" });
         });
       },
     });
@@ -993,18 +993,18 @@
       if (!scan || !lines.length) return;
       let steps;
       project.addEventListener("pointerenter", () => {
-        const lineH = lines[0].offsetHeight;
+        const lineHeight = lines[0].offsetHeight;
         steps?.kill();
+        // Jump to each line and wait a moment on it (the empty tween is the pause), forever
         steps = gsap.timeline({ repeat: -1 });
-        lines.forEach((_, i) => steps.to(scan, { y: i * lineH, duration: 0.18, ease: "power2.out" }).to({}, { duration: 0.35 }));
+        lines.forEach((_, i) => steps.to(scan, { y: i * lineHeight, duration: 0.18, ease: "power2.out" }).to({}, { duration: 0.35 }));
       });
       project.addEventListener("pointerleave", () => { steps?.kill(); gsap.to(scan, { y: 0, duration: 0.2 }); });
     });
   }
 
-  // About me. Left: the lead line and the traits rise in order. Right: the card swings in
-  // from below in 3D while a scan line reveals it, the portrait develops like a print in a
-  // darkroom, the education rail draws itself stage by stage and the barcode prints last.
+  // About me: the card swings in while a scan line reveals it, the portrait develops like a photo,
+  // the education rail draws itself and the barcode prints last
   function animateProfile() {
     gsap.from(".profile-lead", { opacity: 0, y: 30, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".profile-lead", start: "top 88%" } });
     gsap.from(".traits li", { opacity: 0, y: 24, duration: 0.8, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: ".traits", start: "top 90%" } });
