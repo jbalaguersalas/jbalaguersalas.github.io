@@ -1,8 +1,6 @@
-// Runs before anything else (it's loaded in <head> without defer).
-// The "js" class hides the hero until script.js has prepared its animations.
-// If script.js never gets there (an error, a slow connection), show everything after 2 seconds.
-// It lives in its own file, not inside a <script> in index.html, because the page's
-// Content-Security-Policy only allows scripts from files on this site.
+// Runs before the page is painted. The "js" class hides the hero until script.js is ready;
+// if script.js never gets there (an error, a slow connection), show everything after 2 seconds.
+// Its own file and not a <script> in index.html, because the CSP only allows script files.
 document.documentElement.classList.add("js");
 
 setTimeout(() => {
