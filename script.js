@@ -12,7 +12,8 @@
 
   const EMAIL = "paysecuredev@protonmail.com";
   const GITHUB_USER = "jbalaguersalas";
-  const NEW_TAB_NOTE = '<span class="sr-only"> (se abre en otra pestaña)</span>';
+  const NEW_TAB_TEXT = " (se abre en otra pestaña)";
+  const NEW_TAB_NOTE = `<span class="sr-only">${NEW_TAB_TEXT}</span>`;
 
   const projects = $$(".project");
   const filters = $$(".filter");
@@ -48,6 +49,8 @@
     const monthName = new Intl.DateTimeFormat("es", { month: "short" });
     // "sept." -> "Sep"
     const label = (index) => { const name = monthName.format(new Date(2026, 8 + index)).slice(0, 3); return name[0].toUpperCase() + name.slice(1); };
+    // innerHTML is safe here: label() returns a browser-formatted month abbreviation (our
+    // own Date objects fed into Intl.DateTimeFormat), not anything from user input or an API.
     const items = Array.from({ length: done }, (_, index) => `<li class="done"><span>${label(index)}</span></li>`);
     list.innerHTML = [...items, '<li class="current"><span>Ahora</span></li>'].join("");
     list.style.gridTemplateColumns = `repeat(${done + 1}, minmax(0, 1fr))`;
@@ -74,10 +77,12 @@
   /* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
   function setupCodePanels() {
     $$(".panel pre").forEach((pre) => {
+      // innerHTML reads our own static HTML from the page, never from user input or an API.
+      // It wraps each line in a <span> for the scan animation; the content itself doesn't change.
       pre.innerHTML = pre.innerHTML.split("\n").map((line) => `<span class="code-line">${line || " "}</span>`).join("");
-      pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
+      pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>'); // our own static markup
     });
-    // Links that open a new tab say so to screen readers
+    // NEW_TAB_NOTE is a constant we define above — not user data — so insertAdjacentHTML is safe.
     $$('a[target="_blank"]').forEach((link) => link.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
   }
 
@@ -186,6 +191,21 @@
       other: icon('<circle cx="8" cy="8" r="2"/>'),
     };
 
+    // The icons are our own fixed markup, so turning them into nodes here is safe (a fresh copy per use)
+    const makeIcon = (markup) => {
+      const template = document.createElement("template");
+      template.innerHTML = markup;
+      return template.content.firstElementChild;
+    };
+
+    // Small helper: a <span> with a class and text inside (the text is never read as HTML)
+    const span = (className, text = "") => {
+      const node = document.createElement("span");
+      node.className = className;
+      node.textContent = text;
+      return node;
+    };
+
     // Returns [icon, Spanish description] for a GitHub event
     const describe = ({ type, payload = {} }) => {
       switch (type) {
@@ -208,14 +228,47 @@
       }
     };
 
-    // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough
+    // GitHub repo names are "owner/repo". This guard prevents an unexpected API value
+    // from ending up as part of a URL or leaking into the DOM in an unexpected way.
+    // Starts with alphanumeric to avoid names like ".." or names beginning with a dot.
+    const SAFE_REPO = /^[a-zA-Z0-9][\w.-]*\/[a-zA-Z0-9][\w.-]*$/;
+
+    // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough.
+    // Returns "" if the date string is invalid so it never shows "undefined" on screen.
     const relative = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
     const timeAgo = (date) => {
       let amount = (new Date(date) - Date.now()) / 1000;
+      if (!isFinite(amount)) return ""; // guard: bad date from the API → show nothing
       for (const [limit, unit] of [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]]) {
         if (Math.abs(amount) < limit) return relative.format(Math.round(amount), unit);
         amount /= limit;
       }
+      return ""; // should never reach here (Infinity catches everything), but just in case
+    };
+
+    // One list item: icon, what happened, repo and time, as a link that opens in a new tab.
+    // Every value that comes from the API goes through textContent or a fixed URL prefix,
+    // never through innerHTML, so a crafted repo name or event text cannot inject HTML.
+    const activityItem = (event) => {
+      const [svg, what] = describe(event);
+      const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
+
+      const iconBox = span("activity-icon");
+      iconBox.setAttribute("aria-hidden", "true");
+      iconBox.append(makeIcon(svg));
+
+      const text = span("activity-text");
+      text.append(span("activity-what", what), span("activity-repo", repo), span("activity-when", timeAgo(event.created_at)));
+
+      const link = document.createElement("a");
+      link.href = `https://github.com/${event.repo.name}`; // safe: prefix is ours, name passed SAFE_REPO
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.append(iconBox, text, span("sr-only", NEW_TAB_TEXT)); // screen readers hear that it opens a new tab
+
+      const item = document.createElement("li");
+      item.append(link);
+      return item;
     };
 
     // GitHub only allows 60 requests an hour without a login: keep the answer for 10 minutes
@@ -232,19 +285,22 @@
     };
 
     fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
-      // One entry per (event type, repo), latest four
+      // One entry per (event type, repo), latest four.
+      // SAFE_REPO rejects any event whose repo name doesn't look like "owner/repo".
       const seen = new Set();
       const isNew = (event) => !seen.has(event.type + event.repo.name) && seen.add(event.type + event.repo.name);
-      const latest = events.filter((event) => describe(event) && isNew(event)).slice(0, 4);
+      const latest = events.filter((event) => SAFE_REPO.test(event.repo.name) && describe(event) && isNew(event)).slice(0, 4);
       if (!latest.length) throw new Error("empty");
-      list.innerHTML = latest.map((event) => {
-        const [svg, what] = describe(event);
-        const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
-        return `<li><a href="https://github.com/${event.repo.name}" target="_blank" rel="noopener"><span class="activity-icon" aria-hidden="true">${svg}</span><span class="activity-text"><span class="activity-what">${what}</span><span class="activity-repo">${repo}</span><span class="activity-when">${timeAgo(event.created_at)}</span></span>${NEW_TAB_NOTE}</a></li>`;
-      }).join("");
+      list.replaceChildren(...latest.map(activityItem));
       if (animate) gsap.from($$("li", list), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08, ease: "power2.out" });
     }).catch(() => {
-      list.innerHTML = '<li><span class="activity-icon" aria-hidden="true">•</span><span class="activity-text"><span class="activity-what">Ahora mismo no puedo cargar mi actividad.</span><span class="activity-when">Puedes verla en mi perfil de GitHub.</span></span></li>';
+      const iconBox = span("activity-icon", "•");
+      iconBox.setAttribute("aria-hidden", "true");
+      const text = span("activity-text");
+      text.append(span("activity-what", "Ahora mismo no puedo cargar mi actividad."), span("activity-when", "Puedes verla en mi perfil de GitHub."));
+      const item = document.createElement("li");
+      item.append(iconBox, text);
+      list.replaceChildren(item);
     });
   }
 
