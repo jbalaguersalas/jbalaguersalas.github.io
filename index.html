@@ -205,15 +205,8 @@
       <div class="grid">
 
         <article class="project full has-demo" data-tags="frontend typescript">
-          <div class="panel" aria-hidden="true">
-            <p class="panel-header">// redux toolkit · mi carrito en furniro</p>
-<pre><span class="c-lavender">export function</span> getAddToCartError(items, item) {
-  <span class="c-lavender">const</span> line = items.find((l) =&gt; l.productId === item.productId);
-  <span class="c-lavender">const</span> inCart = line?.quantity ?? <span class="c-cream">0</span>;
-  <span class="c-lavender">if</span> (inCart + item.quantity &gt; item.stock)
-    <span class="c-lavender">return</span> <span class="c-cream">`Solo quedan ${item.stock} unidades`</span>;
-  <span class="c-lavender">return</span> <span class="c-lavender">null</span>; <span class="c-muted">// hay stock: se puede añadir</span>
-}</pre>
+          <div class="panel panel-shot" aria-hidden="true">
+            <img src="img/furniro.jpg" alt="" width="960" height="3223" loading="lazy" decoding="async">
             <span class="panel-badge panel-badge-team">En equipo</span>
           </div>
           <div class="project-body">
