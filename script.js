@@ -230,7 +230,8 @@
 
     // GitHub repo names are "owner/repo". This guard prevents an unexpected API value
     // from ending up as part of a URL or leaking into the DOM in an unexpected way.
-    const SAFE_REPO = /^[\w.-]+\/[\w.-]+$/;
+    // Starts with alphanumeric to avoid names like ".." or names beginning with a dot.
+    const SAFE_REPO = /^[a-zA-Z0-9][\w.-]*\/[a-zA-Z0-9][\w.-]*$/;
 
     // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough.
     // Returns "" if the date string is invalid so it never shows "undefined" on screen.
@@ -242,6 +243,7 @@
         if (Math.abs(amount) < limit) return relative.format(Math.round(amount), unit);
         amount /= limit;
       }
+      return ""; // should never reach here (Infinity catches everything), but just in case
     };
 
     // One list item: icon, what happened, repo and time, as a link that opens in a new tab.
