@@ -49,6 +49,8 @@
     const monthName = new Intl.DateTimeFormat("es", { month: "short" });
     // "sept." -> "Sep"
     const label = (index) => { const name = monthName.format(new Date(2026, 8 + index)).slice(0, 3); return name[0].toUpperCase() + name.slice(1); };
+    // innerHTML is safe here: label() returns a browser-formatted month abbreviation (our
+    // own Date objects fed into Intl.DateTimeFormat), not anything from user input or an API.
     const items = Array.from({ length: done }, (_, index) => `<li class="done"><span>${label(index)}</span></li>`);
     list.innerHTML = [...items, '<li class="current"><span>Ahora</span></li>'].join("");
     list.style.gridTemplateColumns = `repeat(${done + 1}, minmax(0, 1fr))`;
@@ -75,10 +77,12 @@
   /* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
   function setupCodePanels() {
     $$(".panel pre").forEach((pre) => {
+      // innerHTML reads our own static HTML from the page, never from user input or an API.
+      // It wraps each line in a <span> for the scan animation; the content itself doesn't change.
       pre.innerHTML = pre.innerHTML.split("\n").map((line) => `<span class="code-line">${line || " "}</span>`).join("");
-      pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
+      pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>'); // our own static markup
     });
-    // Links that open a new tab say so to screen readers
+    // NEW_TAB_NOTE is a constant we define above — not user data — so insertAdjacentHTML is safe.
     $$('a[target="_blank"]').forEach((link) => link.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
   }
 
@@ -224,17 +228,25 @@
       }
     };
 
-    // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough
+    // GitHub repo names are "owner/repo". This guard prevents an unexpected API value
+    // from ending up as part of a URL or leaking into the DOM in an unexpected way.
+    const SAFE_REPO = /^[\w.-]+\/[\w.-]+$/;
+
+    // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough.
+    // Returns "" if the date string is invalid so it never shows "undefined" on screen.
     const relative = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
     const timeAgo = (date) => {
       let amount = (new Date(date) - Date.now()) / 1000;
+      if (!isFinite(amount)) return ""; // guard: bad date from the API → show nothing
       for (const [limit, unit] of [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]]) {
         if (Math.abs(amount) < limit) return relative.format(Math.round(amount), unit);
         amount /= limit;
       }
     };
 
-    // One list item: icon, what happened, repo and time, as a link that opens in a new tab
+    // One list item: icon, what happened, repo and time, as a link that opens in a new tab.
+    // Every value that comes from the API goes through textContent or a fixed URL prefix,
+    // never through innerHTML, so a crafted repo name or event text cannot inject HTML.
     const activityItem = (event) => {
       const [svg, what] = describe(event);
       const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
@@ -247,7 +259,7 @@
       text.append(span("activity-what", what), span("activity-repo", repo), span("activity-when", timeAgo(event.created_at)));
 
       const link = document.createElement("a");
-      link.href = `https://github.com/${event.repo.name}`;
+      link.href = `https://github.com/${event.repo.name}`; // safe: prefix is ours, name passed SAFE_REPO
       link.target = "_blank";
       link.rel = "noopener";
       link.append(iconBox, text, span("sr-only", NEW_TAB_TEXT)); // screen readers hear that it opens a new tab
@@ -271,10 +283,11 @@
     };
 
     fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
-      // One entry per (event type, repo), latest four
+      // One entry per (event type, repo), latest four.
+      // SAFE_REPO rejects any event whose repo name doesn't look like "owner/repo".
       const seen = new Set();
       const isNew = (event) => !seen.has(event.type + event.repo.name) && seen.add(event.type + event.repo.name);
-      const latest = events.filter((event) => describe(event) && isNew(event)).slice(0, 4);
+      const latest = events.filter((event) => SAFE_REPO.test(event.repo.name) && describe(event) && isNew(event)).slice(0, 4);
       if (!latest.length) throw new Error("empty");
       list.replaceChildren(...latest.map(activityItem));
       if (animate) gsap.from($$("li", list), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08, ease: "power2.out" });
