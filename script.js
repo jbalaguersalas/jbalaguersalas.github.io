@@ -12,7 +12,8 @@
 
   const EMAIL = "paysecuredev@protonmail.com";
   const GITHUB_USER = "jbalaguersalas";
-  const NEW_TAB_NOTE = '<span class="sr-only"> (se abre en otra pestaña)</span>';
+  const NEW_TAB_TEXT = " (se abre en otra pestaña)";
+  const NEW_TAB_NOTE = `<span class="sr-only">${NEW_TAB_TEXT}</span>`;
 
   const projects = $$(".project");
   const filters = $$(".filter");
@@ -186,6 +187,21 @@
       other: icon('<circle cx="8" cy="8" r="2"/>'),
     };
 
+    // The icons are our own fixed markup, so turning them into nodes here is safe (a fresh copy per use)
+    const makeIcon = (markup) => {
+      const template = document.createElement("template");
+      template.innerHTML = markup;
+      return template.content.firstElementChild;
+    };
+
+    // Small helper: a <span> with a class and text inside (the text is never read as HTML)
+    const span = (className, text = "") => {
+      const node = document.createElement("span");
+      node.className = className;
+      node.textContent = text;
+      return node;
+    };
+
     // Returns [icon, Spanish description] for a GitHub event
     const describe = ({ type, payload = {} }) => {
       switch (type) {
@@ -218,6 +234,29 @@
       }
     };
 
+    // One list item: icon, what happened, repo and time, as a link that opens in a new tab
+    const activityItem = (event) => {
+      const [svg, what] = describe(event);
+      const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
+
+      const iconBox = span("activity-icon");
+      iconBox.setAttribute("aria-hidden", "true");
+      iconBox.append(makeIcon(svg));
+
+      const text = span("activity-text");
+      text.append(span("activity-what", what), span("activity-repo", repo), span("activity-when", timeAgo(event.created_at)));
+
+      const link = document.createElement("a");
+      link.href = `https://github.com/${event.repo.name}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.append(iconBox, text, span("sr-only", NEW_TAB_TEXT)); // screen readers hear that it opens a new tab
+
+      const item = document.createElement("li");
+      item.append(link);
+      return item;
+    };
+
     // GitHub only allows 60 requests an hour without a login: keep the answer for 10 minutes
     const fetchCached = async (url, key) => {
       try {
@@ -237,14 +276,16 @@
       const isNew = (event) => !seen.has(event.type + event.repo.name) && seen.add(event.type + event.repo.name);
       const latest = events.filter((event) => describe(event) && isNew(event)).slice(0, 4);
       if (!latest.length) throw new Error("empty");
-      list.innerHTML = latest.map((event) => {
-        const [svg, what] = describe(event);
-        const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
-        return `<li><a href="https://github.com/${event.repo.name}" target="_blank" rel="noopener"><span class="activity-icon" aria-hidden="true">${svg}</span><span class="activity-text"><span class="activity-what">${what}</span><span class="activity-repo">${repo}</span><span class="activity-when">${timeAgo(event.created_at)}</span></span>${NEW_TAB_NOTE}</a></li>`;
-      }).join("");
+      list.replaceChildren(...latest.map(activityItem));
       if (animate) gsap.from($$("li", list), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08, ease: "power2.out" });
     }).catch(() => {
-      list.innerHTML = '<li><span class="activity-icon" aria-hidden="true">•</span><span class="activity-text"><span class="activity-what">Ahora mismo no puedo cargar mi actividad.</span><span class="activity-when">Puedes verla en mi perfil de GitHub.</span></span></li>';
+      const iconBox = span("activity-icon", "•");
+      iconBox.setAttribute("aria-hidden", "true");
+      const text = span("activity-text");
+      text.append(span("activity-what", "Ahora mismo no puedo cargar mi actividad."), span("activity-when", "Puedes verla en mi perfil de GitHub."));
+      const item = document.createElement("li");
+      item.append(iconBox, text);
+      list.replaceChildren(item);
     });
   }
 
