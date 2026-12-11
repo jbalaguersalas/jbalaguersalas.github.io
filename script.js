@@ -37,6 +37,7 @@
   setupTimeline();
   setupHeroLight();
   setupProgressBolt();
+  setupGitBranch();
   root.classList.add("ready");
   if (animate) setupAnimations();
 
@@ -1092,5 +1093,102 @@
     gsap.from(contactLetters, { yPercent: 100, opacity: 0, duration: 1, stagger: 0.04, ease: "expo.out", scrollTrigger: { trigger: ".contact-title", start: "top 85%" } });
     if (finePointer) letterWave($(".contact-title"), contactLetters, contactLetters, { reach: 200, rise: 0.12, duration: 0.5 });
     gsap.from(".footer-name span", { yPercent: 100, duration: 1.2, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: ".footer-name", start: "top 95%" } });
+  }
+
+  /* ---------- Git branch timeline (left gutter, wide screens only) ---------- */
+  function setupGitBranch() {
+    const branch = $(".git-branch");
+    if (!branch) return;
+
+    const fill = $(".git-fill", branch);
+    const nodesEl = $(".git-nodes", branch);
+
+    // Each commit maps to a section on the page.
+    // hash and msg are our own static strings — not from the API or the user.
+    const COMMITS = [
+      { sel: "#proyectos",                 hash: "HEAD",    msg: "main" },
+      { sel: ".project.full.has-demo",     hash: "9db462b", msg: "feat: furniro" },
+      { sel: ".project.wide.has-demo",     hash: "b951268", msg: "feat: rastro" },
+      { sel: '[data-wake-url*="fitval"]',  hash: "a3f8c01", msg: "feat: fitval" },
+      { sel: "#sobre-mi",                  hash: "e7d4b21", msg: "feat: portfolio" },
+      { sel: "#contacto",                  hash: "·",       msg: "✉ hablamos" },
+    ];
+
+    // Build nodes with createElement (no innerHTML on dynamic data)
+    const nodes = COMMITS.map(({ hash, msg }) => {
+      const node = document.createElement("div");
+      node.className = "git-node";
+
+      const dot = document.createElement("div");
+      dot.className = "git-dot";
+
+      const label = document.createElement("div");
+      label.className = "git-label";
+
+      const hashEl = document.createElement("span");
+      hashEl.className = "git-hash";
+      hashEl.textContent = hash; // static string from COMMITS — safe
+
+      const msgEl = document.createElement("span");
+      msgEl.className = "git-msg";
+      msgEl.textContent = msg; // static string from COMMITS — safe
+
+      label.append(hashEl, msgEl);
+      node.append(dot, label);
+      nodesEl.append(node);
+      return node;
+    });
+
+    let rafPending = false;
+
+    function update() {
+      // Read the rect on every update: the branch is position:fixed so the rect is stable,
+      // but we can't cache it at init time because the element may be display:none then.
+      const rect = branch.getBoundingClientRect();
+      const branchH = rect.height;
+      if (branchH === 0) return; // hidden (narrow viewport) — nothing to do
+
+      const scrollTop = window.scrollY;
+      const scrollH = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollH > 0 ? Math.min(1, scrollTop / scrollH) : 0;
+
+      // Grow the coloured fill with scroll
+      fill.style.transform = `scaleY(${progress})`;
+
+      // Position and state of each commit dot
+      const viewportMid = scrollTop + window.innerHeight * 0.5;
+      const branchAbsTop = rect.top + scrollTop;
+
+      COMMITS.forEach(({ sel }, i) => {
+        const target = $(sel);
+        if (!target || !nodes[i]) return;
+
+        // Map this section's page position to a percentage of the branch height
+        const targetAbsTop = target.getBoundingClientRect().top + scrollTop;
+        const frac = (targetAbsTop - branchAbsTop) / branchH;
+        nodes[i].style.top = `${Math.max(0, Math.min(100, frac * 100))}%`;
+
+        // reached = already scrolled past; active = closest to viewport centre
+        const isReached = targetAbsTop < viewportMid;
+        const isActive = isReached && Math.abs(targetAbsTop - viewportMid) < window.innerHeight * 0.25;
+
+        nodes[i].classList.toggle("is-reached", isReached && !isActive);
+        nodes[i].classList.toggle("is-active", isActive);
+      });
+
+      rafPending = false;
+    }
+
+    // Throttle scroll events with requestAnimationFrame for smooth performance
+    const onScroll = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    update(); // initial render
   }
 })();
