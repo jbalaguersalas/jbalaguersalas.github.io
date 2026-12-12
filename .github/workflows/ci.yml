@@ -1,0 +1,48 @@
+# Checks the code on every push and pull request: JavaScript lint, HTML validation and a browser smoke test.
+# If one of them fails, the pull request shows a red mark and should not be merged.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the older run, so checks don't run twice
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint JavaScript
+        run: npm run lint
+
+      - name: Validate HTML
+        run: npm run validate
+
+      - name: Install the browser for tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test in Chromium
+        run: npm test

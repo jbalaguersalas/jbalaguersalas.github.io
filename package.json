@@ -1,0 +1,17 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "validate": "html-validate index.html cv/cv.html cv/cv-ats.html",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "html-validate": "11.28.0"
+  }
+}
