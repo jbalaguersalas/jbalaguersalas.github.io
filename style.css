@@ -785,6 +785,9 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   user-select: none;
   display: none;
   z-index: 10;
+  /* JS sets --branch-alpha: 0 before the projects section, 1 in between, 0 before contact */
+  opacity: var(--branch-alpha, 0);
+  transition: opacity 0.45s var(--ease);
 }
 
 /* Only show when there is gutter room; always hidden on small/medium screens */
