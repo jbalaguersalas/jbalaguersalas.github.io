@@ -382,6 +382,7 @@
     let cellW = 6, cellH = 11, fontSize = 10;
     let width = 0, height = 0, cols = 0, rows = 0, t = 0, onScreen = true, frame = 0;
     let luminance = new Float32Array(0);
+    let waves = new Float32Array(0); // the flash wave for each column, worked out once per frame
     let tipA = OFF, tipB = OFF, gap = OFF;
     const pointer = { ...OFF, inside: false };
     let ambient = 1;  // overall brightness (dims when the torch comes in)
@@ -469,6 +470,7 @@
       ctx.font = `500 ${fontSize}px ${fontFamily}`;
       ctx.textBaseline = "top";
       cols = Math.ceil(width / cellW); rows = Math.ceil(height / cellH);
+      waves = new Float32Array(cols);
       sample();
     }
 
@@ -521,7 +523,7 @@
       const cells = [], seen = new Set();
       for (let k = 1; k < points.length; k++) {
         for (const cell of lineCells(points[k - 1], points[k])) {
-          const key = `${cell.c},${cell.r}`;
+          const key = cell.r * 100000 + cell.c; // a number is cheaper to make than a text key (the bolt never goes 50000 columns off)
           if (seen.has(key)) continue;
           seen.add(key);
           cells.push(cell);
@@ -605,7 +607,7 @@
       const x = c * cellW, y = r * cellH;
       const base = luminance[r * cols + c] || 0;
       const torch = torchLight(x, y, light.torchRadius);
-      const wave = flashWave(x);
+      const wave = waves[c];
       const brightness = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.5) + base * wave * 0.6);
       const rampIndex = Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length));
       const sparkDistance = Math.hypot((x - gap.x) / 1.6, y - gap.y);
@@ -632,6 +634,7 @@
         sparkRadius: cellH * (flash > 0.5 ? 1.6 : 2.2 + pull * 1.6),
         sparkStrength: Math.max(beat, pull * 0.8) * (1 - flash * 0.9), // while the bolt is on, the spark steps aside
       };
+      for (let c = 0; c < cols; c++) waves[c] = flashWave(c * cellW);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) drawCell(c, r, light);
       }
