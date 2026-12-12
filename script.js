@@ -165,7 +165,8 @@
       chip.dataset.n = count;
       chip.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${count}</sup>`);
       const whatToSee = count === 1 ? "el proyecto que la usa" : `los ${count} proyectos que la usan`;
-      chip.setAttribute("aria-label", `${tech}: ver ${whatToSee}`);
+      // The label starts with the visible text (name + count), so screen readers match what sighted users see
+      chip.setAttribute("aria-label", `${tech}${count}: ver ${whatToSee}`);
       chip.addEventListener("click", () => {
         const all = $('.filter[data-filter="all"]');
         if (all && !all.classList.contains("is-active")) all.click();
