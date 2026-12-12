@@ -773,6 +773,115 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   .navbar { justify-content: center; }
 }
 
+/* ========== Git branch timeline (left gutter, wide screens only) ========== */
+.git-branch {
+  /* Right edge sits 8 px left of the content area.
+     --page-pad is the left margin of .section; at 1600 px it resolves to 180 px,
+     so the branch starts at 180 - 168 = 12 px and ends at 172 px (content at 180 px). */
+  position: fixed;
+  left: calc(var(--page-pad) - 168px);
+  top: 96px;    /* below the sticky navbar */
+  bottom: 80px;
+  width: 160px; /* track (7 px) + dot (8 px) + gap + labels */
+  pointer-events: none;
+  user-select: none;
+  display: none; /* hidden on narrow screens */
+  z-index: 10;
+}
+
+@media (min-width: 1600px) { .git-branch { display: block; } }
+
+/* Vertical trunk line */
+.git-track {
+  position: absolute;
+  left: 7px;   /* center of the dot (dot at left=3 px, width=8 px → center at 7 px) */
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--line);
+  overflow: hidden; /* clips the fill to the track height */
+}
+
+/* Coloured portion that grows from top as the user scrolls */
+.git-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  transform: scaleY(0);
+  background: linear-gradient(to bottom, var(--lavender) 50%, transparent 100%);
+  transition: transform 0.08s linear;
+}
+
+/* One commit node */
+.git-node {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%); /* center the dot on its position */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 3px; /* shifts dot so its centre (3 + 4 = 7 px) lands on the track */
+}
+
+/* The circle */
+.git-dot {
+  flex-shrink: 0;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg);
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), transform 0.35s var(--spring), box-shadow 0.35s var(--ease);
+}
+
+/* Commit label (hash + message) */
+.git-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.git-hash {
+  font: 500 9px/1 var(--font-mono);
+  color: var(--lavender);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.git-msg {
+  font: 10px/1.2 var(--font-mono);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* Reached: past this commit */
+.git-node.is-reached .git-dot {
+  background: var(--lavender);
+  border-color: var(--lavender);
+}
+
+.git-node.is-reached .git-label {
+  opacity: 0.55;
+  transform: translateX(0);
+}
+
+/* Active: closest commit to the viewport centre */
+.git-node.is-active .git-dot {
+  background: var(--lavender);
+  border-color: var(--lavender);
+  transform: scale(1.6);
+  box-shadow: 0 0 0 5px var(--lavender-soft);
+}
+
+.git-node.is-active .git-label {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--text);
+}
+
+.git-node.is-active .git-msg { color: var(--text); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
