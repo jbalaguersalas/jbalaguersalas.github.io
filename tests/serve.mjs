@@ -17,7 +17,14 @@ const TYPES = {
 };
 
 createServer(async (req, res) => {
-  const urlPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  } catch {
+    // A broken address like /%E0 must not crash the server
+    res.writeHead(400).end();
+    return;
+  }
   const file = normalize(join(ROOT, urlPath === "/" ? "index.html" : urlPath));
 
   // Never serve files from outside the site folder

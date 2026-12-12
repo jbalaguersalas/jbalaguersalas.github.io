@@ -1,19 +1,27 @@
-// Smoke test: the home page opens and runs without script errors.
+// Smoke test: the home page opens, runs without script errors and its filters work.
 import { test, expect } from "@playwright/test";
 
-test("the home page loads without script errors", async ({ page }) => {
+test("the home page loads without script errors", async ({ page, baseURL }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    // Requests to other sites (GitHub, Render, Google Fonts) can fail on CI. That's not a bug in the page,
-    // so we skip those. Security rule blocks (CSP) and script errors are still caught.
-    if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) {
+    // Failed requests to other sites (GitHub, Render, Google Fonts) can fail on CI and aren't bugs in the page.
+    // Failed files from our own site (script.js, vendor/...) still count as errors.
+    const url = message.location().url;
+    const otherSite = url !== "" && !url.startsWith(baseURL);
+    const failedLoad = message.text().startsWith("Failed to load resource");
+    if (message.type() === "error" && !(failedLoad && otherSite)) {
       errors.push(message.text());
     }
   });
 
   await page.goto("/");
   await expect(page.locator(".hero-name")).toBeVisible();
+
+  // The filter needs script.js: after clicking, only the matching projects should stay visible
+  await page.locator('.filter[data-filter="backend"]').click();
+  const expected = Number(await page.locator('.filter[data-filter="backend"] sup').textContent());
+  await expect(page.locator(".project:not(.is-hidden)")).toHaveCount(expected);
 
   expect(errors).toEqual([]);
 });

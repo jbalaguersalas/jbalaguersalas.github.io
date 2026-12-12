@@ -6,8 +6,9 @@
 //
 // Usage: node tools/build.mjs
 // The private copies are only built if ~/Desktop/DOCUMENTOS/CV-privado/contacto.json exists:
-//   { "phone": "+34 ...", "photo": "foto.png" }
-// "photo" goes in the private ATS CV; the designed CV already shows cv/foto.png.
+//   { "phone": "+34 ...", "photo": "C:/Users/tu-usuario/Desktop/foto.png" }
+// "photo" goes in the private ATS CV. Write an absolute path: a plain name like "foto.png"
+// would resolve from the current folder, not from the repo. The designed CV already shows cv/foto.png.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -43,7 +44,7 @@ function buildPrivateCvs() {
       .replace(`<link rel="stylesheet" href="${cv.name}.css">`, `<style>\n${css}</style>`)
       .replace('src="foto.png"', `src="${pathToFileURL(join(ROOT, "cv/foto.png")).href}"`)
       .replace("<!-- private:phone -->", phone)
-      .replace("<!-- private:photo -->", photo ? `<img class="photo" src="${photo}" alt="">` : "");
+      .replace("<!-- private:photo -->", photo ? `<img class="photo" src="${pathToFileURL(photo).href}" alt="">` : "");
     const target = join(PRIVATE_DIR, `cv-privado${cv.suffix}.html`);
     writeFileSync(target, html);
     printPdf(target, join(PRIVATE_DIR, `CV-Jose-Manuel-Balaguer-Salas${cv.suffix}.pdf`));

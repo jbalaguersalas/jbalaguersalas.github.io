@@ -62,3 +62,5 @@ npm test          # abre la web en Chromium y comprueba que carga sin errores
 ```
 
 GitHub Actions ejecuta estas comprobaciones en cada cambio (`.github/workflows/ci.yml`). Las versiones de las herramientas están fijadas en `package.json`.
+
+Las comprobaciones necesitan Node.js 20.11 o superior (el servidor de pruebas usa `import.meta.dirname`).
