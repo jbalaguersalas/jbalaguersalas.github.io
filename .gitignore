@@ -1,5 +1,10 @@
 .hallmark/
 
+# Tools and test output, created on each machine
+node_modules/
+test-results/
+playwright-report/
+
 # Private CV data never goes in the repo
 contacto.json
 *privado*
