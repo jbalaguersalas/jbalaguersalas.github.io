@@ -1100,95 +1100,129 @@
     const branch = $(".git-branch");
     if (!branch) return;
 
-    const fill = $(".git-fill", branch);
+    const fill    = $(".git-fill",  branch);
     const nodesEl = $(".git-nodes", branch);
 
-    // Each commit maps to a section on the page.
-    // hash and msg are our own static strings — not from the API or the user.
+    // Static commit data — all strings are ours, never from the API or the user
     const COMMITS = [
-      { sel: "#proyectos",                 hash: "HEAD",    msg: "main" },
-      { sel: ".project.full.has-demo",     hash: "9db462b", msg: "feat: furniro" },
-      { sel: ".project.wide.has-demo",     hash: "b951268", msg: "feat: rastro" },
-      { sel: '[data-wake-url*="fitval"]',  hash: "a3f8c01", msg: "feat: fitval" },
-      { sel: "#sobre-mi",                  hash: "e7d4b21", msg: "feat: portfolio" },
-      { sel: "#contacto",                  hash: "·",       msg: "✉ hablamos" },
+      { sel: ".project.full.has-demo",    hash: "9db462b", msg: "feat: furniro",   mod: ""        },
+      { sel: ".project.wide.has-demo",    hash: "b951268", msg: "feat: rastro",    mod: ""        },
+      { sel: '[data-wake-url*="fitval"]', hash: "a3f8c01", msg: "feat: fitval",    mod: ""        },
+      { sel: "#sobre-mi",                 hash: "e7d4b21", msg: "feat: portfolio", mod: ""        },
+      { sel: "#contacto",                 hash: null,      msg: "✉ hablamos",      mod: "contact" },
     ];
 
-    // Build nodes with createElement (no innerHTML on dynamic data)
-    const nodes = COMMITS.map(({ hash, msg }) => {
+    // Helper: build one node with createElement (no innerHTML on dynamic data)
+    function makeNode(hash, msg, mod) {
       const node = document.createElement("div");
-      node.className = "git-node";
-
+      node.className = `git-node${mod ? ` git-node--${mod}` : ""}`;
       const dot = document.createElement("div");
       dot.className = "git-dot";
-
       const label = document.createElement("div");
       label.className = "git-label";
-
-      const hashEl = document.createElement("span");
-      hashEl.className = "git-hash";
-      hashEl.textContent = hash; // static string from COMMITS — safe
-
-      const msgEl = document.createElement("span");
-      msgEl.className = "git-msg";
-      msgEl.textContent = msg; // static string from COMMITS — safe
-
-      label.append(hashEl, msgEl);
+      if (hash) {
+        const hashEl = document.createElement("span");
+        hashEl.className = "git-hash";
+        hashEl.textContent = hash; // static — safe
+        label.append(hashEl);
+      }
+      if (msg) {
+        const msgEl = document.createElement("span");
+        msgEl.className = "git-msg";
+        msgEl.textContent = msg; // static — safe
+        label.append(msgEl);
+      }
       node.append(dot, label);
+      return node;
+    }
+
+    // HEAD label (always visible at the top, not scroll-tracked)
+    const headLabel = document.createElement("div");
+    headLabel.className = "git-head-label";
+    const headRef = document.createElement("span");
+    headRef.className = "git-head-ref";
+    headRef.textContent = "HEAD";
+    const headBranch = document.createElement("span");
+    headBranch.className = "git-head-branch";
+    headBranch.textContent = "→ main";
+    headLabel.append(headRef, headBranch);
+    branch.append(headLabel);
+
+    // HEAD commit node (diamond ◆) pinned near the top — no label (headLabel covers it)
+    const headNode = makeNode(null, null, "head");
+    headNode.style.top = "2%";
+    nodesEl.append(headNode);
+
+    // Commit nodes mapped to page sections
+    const nodes = COMMITS.map(({ hash, msg, mod }) => {
+      const node = makeNode(hash, msg, mod);
       nodesEl.append(node);
       return node;
     });
 
-    let rafPending = false;
+    // ── Positioning: map each section to a % of branch height ───────────────
+    // Uses the scroll position that would centre each section in the viewport,
+    // so the fill front and the dot align exactly when the section comes into view.
+    function positionNodes() {
+      const branchH = branch.getBoundingClientRect().height;
+      if (branchH === 0) return; // still hidden — ResizeObserver will retry
 
-    function update() {
-      // Read the rect on every update: the branch is position:fixed so the rect is stable,
-      // but we can't cache it at init time because the element may be display:none then.
-      const rect = branch.getBoundingClientRect();
-      const branchH = rect.height;
-      if (branchH === 0) return; // hidden (narrow viewport) — nothing to do
-
-      const scrollTop = window.scrollY;
       const scrollH = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollH > 0 ? Math.min(1, scrollTop / scrollH) : 0;
-
-      // Grow the coloured fill with scroll
-      fill.style.transform = `scaleY(${progress})`;
-
-      // Position and state of each commit dot
-      const viewportMid = scrollTop + window.innerHeight * 0.5;
-      const branchAbsTop = rect.top + scrollTop;
+      if (scrollH <= 0) return;
 
       COMMITS.forEach(({ sel }, i) => {
         const target = $(sel);
         if (!target || !nodes[i]) return;
-
-        // Map this section's page position to a percentage of the branch height
-        const targetAbsTop = target.getBoundingClientRect().top + scrollTop;
-        const frac = (targetAbsTop - branchAbsTop) / branchH;
-        nodes[i].style.top = `${Math.max(0, Math.min(100, frac * 100))}%`;
-
-        // reached = already scrolled past; active = closest to viewport centre
-        const isReached = targetAbsTop < viewportMid;
-        const isActive = isReached && Math.abs(targetAbsTop - viewportMid) < window.innerHeight * 0.25;
-
-        nodes[i].classList.toggle("is-reached", isReached && !isActive);
-        nodes[i].classList.toggle("is-active", isActive);
+        const absTop   = target.getBoundingClientRect().top + window.scrollY;
+        const scrollTo = Math.max(0, absTop - window.innerHeight * 0.5);
+        nodes[i].style.top = `${Math.min(100, (scrollTo / scrollH) * 100)}%`;
       });
-
-      rafPending = false;
     }
 
-    // Throttle scroll events with requestAnimationFrame for smooth performance
+    // ── State: fill + dot states on every scroll frame ───────────────────────
+    function updateState() {
+      const scrollTop = window.scrollY;
+      const scrollH   = document.documentElement.scrollHeight - window.innerHeight;
+      const progress  = scrollH > 0 ? Math.min(1, scrollTop / scrollH) : 0;
+
+      fill.style.transform = `scaleY(${progress})`;
+
+      // HEAD node is active only when near the very top of the page
+      const nearTop = scrollTop < window.innerHeight * 0.3;
+      headNode.classList.toggle("is-active",  nearTop);
+      headNode.classList.toggle("is-reached", !nearTop);
+
+      const viewportMid = scrollTop + window.innerHeight * 0.5;
+
+      COMMITS.forEach(({ sel }, i) => {
+        const target = $(sel);
+        if (!target || !nodes[i]) return;
+        const absTop   = target.getBoundingClientRect().top + scrollTop;
+        const isReached = absTop < viewportMid;
+        const isActive  = isReached && Math.abs(absTop - viewportMid) < window.innerHeight * 0.25;
+        nodes[i].classList.toggle("is-reached", isReached && !isActive);
+        nodes[i].classList.toggle("is-active",  isActive);
+      });
+    }
+
+    // ── Event wiring ─────────────────────────────────────────────────────────
+    let rafPending = false;
     const onScroll = () => {
       if (!rafPending) {
         rafPending = true;
-        requestAnimationFrame(update);
+        requestAnimationFrame(() => { updateState(); rafPending = false; });
       }
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
-    update(); // initial render
+    // ResizeObserver fixes the display:none → visible transition:
+    // when viewport crosses 1600 px the branch goes from height=0 to its real height,
+    // which triggers positionNodes() with correct measurements.
+    new ResizeObserver(() => { positionNodes(); updateState(); }).observe(branch);
+
+    window.addEventListener("scroll", onScroll,    { passive: true });
+    window.addEventListener("resize", positionNodes, { passive: true });
+
+    positionNodes();
+    updateState();
   }
 })();
