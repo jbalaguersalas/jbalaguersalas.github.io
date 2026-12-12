@@ -85,6 +85,7 @@
         </div>
       </div>
       <div class="grain" aria-hidden="true"></div>
+      <!-- The name is split into letters hidden from screen readers, so aria-label gives the whole name -->
       <h1 class="hero-name" aria-label="Shema, desarrollador Full Stack junior en Valencia">
         <span class="letter" aria-hidden="true"><span class="letter-inner">S</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">h</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">e</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">m</span></span><span class="letter" aria-hidden="true"><span class="letter-inner">a</span></span>
       </h1>
@@ -193,11 +194,11 @@
 
       <!-- The counters inside <sup> are recalculated by script.js -->
       <div class="filters" role="group" aria-label="Filtrar proyectos">
-        <button class="filter is-active" data-filter="all" aria-pressed="true">Todos <sup>10</sup></button>
-        <button class="filter" data-filter="frontend" aria-pressed="false">Frontend <sup>5</sup></button>
-        <button class="filter" data-filter="backend" aria-pressed="false">Backend <sup>3</sup></button>
-        <button class="filter" data-filter="typescript" aria-pressed="false">TypeScript <sup>6</sup></button>
-        <button class="filter" data-filter="javascript" aria-pressed="false">JavaScript <sup>2</sup></button>
+        <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">Todos <sup>10</sup></button>
+        <button type="button" class="filter" data-filter="frontend" aria-pressed="false">Frontend <sup>5</sup></button>
+        <button type="button" class="filter" data-filter="backend" aria-pressed="false">Backend <sup>3</sup></button>
+        <button type="button" class="filter" data-filter="typescript" aria-pressed="false">TypeScript <sup>6</sup></button>
+        <button type="button" class="filter" data-filter="javascript" aria-pressed="false">JavaScript <sup>2</sup></button>
         <span class="filter-underline" aria-hidden="true"></span>
       </div>
 
@@ -504,6 +505,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
     <!-- CONTACT: lavender block -->
     <section id="contacto" class="contact">
       <div class="contact-inner">
+        <!-- The title is split into letters hidden from screen readers, so aria-label gives the whole title -->
         <h2 class="contact-title" aria-label="¿Hablamos?"><span aria-hidden="true">¿</span><span aria-hidden="true">H</span><span aria-hidden="true">a</span><span aria-hidden="true">b</span><span aria-hidden="true">l</span><span aria-hidden="true">a</span><span aria-hidden="true">m</span><span aria-hidden="true">o</span><span aria-hidden="true">s</span><span aria-hidden="true">?</span></h2>
         <p>Busco mi primer empleo como desarrollador Full Stack, presencial en Valencia. Si tienes un puesto o quieres preguntarme por un proyecto, escríbeme.</p>
         <div class="actions">

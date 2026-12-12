@@ -6,7 +6,7 @@
 //
 // Usage: node tools/build.mjs
 // The private copies are only built if ~/Desktop/DOCUMENTOS/CV-privado/contacto.json exists:
-//   { "phone": "+34 ...", "photo": "foto.jpg" }
+//   { "phone": "+34 ...", "photo": "foto.png" }
 // "photo" goes in the private ATS CV; the designed CV already shows cv/foto.png.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -59,7 +59,7 @@ function printPdf(html, pdf) {
   try {
     copyFileSync(temp, pdf);
   } catch (error) {
-    throw new Error(`Cannot write ${pdf}. Close it if it is open in a PDF viewer or browser tab. (${error.code})`);
+    throw new Error(`Cannot write ${pdf}. Close it if it is open in a PDF viewer or browser tab. (${error.code})`, { cause: error });
   } finally {
     rmSync(temp, { force: true });
   }
