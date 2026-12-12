@@ -165,7 +165,8 @@
       chip.dataset.n = count;
       chip.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${count}</sup>`);
       const whatToSee = count === 1 ? "el proyecto que la usa" : `los ${count} proyectos que la usan`;
-      chip.setAttribute("aria-label", `${tech}: ver ${whatToSee}`);
+      // The label starts with the visible text (name + count), so screen readers match what sighted users see
+      chip.setAttribute("aria-label", `${tech}${count}: ver ${whatToSee}`);
       chip.addEventListener("click", () => {
         const all = $('.filter[data-filter="all"]');
         if (all && !all.classList.contains("is-active")) all.click();
@@ -371,7 +372,7 @@
     const canvas = $("#ascii");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const RAMP = " .,:;-=+*#%@";
+    const RAMP = " .:;coxO%#@"; // from empty to full; no - = + (they draw horizontal stripes)
     const SPARK_CHARS = "*+#%@&$/\\|<>";
     const LEFT_TIP = { x: 0.468, y: 0.535 }, RIGHT_TIP = { x: 0.517, y: 0.49 }; // fingertips, as a fraction of the photo
     const OFF = { x: -999, y: -999 };
@@ -382,6 +383,7 @@
     let cellW = 6, cellH = 11, fontSize = 10;
     let width = 0, height = 0, cols = 0, rows = 0, t = 0, onScreen = true, frame = 0;
     let luminance = new Float32Array(0);
+    let waves = new Float32Array(0); // the flash wave for each column, worked out once per frame
     let tipA = OFF, tipB = OFF, gap = OFF;
     const pointer = { ...OFF, inside: false };
     let ambient = 1;  // overall brightness (dims when the torch comes in)
@@ -405,30 +407,71 @@
       tipA = toPixels(LEFT_TIP); tipB = toPixels(RIGHT_TIP);
       gap = { x: (tipA.x + tipB.x) / 2, y: (tipA.y + tipB.y) / 2 };
 
-      // Draw the photo on a canvas with one pixel per cell and read those pixels back
-      const small = document.createElement("canvas");
-      small.width = cols; small.height = rows;
-      const smallCtx = small.getContext("2d", { willReadFrequently: true });
-      smallCtx.fillStyle = "#000"; smallCtx.fillRect(0, 0, cols, rows);
-      smallCtx.drawImage(photo, offsetX / cellW, offsetY / cellH, (photoW * scale) / cellW, (photoH * scale) / cellH);
+      // Draw the photo at its final size and read the pixels back
+      const full = document.createElement("canvas");
+      full.width = width; full.height = height;
+      const fullCtx = full.getContext("2d", { willReadFrequently: true });
+      fullCtx.imageSmoothingQuality = "high";
+      fullCtx.fillStyle = "#000"; fullCtx.fillRect(0, 0, width, height);
+      fullCtx.drawImage(photo, offsetX, offsetY, photoW * scale, photoH * scale);
       let pixels;
-      try { pixels = smallCtx.getImageData(0, 0, cols, rows).data; } catch { return; } // file:// blocks reading the pixels
-      for (let i = 0; i < cols * rows; i++) {
-        const gray = pixels[i * 4] / 255; // the photo is black and white: the red channel is enough
-        luminance[i] = gray < 0.1 ? 0 : Math.min(1, 1.08 * Math.pow((gray - 0.1) / 0.9, 0.68)); // black background stays empty
+      try { pixels = fullCtx.getImageData(0, 0, width, height).data; } catch { return; } // file:// blocks reading the pixels
+
+      const average = averageByCell(pixels);
+      const sharp = sharpen(average);
+      for (let i = 0; i < sharp.length; i++) {
+        const gray = sharp[i];
+        luminance[i] = gray < 0.08 ? 0 : Math.min(1, Math.pow((gray - 0.08) / 0.92, 0.75)); // black background stays empty
       }
+    }
+
+    // The average brightness (0 to 1) of the pixels inside each cell. Averaging the whole cell
+    // (instead of shrinking the photo in one jump) keeps thin fingers from breaking into noise.
+    function averageByCell(pixels) {
+      const values = new Float32Array(cols * rows);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x0 = c * cellW, x1 = Math.min(x0 + cellW, width);
+          const y0 = r * cellH, y1 = Math.min(y0 + cellH, height);
+          let sum = 0;
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) sum += pixels[(y * width + x) * 4]; // black and white photo: the red channel is enough
+          }
+          values[r * cols + c] = sum / ((x1 - x0) * (y1 - y0) * 255);
+        }
+      }
+      return values;
+    }
+
+    // Make the edges stronger ("unsharp mask"): push each cell away from the blur of its neighbours,
+    // so the gaps between fingers get darker and the finger edges get brighter
+    function sharpen(values) {
+      const SHARPNESS = 1.1;
+      const at = (c, r) => values[Math.min(rows - 1, Math.max(0, r)) * cols + Math.min(cols - 1, Math.max(0, c))];
+      const result = new Float32Array(values.length);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const blur = (at(c - 1, r - 1) + 2 * at(c, r - 1) + at(c + 1, r - 1)
+            + 2 * at(c - 1, r) + 4 * at(c, r) + 2 * at(c + 1, r)
+            + at(c - 1, r + 1) + 2 * at(c, r + 1) + at(c + 1, r + 1)) / 16;
+          const value = values[r * cols + c];
+          result[r * cols + c] = Math.min(1, Math.max(0, value + SHARPNESS * (value - blur)));
+        }
+      }
+      return result;
     }
 
     function resize() {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       width = canvas.clientWidth; height = canvas.clientHeight;
       const mobile = width < 640;
-      [cellW, cellH, fontSize] = mobile ? [4, 7, 7] : [6, 11, 10];
+      [cellW, cellH, fontSize] = mobile ? [4, 7, 7] : [4, 8, 7.5]; // small cells = more detail in the fingers
       canvas.width = width * dpr; canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.font = `500 ${fontSize}px ${fontFamily}`;
       ctx.textBaseline = "top";
       cols = Math.ceil(width / cellW); rows = Math.ceil(height / cellH);
+      waves = new Float32Array(cols);
       sample();
     }
 
@@ -481,7 +524,7 @@
       const cells = [], seen = new Set();
       for (let k = 1; k < points.length; k++) {
         for (const cell of lineCells(points[k - 1], points[k])) {
-          const key = `${cell.c},${cell.r}`;
+          const key = cell.r * 100000 + cell.c; // a number is cheaper to make than a text key (the bolt never goes 50000 columns off)
           if (seen.has(key)) continue;
           seen.add(key);
           cells.push(cell);
@@ -565,7 +608,7 @@
       const x = c * cellW, y = r * cellH;
       const base = luminance[r * cols + c] || 0;
       const torch = torchLight(x, y, light.torchRadius);
-      const wave = flashWave(x);
+      const wave = waves[c];
       const brightness = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.5) + base * wave * 0.6);
       const rampIndex = Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length));
       const sparkDistance = Math.hypot((x - gap.x) / 1.6, y - gap.y);
@@ -592,6 +635,7 @@
         sparkRadius: cellH * (flash > 0.5 ? 1.6 : 2.2 + pull * 1.6),
         sparkStrength: Math.max(beat, pull * 0.8) * (1 - flash * 0.9), // while the bolt is on, the spark steps aside
       };
+      for (let c = 0; c < cols; c++) waves[c] = flashWave(c * cellW);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) drawCell(c, r, light);
       }
@@ -651,7 +695,12 @@
     redraw();
     photo.addEventListener("load", () => { sample(); draw(); });
     document.fonts?.ready.then(redraw);
-    addEventListener("resize", redraw);
+    // Wait until the window stops changing size: reading the photo's pixels is slow to repeat on every event
+    let resizeTimer;
+    addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(redraw, 150);
+    });
     const band = canvas.parentElement;
     band.addEventListener("pointermove", (event) => {
       const rect = canvas.getBoundingClientRect();
