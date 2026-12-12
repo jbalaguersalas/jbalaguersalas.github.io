@@ -1160,9 +1160,14 @@
       return node;
     });
 
+    // The branch lives only between the projects section and the contact section:
+    // it fades in as projects enters and fades out before "¿Hablamos?".
+    const START = 0.18; // fraction of the page scroll where the branch appears
+    const END   = 0.88; // fraction where it disappears (contact is at ~0.95)
+
     // ── Positioning: map each section to a % of branch height ───────────────
-    // Uses the scroll position that would centre each section in the viewport,
-    // so the fill front and the dot align exactly when the section comes into view.
+    // The dot is placed a little above its section (0.65 instead of 0.5) so the
+    // commit label leads the heading instead of sitting right on top of it.
     function positionNodes() {
       const branchH = branch.getBoundingClientRect().height;
       if (branchH === 0) return; // still hidden — ResizeObserver will retry
@@ -1174,8 +1179,9 @@
         const target = $(sel);
         if (!target || !nodes[i]) return;
         const absTop   = target.getBoundingClientRect().top + window.scrollY;
-        const scrollTo = Math.max(0, absTop - window.innerHeight * 0.5);
-        nodes[i].style.top = `${Math.min(100, (scrollTo / scrollH) * 100)}%`;
+        const scrollTo = Math.max(0, absTop - window.innerHeight * 0.65);
+        const frac     = (scrollTo / scrollH - START) / (END - START); // remap into the visible range
+        nodes[i].style.top = `${Math.min(100, Math.max(0, frac) * 100)}%`;
       });
     }
 
@@ -1185,14 +1191,21 @@
       const scrollH   = document.documentElement.scrollHeight - window.innerHeight;
       const progress  = scrollH > 0 ? Math.min(1, scrollTop / scrollH) : 0;
 
-      fill.style.transform = `scaleY(${progress})`;
+      // Fade the whole branch in at projects and out before contact
+      const fadeIn  = Math.min(1, Math.max(0, (progress - START) / 0.04));
+      const fadeOut = Math.min(1, Math.max(0, (progress - (END - 0.04)) / 0.04));
+      branch.style.setProperty("--branch-alpha", String(fadeIn * (1 - fadeOut)));
 
-      // HEAD node is active only when near the very top of the page
-      const nearTop = scrollTop < window.innerHeight * 0.3;
+      // Fill only counts the stretch where the branch is visible
+      const local = Math.min(1, Math.max(0, (progress - START) / (END - START)));
+      fill.style.transform = `scaleY(${local})`;
+
+      // HEAD node is active only at the start of the branch
+      const nearTop = progress < START + 0.06;
       headNode.classList.toggle("is-active",  nearTop);
       headNode.classList.toggle("is-reached", !nearTop);
 
-      const viewportMid = scrollTop + window.innerHeight * 0.5;
+      const viewportMid = scrollTop + window.innerHeight * 0.65;
 
       COMMITS.forEach(({ sel }, i) => {
         const target = $(sel);
