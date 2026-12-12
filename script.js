@@ -695,7 +695,12 @@
     redraw();
     photo.addEventListener("load", () => { sample(); draw(); });
     document.fonts?.ready.then(redraw);
-    addEventListener("resize", redraw);
+    // Wait until the window stops changing size: reading the photo's pixels is slow to repeat on every event
+    let resizeTimer;
+    addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(redraw, 150);
+    });
     const band = canvas.parentElement;
     band.addEventListener("pointermove", (event) => {
       const rect = canvas.getBoundingClientRect();
