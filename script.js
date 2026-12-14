@@ -374,7 +374,7 @@
     const ctx = canvas.getContext("2d");
     const RAMP = " .:;coxO%#@"; // from empty to full; no - = + (they draw horizontal stripes)
     const SPARK_CHARS = "*+#%@&$/\\|<>";
-    const LEFT_TIP = { x: 0.468, y: 0.535 }, RIGHT_TIP = { x: 0.517, y: 0.49 }; // fingertips, as a fraction of the photo
+    const LEFT_TIP = { x: 0.491, y: 0.525 }, RIGHT_TIP = { x: 0.517, y: 0.496 }; // index fingertips, as a fraction of the photo
     const OFF = { x: -999, y: -999 };
     const [colLow, colMid, colHigh, colLight] = ["--line-strong", "--text-2", "--cream", "--lavender"].map(cssVar);
     const fontFamily = cssVar("--font-mono");
@@ -383,7 +383,24 @@
     let cellW = 6, cellH = 11, fontSize = 10;
     let width = 0, height = 0, cols = 0, rows = 0, t = 0, onScreen = true, frame = 0;
     let luminance = new Float32Array(0);
-    let waves = new Float32Array(0); // the flash wave for each column, worked out once per frame
+    // The surge: when the pointer lets go, electricity runs from both fingertips over the hands and arms
+    // like veins: many thin branches that split and spread until they reach the end of the arms.
+    // They are drawn with characters: bolt characters on the growing tips and a lavender trail behind.
+    const HAND_LEVEL = 0.12;   // cells brighter than this are part of a hand
+    const SURGE_TIME = 1.6;    // time for the veins to grow to the end of the arms (t grows ~1 per second)
+    const VEIN_TAIL = 40;      // length of the lavender trail behind a growing tip, in cells
+    const FRONT = 2;           // what the charge is right on the growing tip of a vein
+    const VEINS = 45;          // how many veins are traced from the fingertips each time
+    const JOIN_CHANCE = 0.15;  // chance, at each step, that a vein joins one that already exists
+    const BOLT_CHARS = "/\\|-+*";
+    const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    let handDistance = new Float32Array(0); // steps from each cell to the nearest fingertip, walking over the hand
+    let handCells = [];                     // every cell of the hands and arms, from the nearest fingertip to the furthest
+    let surgeReach = 1;                     // steps from the fingertips to the furthest point, plus the trail
+    let surgeStart = -1, surgeFront = -1, wasTouching = false;
+    let tipCells = [];                      // the hand cells where the veins start
+    let veinCells = [];                     // the cells of all the veins this time, nearest to the fingertips first
+    let rayCharge = new Float32Array(0);    // charge of each cell from the veins this frame
     let tipA = OFF, tipB = OFF, gap = OFF;
     const pointer = { ...OFF, inside: false };
     let ambient = 1;  // overall brightness (dims when the torch comes in)
@@ -423,6 +440,44 @@
         const gray = sharp[i];
         luminance[i] = gray < 0.08 ? 0 : Math.min(1, Math.pow((gray - 0.08) / 0.92, 0.75)); // black background stays empty
       }
+      measureHandDistance();
+    }
+
+    // The hand cell closest to a fingertip (the tip itself can fall on a dark cell), or -1
+    function nearestHandCell(tip) {
+      const tipCol = Math.round(tip.x / cellW), tipRow = Math.round(tip.y / cellH);
+      let best = -1, bestDistance = Infinity;
+      for (let r = tipRow - 3; r <= tipRow + 3; r++) {
+        for (let c = tipCol - 6; c <= tipCol + 6; c++) {
+          if (c < 0 || r < 0 || c >= cols || r >= rows || luminance[r * cols + c] < HAND_LEVEL) continue;
+          const distance = Math.hypot((c - tipCol) * cellW, (r - tipRow) * cellH);
+          if (distance < bestDistance) { best = r * cols + c; bestDistance = distance; }
+        }
+      }
+      return best;
+    }
+
+    // How far each hand cell is from the nearest fingertip, walking only over the hand (a breadth-first search).
+    // The electricity spreads in this order: down the finger, over the hand and up the arm to the edge of the band.
+    function measureHandDistance() {
+      handDistance = new Float32Array(cols * rows).fill(Infinity);
+      rayCharge = new Float32Array(cols * rows);
+      tipCells = [nearestHandCell(tipA), nearestHandCell(tipB)].filter((i) => i >= 0);
+      const queue = [...tipCells];
+      queue.forEach((i) => (handDistance[i] = 0));
+      for (let head = 0; head < queue.length; head++) {
+        const i = queue[head], c = i % cols, r = (i - c) / cols;
+        for (const [stepCol, stepRow] of NEIGHBOURS) {
+          const nextCol = c + stepCol, nextRow = r + stepRow;
+          if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows) continue;
+          const next = nextRow * cols + nextCol;
+          if (handDistance[next] !== Infinity || luminance[next] < HAND_LEVEL) continue;
+          handDistance[next] = handDistance[i] + 1;
+          queue.push(next);
+        }
+      }
+      handCells = queue;
+      surgeReach = queue.length ? handDistance[queue[queue.length - 1]] + VEIN_TAIL : 1; // the last cell found is the furthest
     }
 
     // The average brightness (0 to 1) of the pixels inside each cell. Averaging the whole cell
@@ -471,7 +526,6 @@
       ctx.font = `500 ${fontSize}px ${fontFamily}`;
       ctx.textBaseline = "top";
       cols = Math.ceil(width / cellW); rows = Math.ceil(height / cellH);
-      waves = new Float32Array(cols);
       sample();
     }
 
@@ -492,63 +546,21 @@
       return points;
     }
 
-    // The character that draws a step of the bolt: - when it moves sideways, | up or down,
-    // and \ or / when it moves diagonally (stepCol and stepRow are -1, 0 or 1)
-    function boltChar(stepCol, stepRow) {
-      if (stepRow === 0) return "-";
-      if (stepCol === 0) return "|";
-      if (stepCol === stepRow) return "\\";
-      return "/";
-    }
-
-    // The grid cells crossed by the straight line from one point to another (Bresenham's algorithm)
-    function lineCells(from, to) {
-      let col = Math.round(from.x / cellW), row = Math.round(from.y / cellH);
-      const endCol = Math.round(to.x / cellW), endRow = Math.round(to.y / cellH);
-      const colDistance = Math.abs(endCol - col), rowDistance = Math.abs(endRow - row);
-      const colDir = col < endCol ? 1 : -1, rowDir = row < endRow ? 1 : -1;
-      let error = colDistance - rowDistance; // how far the drawn cells have drifted from the true line
-      const cells = [];
-      while (col !== endCol || row !== endRow) {
-        const doubleError = 2 * error;
-        let stepCol = 0, stepRow = 0;
-        if (doubleError > -rowDistance) { error -= rowDistance; col += colDir; stepCol = colDir; }
-        if (doubleError < colDistance) { error += colDistance; row += rowDir; stepRow = rowDir; }
-        cells.push({ c: col, r: row, ch: boltChar(stepCol, stepRow) });
-      }
-      return cells;
-    }
-
-    // Turn the bolt's polyline into grid cells, skipping cells already used
-    function toCells(points) {
-      const cells = [], seen = new Set();
-      for (let k = 1; k < points.length; k++) {
-        for (const cell of lineCells(points[k - 1], points[k])) {
-          const key = cell.r * 100000 + cell.c; // a number is cheaper to make than a text key (the bolt never goes 50000 columns off)
-          if (seen.has(key)) continue;
-          seen.add(key);
-          cells.push(cell);
-        }
-      }
-      return cells;
-    }
-
     function newBolt() {
-      // Start well behind each fingertip so the bolt reads as long
-      const direction = { x: tipB.x - tipA.x, y: tipB.y - tipA.y };
-      const extra = Math.max(50, width * 0.08) / Math.hypot(direction.x, direction.y);
-      const start = { x: tipA.x - direction.x * extra, y: tipA.y - direction.y * extra };
-      const end = { x: tipB.x + direction.x * extra, y: tipB.y + direction.y * extra };
-      const trunk = zigzag(start, end, Math.hypot(end.x - start.x, end.y - start.y) * 0.45, 5);
+      // Two strands that start and end exactly at the fingertips; branches are sized to the gap so they don't outgrow it
+      const gapLength = Math.hypot(tipB.x - tipA.x, tipB.y - tipA.y);
+      const spread = Math.max(cellH * 1.5, gapLength * 0.5);
+      const trunk = zigzag(tipA, tipB, spread, 4);
+      const strands = [trunk, zigzag(tipA, tipB, spread * 0.7, 3)];
       const branches = [];
-      for (let n = 2 + Math.floor(Math.random() * 2); n > 0; n--) {
+      for (let n = 1 + Math.floor(Math.random() * 2); n > 0; n--) {
         const from = trunk[2 + Math.floor(Math.random() * (trunk.length - 4))];
         const angle = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.9) + (Math.random() < 0.5 ? 0 : Math.PI);
-        const length = cellH * (2.5 + Math.random() * 3.5);
+        const length = gapLength * (0.2 + Math.random() * 0.25);
         const to = { x: from.x + Math.cos(angle) * length * 1.5, y: from.y + Math.sin(angle) * length };
-        branches.push(...toCells(zigzag(from, to, length * 0.5, 3)));
+        branches.push(zigzag(from, to, length * 0.5, 2));
       }
-      bolt = { trunk: toCells(trunk), branches };
+      bolt = { strands, branches };
     }
 
     // Now and then a row glitches for a moment
@@ -568,6 +580,8 @@
       pull += (Math.max(0, 1 - gapDist / 260) - pull) * 0.12;
 
       const touching = gapDist < Math.max(40, cellH * 4.5) || t < tapUntil;
+      updateSurge(wasTouching && !touching); // fires the moment the pointer lets go of the bolt
+      wasTouching = touching;
       if (touching) {
         flash = 1;
         // Reshape ~8 times per second
@@ -588,28 +602,84 @@
       return Math.pow(Math.max(0, 1 - distance / torchRadius), 1.6);
     }
 
-    // The flash travels along the arms, from the fingers to the shoulders
-    function flashWave(x) {
-      const front = (1 - flash) * width * 0.6; // how far from the gap the wave has got
-      return flash * Math.max(0, 1 - Math.abs(Math.abs(x - gap.x) - front) / 120);
+    // The cells of i that are one step closer to the fingertips (where a vein can come from)
+    function closerNeighbours(i) {
+      const c = i % cols, r = (i - c) / cols, options = [];
+      NEIGHBOURS.forEach(([stepCol, stepRow]) => {
+        const nextCol = c + stepCol, nextRow = r + stepRow;
+        if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows) return;
+        const next = nextRow * cols + nextCol;
+        if (handDistance[next] === handDistance[i] - 1) options.push(next);
+      });
+      return options;
     }
 
-    // Colour of a normal character: lavender in the flash wave, cream when bright or lit by the torch,
+    // A random cell to end a vein on. Far cells are more likely, so the veins reach the end of the arms.
+    function randomVeinEnd() {
+      const furthest = handDistance[handCells[handCells.length - 1]] || 1;
+      for (let tries = 0; tries < 20; tries++) {
+        const cell = handCells[Math.floor(Math.random() * handCells.length)];
+        if (Math.random() < handDistance[cell] / furthest) return cell;
+      }
+      return handCells[handCells.length - 1];
+    }
+
+    // One vein: from its end it walks back to a fingertip, one step closer each time, choosing at random.
+    // It stops when it meets a vein that is already there, so the veins join like the branches of a tree.
+    function growVein(end, veins) {
+      let cell = end;
+      while (handDistance[cell] > 0 && !veins.has(cell)) {
+        veins.add(cell);
+        const options = closerNeighbours(cell);
+        if (!options.length) return; // a dead end (cannot happen on a hand found from the fingertips, but be safe)
+        const joined = options.find((option) => veins.has(option));
+        cell = joined !== undefined && Math.random() < JOIN_CHANCE ? joined : options[Math.floor(Math.random() * options.length)];
+      }
+      veins.add(cell);
+    }
+
+    // One surge per release: new veins are traced from the whole hands and arms back to the fingertips,
+    // and they light up from the fingertips outwards, a little faster at first
+    function updateSurge(released) {
+      if (released && !reducedMotion && handCells.length) {
+        surgeStart = t;
+        const veins = new Set();
+        for (let n = 0; n < VEINS; n++) growVein(randomVeinEnd(), veins);
+        veinCells = [...veins].sort((a, b) => handDistance[a] - handDistance[b]);
+      }
+      const progress = surgeStart < 0 ? 1 : (t - surgeStart) / SURGE_TIME;
+      surgeFront = progress < 1 ? (1 - Math.pow(1 - progress, 1.6)) * surgeReach : -1;
+      if (progress >= 1) surgeStart = -1;
+      rayCharge.fill(0);
+      if (surgeFront < 0) return;
+      for (const cell of veinCells) {
+        const behind = surgeFront - handDistance[cell];
+        if (behind < 0) break; // the vein hasn't grown this far yet
+        rayCharge[cell] = behind < 1.5 ? FRONT : Math.max(0, 1 - behind / VEIN_TAIL);
+      }
+    }
+
+    // How strongly the veins light cell i: FRONT on a growing tip, fading to 0 along the trail, 0 elsewhere
+    function surgeAt(i) {
+      return rayCharge[i];
+    }
+
+    // Colour of a normal character: lavender where the surge runs, cream when bright or lit by the torch,
     // and greyer the darker it is
-    function cellColor(brightness, torch, wave) {
-      if (wave > 0.3) return colLight;
+    function cellColor(brightness, torch, charge) {
+      if (charge > 0.3) return colLight;
       if (brightness > 0.55 || torch > 0.5) return colHigh;
       if (brightness > 0.22) return colMid;
       return colLow;
     }
 
-    // Paint one cell: a spark near the gap, a glitch character, or the photo's character
+    // Paint one cell: a spark near the gap, a glitch character, the surge, or the photo's character
     function drawCell(c, r, light) {
       const x = c * cellW, y = r * cellH;
       const base = luminance[r * cols + c] || 0;
       const torch = torchLight(x, y, light.torchRadius);
-      const wave = waves[c];
-      const brightness = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.5) + base * wave * 0.6);
+      const charge = surgeAt(r * cols + c);
+      const brightness = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.3) + charge * 0.7);
       const rampIndex = Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length));
       const sparkDistance = Math.hypot((x - gap.x) / 1.6, y - gap.y);
       const spark = Math.max(0, 1 - sparkDistance / light.sparkRadius) * light.sparkStrength;
@@ -620,8 +690,12 @@
       } else if (r === glitchRow && rampIndex > 0) {
         ctx.fillStyle = colLight;
         ctx.fillText(randomSpark(), x, y);
+      } else if (charge > 1.5 && Math.random() < 0.8) {
+        // the crackling front of the surge: bolt characters instead of the photo's
+        ctx.fillStyle = colLight;
+        ctx.fillText(BOLT_CHARS[Math.floor(Math.random() * BOLT_CHARS.length)], x, y);
       } else if (rampIndex > 0) {
-        ctx.fillStyle = cellColor(brightness, torch, wave);
+        ctx.fillStyle = cellColor(brightness, torch, charge);
         ctx.fillText(RAMP[rampIndex], x, y);
       }
     }
@@ -635,7 +709,6 @@
         sparkRadius: cellH * (flash > 0.5 ? 1.6 : 2.2 + pull * 1.6),
         sparkStrength: Math.max(beat, pull * 0.8) * (1 - flash * 0.9), // while the bolt is on, the spark steps aside
       };
-      for (let c = 0; c < cols; c++) waves[c] = flashWave(c * cellW);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) drawCell(c, r, light);
       }
@@ -651,27 +724,49 @@
       ctx.restore();
     }
 
-    // Paint the cells of the bolt, clearing what was under them first
-    function paintBoltCells(cells) {
-      for (const { c, r, ch } of cells) {
-        ctx.clearRect(c * cellW, r * cellH, cellW, cellH);
-        ctx.fillText(ch, c * cellW, r * cellH - 1);
-      }
+    // One strand of the bolt as a real line: a wide lavender glow, then a thin bright core on top
+    function strokeStrand(points, glowWidth, coreWidth) {
+      ctx.beginPath();
+      points.forEach((point, k) => (k ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)));
+      ctx.strokeStyle = colLight;
+      ctx.lineWidth = glowWidth;
+      ctx.shadowColor = colLight;
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = coreWidth;
+      ctx.shadowBlur = 6;
+      ctx.stroke();
     }
 
-    // The bolt: fainter lavender branches, and a cream trunk with a lavender halo
+    // A round glow where the bolt touches a fingertip
+    function drawTipGlow(tip, radius) {
+      const glow = ctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, radius);
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+      glow.addColorStop(0.35, "rgba(181, 168, 232, 0.5)"); // --lavender
+      glow.addColorStop(1, "rgba(181, 168, 232, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(tip.x - radius, tip.y - radius, radius * 2, radius * 2);
+    }
+
+    // The bolt: glowing lines between the fingertips and a glow on each tip
     function drawBolt() {
-      const flicker = 0.8 + 0.2 * Math.sin(t * 40);
+      const flicker = 0.75 + 0.25 * Math.sin(t * 40);
       ctx.save();
-      ctx.font = `700 ${fontSize + 2}px ${fontFamily}`;
-      ctx.globalAlpha = flash * 0.75 * flicker;
-      ctx.fillStyle = colLight;
-      paintBoltCells(bolt.branches);
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.globalAlpha = flash * flicker * 0.45;
+      bolt.branches.forEach((branch) => strokeStrand(branch, 1.5, 0.6));
       ctx.globalAlpha = flash * flicker;
-      ctx.fillStyle = colHigh;
-      ctx.shadowColor = colLight;
-      ctx.shadowBlur = 14 * flash;
-      paintBoltCells(bolt.trunk);
+      strokeStrand(bolt.strands[0], 3, 1.2);
+      ctx.globalAlpha = flash * flicker * 0.55;
+      strokeStrand(bolt.strands[1], 2, 0.8);
+
+      // Sized to the gap too: on a phone the gap is tiny and a big glow would hide the bolt
+      const tipGlow = Math.min(cellH * 2.2, Math.hypot(tipB.x - tipA.x, tipB.y - tipA.y) * 0.4);
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = flash * flicker;
+      drawTipGlow(tipA, tipGlow);
+      drawTipGlow(tipB, tipGlow);
       ctx.restore();
     }
 
