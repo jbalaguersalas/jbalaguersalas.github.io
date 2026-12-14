@@ -389,9 +389,9 @@
     const SURGE_TIME = 1.3;    // time for the front to cross the whole arm (t grows ~1 per second)
     const TRAIL = 14;          // length of the lavender trail behind the front, in cells
     const FRONT = 2;           // what the charge is right on the head of a ray
-    const RAYS_PER_TIP = 3;    // ascii rays that run from each fingertip when the pointer lets go
-    const RAY_TAIL = 9;        // cells of lavender tail behind each ray's head
-    const MAX_RAYS = 10;       // main rays plus the forks
+    const RAYS_PER_TIP = 5;    // ascii rays that run from each fingertip when the pointer lets go
+    const RAY_TAIL = 12;       // cells of lavender tail behind each ray's head
+    const MAX_RAYS = 18;       // main rays plus the forks
     const BOLT_CHARS = "/\\|-+*";
     const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
     let handDistance = new Float32Array(0); // steps from each cell to the nearest fingertip, walking over the hand
@@ -629,7 +629,7 @@
         step = [Math.sign(c - pc) || step[0], Math.sign(r - pr) || step[1]];
         cell = pick;
         cells.push(cell);
-        if (rays.length < MAX_RAYS && Math.random() < 0.03) { rays.push(cells.slice()); growRay(cell, step); }
+        if (rays.length < MAX_RAYS && Math.random() < 0.05) { rays.push(cells.slice()); growRay(cell, step); }
       }
       rays.push(cells);
     }
