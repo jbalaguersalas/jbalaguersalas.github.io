@@ -389,12 +389,15 @@
     const SURGE_TIME = 1.3;    // time for the front to cross the whole arm (t grows ~1 per second)
     const TRAIL = 14;          // length of the lavender trail behind the front, in cells
     const FRONT = 2;           // what surgeAt() returns for a cell right on the front
+    const RAYS_PER_TIP = 2;    // glowing rays that travel with the surge, from each fingertip
     const BOLT_CHARS = "/\\|-+*";
     const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
     let handDistance = new Float32Array(0); // steps from each cell to the nearest fingertip, walking over the hand
     let surgeReach = 1;                     // steps from the fingertips to the furthest point of the arms
     let rowJag = new Float32Array(0);       // how far each row lags behind, so the front is jagged like a bolt
     let surgeStart = -1, surgeFront = -1, wasTouching = false;
+    let tipCells = [];                      // the hand cells where the rays start
+    let rays = [];                          // the rays travelling over the arms this surge
     let tipA = OFF, tipB = OFF, gap = OFF;
     const pointer = { ...OFF, inside: false };
     let ambient = 1;  // overall brightness (dims when the torch comes in)
@@ -456,7 +459,8 @@
     function measureHandDistance() {
       rowJag = Float32Array.from({ length: rows }, () => Math.random() * 4);
       handDistance = new Float32Array(cols * rows).fill(Infinity);
-      const queue = [nearestHandCell(tipA), nearestHandCell(tipB)].filter((i) => i >= 0);
+      tipCells = [nearestHandCell(tipA), nearestHandCell(tipB)].filter((i) => i >= 0);
+      const queue = [...tipCells];
       queue.forEach((i) => (handDistance[i] = 0));
       for (let head = 0; head < queue.length; head++) {
         const i = queue[head], c = i % cols, r = (i - c) / cols;
@@ -594,9 +598,40 @@
       return Math.pow(Math.max(0, 1 - distance / torchRadius), 1.6);
     }
 
+    // The cells of i that are one step further from the fingertips (the way the surge flows)
+    function furtherNeighbours(i) {
+      const c = i % cols, r = (i - c) / cols, options = [];
+      NEIGHBOURS.forEach(([stepCol, stepRow]) => {
+        const nextCol = c + stepCol, nextRow = r + stepRow;
+        if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows) return;
+        const next = nextRow * cols + nextCol;
+        if (handDistance[next] === handDistance[i] + 1) options.push(next);
+      });
+      return options;
+    }
+
+    // One ray: it walks from a fingertip over the hand, always one step further out, forking now and then.
+    // It stops when the surge front has passed it, so the ray travels with the wave instead of staying behind.
+    function growRay(start) {
+      const cells = [start];
+      let cell = start;
+      while (handDistance[cell] < surgeReach - TRAIL) {
+        const options = furtherNeighbours(cell);
+        if (!options.length) break;
+        cell = options[Math.floor(Math.random() * options.length)];
+        cells.push(cell);
+        if (rays.length < RAYS_PER_TIP * 2 * 2 && Math.random() < 0.05) { rays.push(cells.slice()); growRay(cell); }
+      }
+      rays.push(cells);
+    }
+
     // One surge per release: the front moves from the fingertips to the end of the arms, a little faster at first
     function updateSurge(released) {
-      if (released && !reducedMotion) surgeStart = t;
+      if (released && !reducedMotion) {
+        surgeStart = t;
+        rays = [];
+        tipCells.forEach((cell) => { for (let n = 0; n < RAYS_PER_TIP; n++) growRay(cell); });
+      }
       const progress = surgeStart < 0 ? 1 : (t - surgeStart) / SURGE_TIME;
       surgeFront = progress < 1 ? (1 - Math.pow(1 - progress, 1.6)) * surgeReach : -1;
       if (progress >= 1) surgeStart = -1;
@@ -697,6 +732,30 @@
       ctx.fillRect(tip.x - radius, tip.y - radius, radius * 2, radius * 2);
     }
 
+    const cellCentre = (cell) => {
+      const c = cell % cols;
+      return { x: c * cellW + cellW / 2, y: ((cell - c) / cols) * cellH + cellH / 2 };
+    };
+
+    // The rays of the surge as glowing zigzag lines, drawn only as far as the front has got, with a spark at each head
+    function drawSurgeRays() {
+      if (surgeStart < 0) return;
+      ctx.save();
+      ctx.lineJoin = "miter"; ctx.lineCap = "round";
+      for (const ray of rays) {
+        const reached = ray.filter((cell) => handDistance[cell] <= surgeFront);
+        if (reached.length < 2) continue;
+        // every other cell, jittered: a ray has sharp kinks, not a staircase of cells
+        const points = reached.filter((_, k) => k % 2 === 0).map(cellCentre);
+        if (points.length < 2) continue;
+        const jittered = points.map((p) => ({ x: p.x + (Math.random() - 0.5) * cellW * 1.6, y: p.y + (Math.random() - 0.5) * cellH }));
+        ctx.globalAlpha = 0.5 + 0.5 * Math.random(); // each ray flickers on its own
+        strokeStrand(jittered, 1.6, 0.6);
+        drawTipGlow(jittered[jittered.length - 1], cellH * 0.9);
+      }
+      ctx.restore();
+    }
+
     // The bolt: glowing lines between the fingertips and a glow on each tip
     function drawBolt() {
       const flicker = 0.75 + 0.25 * Math.sin(t * 40);
@@ -724,6 +783,7 @@
       updateTouch();
       drawGrid();
       drawFlashTint();
+      drawSurgeRays();
       if (bolt) drawBolt();
     }
 
