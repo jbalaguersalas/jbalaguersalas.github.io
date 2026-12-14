@@ -477,7 +477,7 @@
         }
       }
       handCells = queue;
-      surgeReach = queue.length ? handDistance[queue[queue.length - 1]] + VEIN_TAIL : 1; // the last cell found is the furthest
+      surgeReach = queue.length ? Math.max(...queue.map(i => handDistance[i])) + VEIN_TAIL : 1; // the furthest cell from the fingertips
     }
 
     // The average brightness (0 to 1) of the pixels inside each cell. Averaging the whole cell
