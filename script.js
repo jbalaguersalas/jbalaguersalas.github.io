@@ -383,23 +383,24 @@
     let cellW = 6, cellH = 11, fontSize = 10;
     let width = 0, height = 0, cols = 0, rows = 0, t = 0, onScreen = true, frame = 0;
     let luminance = new Float32Array(0);
-    // The surge: when the pointer lets go, a wave of electricity runs from both fingertips over the whole
-    // hands and arms, drawn with characters: a crackling front of bolt characters and a lavender trail
+    // The surge: when the pointer lets go, electricity runs from both fingertips over the hands and arms
+    // like veins: many thin branches that split and spread until they reach the end of the arms.
+    // They are drawn with characters: bolt characters on the growing tips and a lavender trail behind.
     const HAND_LEVEL = 0.12;   // cells brighter than this are part of a hand
-    const SURGE_TIME = 1.3;    // time for the front to cross the whole arm (t grows ~1 per second)
-    const TRAIL = 14;          // length of the lavender trail behind the front, in cells
-    const FRONT = 2;           // what the charge is right on the head of a ray
-    const RAYS_PER_TIP = 5;    // ascii rays that run from each fingertip when the pointer lets go
-    const RAY_TAIL = 12;       // cells of lavender tail behind each ray's head
-    const MAX_RAYS = 18;       // main rays plus the forks
+    const SURGE_TIME = 1.6;    // time for the veins to grow to the end of the arms (t grows ~1 per second)
+    const VEIN_TAIL = 40;      // length of the lavender trail behind a growing tip, in cells
+    const FRONT = 2;           // what the charge is right on the growing tip of a vein
+    const VEINS = 45;          // how many veins are traced from the fingertips each time
+    const JOIN_CHANCE = 0.15;  // chance, at each step, that a vein joins one that already exists
     const BOLT_CHARS = "/\\|-+*";
     const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
     let handDistance = new Float32Array(0); // steps from each cell to the nearest fingertip, walking over the hand
-    let surgeReach = 1;                     // steps from the fingertips to the furthest point of the arms
+    let handCells = [];                     // every cell of the hands and arms, from the nearest fingertip to the furthest
+    let surgeReach = 1;                     // steps from the fingertips to the furthest point, plus the trail
     let surgeStart = -1, surgeFront = -1, wasTouching = false;
-    let tipCells = [];                      // the hand cells where the rays start
-    let rays = [];                          // paths of the ascii rays over the arms (cells, one step apart)
-    let rayCharge = new Float32Array(0);    // charge of each cell from the rays this frame
+    let tipCells = [];                      // the hand cells where the veins start
+    let veinCells = [];                     // the cells of all the veins this time, nearest to the fingertips first
+    let rayCharge = new Float32Array(0);    // charge of each cell from the veins this frame
     let tipA = OFF, tipB = OFF, gap = OFF;
     const pointer = { ...OFF, inside: false };
     let ambient = 1;  // overall brightness (dims when the torch comes in)
@@ -475,7 +476,8 @@
           queue.push(next);
         }
       }
-      surgeReach = queue.length ? handDistance[queue[queue.length - 1]] + TRAIL : 1; // the last cell found is the furthest
+      handCells = queue;
+      surgeReach = queue.length ? handDistance[queue[queue.length - 1]] + VEIN_TAIL : 1; // the last cell found is the furthest
     }
 
     // The average brightness (0 to 1) of the pixels inside each cell. Averaging the whole cell
@@ -600,63 +602,64 @@
       return Math.pow(Math.max(0, 1 - distance / torchRadius), 1.6);
     }
 
-    // The cells of i that are one step further from the fingertips (the way the surge flows)
-    function furtherNeighbours(i) {
+    // The cells of i that are one step closer to the fingertips (where a vein can come from)
+    function closerNeighbours(i) {
       const c = i % cols, r = (i - c) / cols, options = [];
       NEIGHBOURS.forEach(([stepCol, stepRow]) => {
         const nextCol = c + stepCol, nextRow = r + stepRow;
         if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows) return;
         const next = nextRow * cols + nextCol;
-        if (handDistance[next] === handDistance[i] + 1) options.push(next);
+        if (handDistance[next] === handDistance[i] - 1) options.push(next);
       });
       return options;
     }
 
-    // One ascii ray: from a fingertip it walks over the hand, always one step further out, and now and then
-    // it forks. Most steps keep the same direction, so it reads as a jagged line, not a scribble.
-    function growRay(start, step) {
-      const cells = [start];
-      let cell = start;
-      while (handDistance[cell] < surgeReach - TRAIL) {
-        const options = furtherNeighbours(cell);
-        if (!options.length) break;
-        const straight = options.find((option) => {
-          const c = option % cols, r = (option - c) / cols, pc = cell % cols, pr = (cell - pc) / cols;
-          return Math.sign(c - pc) === step[0] && Math.sign(r - pr) === step[1];
-        });
-        const pick = straight && Math.random() < 0.7 ? straight : options[Math.floor(Math.random() * options.length)];
-        const c = pick % cols, r = (pick - c) / cols, pc = cell % cols, pr = (cell - pc) / cols;
-        step = [Math.sign(c - pc) || step[0], Math.sign(r - pr) || step[1]];
-        cell = pick;
-        cells.push(cell);
-        if (rays.length < MAX_RAYS && Math.random() < 0.05) { rays.push(cells.slice()); growRay(cell, step); }
+    // A random cell to end a vein on. Far cells are more likely, so the veins reach the end of the arms.
+    function randomVeinEnd() {
+      const furthest = handDistance[handCells[handCells.length - 1]] || 1;
+      for (let tries = 0; tries < 20; tries++) {
+        const cell = handCells[Math.floor(Math.random() * handCells.length)];
+        if (Math.random() < handDistance[cell] / furthest) return cell;
       }
-      rays.push(cells);
+      return handCells[handCells.length - 1];
     }
 
-    // One surge per release: a set of ascii rays is grown from both fingertips and their heads travel to the
-    // end of the arms, a little faster at first
+    // One vein: from its end it walks back to a fingertip, one step closer each time, choosing at random.
+    // It stops when it meets a vein that is already there, so the veins join like the branches of a tree.
+    function growVein(end, veins) {
+      let cell = end;
+      while (handDistance[cell] > 0 && !veins.has(cell)) {
+        veins.add(cell);
+        const options = closerNeighbours(cell);
+        if (!options.length) return; // a dead end (cannot happen on a hand found from the fingertips, but be safe)
+        const joined = options.find((option) => veins.has(option));
+        cell = joined !== undefined && Math.random() < JOIN_CHANCE ? joined : options[Math.floor(Math.random() * options.length)];
+      }
+      veins.add(cell);
+    }
+
+    // One surge per release: new veins are traced from the whole hands and arms back to the fingertips,
+    // and they light up from the fingertips outwards, a little faster at first
     function updateSurge(released) {
-      if (released && !reducedMotion) {
+      if (released && !reducedMotion && handCells.length) {
         surgeStart = t;
-        rays = [];
-        tipCells.forEach((cell) => { for (let n = 0; n < RAYS_PER_TIP; n++) growRay(cell, [0, 1]); });
+        const veins = new Set();
+        for (let n = 0; n < VEINS; n++) growVein(randomVeinEnd(), veins);
+        veinCells = [...veins].sort((a, b) => handDistance[a] - handDistance[b]);
       }
       const progress = surgeStart < 0 ? 1 : (t - surgeStart) / SURGE_TIME;
       surgeFront = progress < 1 ? (1 - Math.pow(1 - progress, 1.6)) * surgeReach : -1;
       if (progress >= 1) surgeStart = -1;
       rayCharge.fill(0);
       if (surgeFront < 0) return;
-      for (const ray of rays) {
-        for (const cell of ray) {
-          const behind = surgeFront - handDistance[cell];
-          if (behind < 0) break; // the head hasn't reached this cell yet
-          rayCharge[cell] = Math.max(rayCharge[cell], behind < 1.5 ? FRONT : 1 - behind / RAY_TAIL);
-        }
+      for (const cell of veinCells) {
+        const behind = surgeFront - handDistance[cell];
+        if (behind < 0) break; // the vein hasn't grown this far yet
+        rayCharge[cell] = behind < 1.5 ? FRONT : Math.max(0, 1 - behind / VEIN_TAIL);
       }
     }
 
-    // How strongly the rays light cell i: FRONT at the head of a ray, fading to 0 along its tail, 0 elsewhere
+    // How strongly the veins light cell i: FRONT on a growing tip, fading to 0 along the trail, 0 elsewhere
     function surgeAt(i) {
       return rayCharge[i];
     }
