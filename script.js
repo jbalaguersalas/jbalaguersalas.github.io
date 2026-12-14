@@ -938,8 +938,10 @@
     animateProjects();
     animateProfile();
     animateFooterSections();
-    setupScreenshotTours();
+    // Mouse only: a tap fires pointerenter and pointerleave together, so the tour would stop at once.
+    // On touch screens the long screenshot keeps the plain CSS slide.
     if (finePointer) {
+      setupScreenshotTours();
       $$(".pill").forEach(magnetic);
       $$(".card").forEach((card) => tilt(card, card, 10, 10));
     }
@@ -948,26 +950,34 @@
   // Long screenshots (data-tour): on hover the page stops at each section instead of sliding in one go.
   // data-tour lists where each section starts, as a fraction of the image height (1 = the bottom).
   function setupScreenshotTours() {
-    const MOVE = 0.9, PAUSE = 1.4; // seconds
+    // Times in seconds
+    const FIRST_WAIT = 0.3;  // short, so the hover feels responsive
+    const PAUSE = 1.4;       // time stopped at each section
+    const MOVE = 0.9;        // time to slide to the next section
+    const BACK_TO_TOP = 1.2;
+
     $$(".panel-shot img[data-tour]").forEach((image) => {
       const project = image.closest(".project");
       const stops = image.dataset.tour.split(" ").map(Number);
       let tour;
       gsap.set(image, { y: 0 }); // inline transform, so the CSS hover slide doesn't kick in
       image.classList.add("has-tour");
+
       project.addEventListener("pointerenter", () => {
         tour?.kill();
+        // Measured now, not at setup: the image is lazy-loaded and the panel changes size with the window
         const maxShift = image.offsetHeight - image.parentElement.clientHeight;
         tour = gsap.timeline();
         stops.forEach((stop, index) => {
           const y = -Math.min(stop * image.offsetHeight, maxShift);
-          const wait = index === 0 ? 0.3 : PAUSE; // start moving soon, so the hover feels responsive
+          const wait = index === 0 ? FIRST_WAIT : PAUSE;
           tour.to(image, { y, duration: MOVE, ease: "power2.inOut" }, `+=${wait}`);
         });
       });
+
       project.addEventListener("pointerleave", () => {
         tour?.kill();
-        tour = gsap.to(image, { y: 0, duration: 1.2, ease: "power2.inOut" });
+        tour = gsap.to(image, { y: 0, duration: BACK_TO_TOP, ease: "power2.inOut" });
       });
     });
   }
