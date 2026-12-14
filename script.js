@@ -938,10 +938,38 @@
     animateProjects();
     animateProfile();
     animateFooterSections();
+    setupScreenshotTours();
     if (finePointer) {
       $$(".pill").forEach(magnetic);
       $$(".card").forEach((card) => tilt(card, card, 10, 10));
     }
+  }
+
+  // Long screenshots (data-tour): on hover the page stops at each section instead of sliding in one go.
+  // data-tour lists where each section starts, as a fraction of the image height (1 = the bottom).
+  function setupScreenshotTours() {
+    const MOVE = 0.9, PAUSE = 1.4; // seconds
+    $$(".panel-shot img[data-tour]").forEach((image) => {
+      const project = image.closest(".project");
+      const stops = image.dataset.tour.split(" ").map(Number);
+      let tour;
+      gsap.set(image, { y: 0 }); // inline transform, so the CSS hover slide doesn't kick in
+      image.classList.add("has-tour");
+      project.addEventListener("pointerenter", () => {
+        tour?.kill();
+        const maxShift = image.offsetHeight - image.parentElement.clientHeight;
+        tour = gsap.timeline();
+        stops.forEach((stop, index) => {
+          const y = -Math.min(stop * image.offsetHeight, maxShift);
+          const wait = index === 0 ? 0.3 : PAUSE; // start moving soon, so the hover feels responsive
+          tour.to(image, { y, duration: MOVE, ease: "power2.inOut" }, `+=${wait}`);
+        });
+      });
+      project.addEventListener("pointerleave", () => {
+        tour?.kill();
+        tour = gsap.to(image, { y: 0, duration: 1.2, ease: "power2.inOut" });
+      });
+    });
   }
 
   // Returns a function that glides `property` of `element` to each value it's given
