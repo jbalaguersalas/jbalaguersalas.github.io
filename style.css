@@ -873,7 +873,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   user-select: none;
   display: none;
   z-index: 10;
-  /* JS sets --branch-alpha: 0 before the projects section, 1 in between, 0 before contact */
+  /* JS sets --branch-alpha: 0 until the ASCII hands leave the screen, then it fades in */
   opacity: var(--branch-alpha, 0);
   transition: opacity 0.45s var(--ease);
 }
@@ -893,14 +893,14 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   overflow: hidden;
 }
 
-/* Coloured fill that grows from top as the user scrolls */
+/* Coloured fill that grows from top as the user scrolls. It reads the same --branch-progress
+   as the spark, so the two never drift apart. */
 .git-fill {
   position: absolute;
   inset: 0;
   transform-origin: top;
-  transform: scaleY(0);
+  transform: scaleY(var(--branch-progress, 0));
   background: linear-gradient(to bottom, var(--lavender), rgba(181,168,232,.15) 90%, transparent);
-  transition: transform 0.1s linear;
 }
 
 /* A streak of light that keeps running down the filled part */
@@ -961,6 +961,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   gap: 10px;
   padding-left: 3px; /* dot at 3 px, width 10 px → centre 8 px = track centre */
 }
+.git-node[hidden] { display: none; } /* project hidden by the filter */
 
 /* The circle dot */
 .git-dot {

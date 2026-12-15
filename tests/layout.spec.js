@@ -25,3 +25,28 @@ test("the git branch shows on a 1536px screen without covering the content", asy
   const contentLeft = (await page.locator(".hero-row").boundingBox()).x;
   expect(labelBox.x + labelBox.width).toBeLessThan(contentLeft);
 });
+
+test("the git branch starts after the ASCII hands and lights each section in order", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 860 });
+  await page.goto("/");
+  const branch = page.locator(".git-branch");
+  const activeMessage = page.locator(".git-node.is-active .git-msg");
+  const scrollTo = (selector, offset = 0) => page.evaluate(([sel, extra]) => {
+    const target = globalThis.document.querySelector(sel);
+    globalThis.scrollTo(0, target.getBoundingClientRect().top + globalThis.scrollY + extra);
+  }, [selector, offset]);
+
+  // While the hands are on screen the branch stays hidden
+  await scrollTo(".ascii-band");
+  await expect(branch).toHaveCSS("opacity", "0");
+
+  // Once they have gone, it shows and each section lights up its own commit
+  await scrollTo("#proyectos", 300);
+  await expect(branch).toHaveCSS("opacity", "1");
+  await scrollTo("#recorrido");
+  await expect(activeMessage).toHaveText("docs: recorrido");
+
+  // At the bottom of the page it has handed over to the contact section
+  await page.evaluate(() => globalThis.scrollTo(0, globalThis.document.documentElement.scrollHeight));
+  await expect(branch).toHaveCSS("opacity", "0");
+});

@@ -1329,17 +1329,18 @@
     const branch = $(".git-branch");
     if (!branch) return;
 
-    const fill    = $(".git-fill",  branch);
     const nodesEl = $(".git-nodes", branch);
 
     // Static commit data — all strings are ours, never from the API or the user
     const COMMITS = [
-      { sel: ".project.full.has-demo",    hash: "9db462b", msg: "feat: furniro",   mod: ""        },
-      { sel: ".project.wide.has-demo",    hash: "b951268", msg: "feat: rastro",    mod: ""        },
-      { sel: '[data-wake-url*="fitval"]', hash: "a3f8c01", msg: "feat: fitval",    mod: ""        },
-      { sel: "#sobre-mi",                 hash: "e7d4b21", msg: "feat: portfolio", mod: ""        },
-      { sel: "#contacto",                 hash: null,      msg: "✉ hablamos",      mod: "contact" },
-    ];
+      { sel: ".project.full.has-demo",               hash: "9db462b", msg: "feat: furniro",   mod: ""        },
+      { sel: ".project.wide.has-demo",               hash: "b951268", msg: "feat: rastro",    mod: ""        },
+      { sel: '[data-wake-url*="fitval"]',            hash: "a3f8c01", msg: "feat: fitval",    mod: ""        },
+      { sel: "#sobre-mi",                            hash: "e7d4b21", msg: "feat: portfolio", mod: ""        },
+      { sel: "#recorrido",                           hash: "5c0e9a4", msg: "docs: recorrido", mod: ""        },
+      { sel: 'section[aria-labelledby="stack-title"]', hash: "2f81d6e", msg: "chore: stack",  mod: ""        },
+      { sel: "#contacto",                            hash: null,      msg: "✉ hablamos",      mod: "contact" },
+    ].filter(({ sel }) => $(sel));
 
     // Helper: build one node with createElement (no innerHTML on dynamic data)
     function makeNode(hash, msg, mod) {
@@ -1379,94 +1380,78 @@
 
     // HEAD commit node (diamond ◆) pinned near the top — no label (headLabel covers it)
     const headNode = makeNode(null, null, "head");
-    headNode.style.top = "2%";
+    headNode.style.top = "0%"; // where the spark starts
     nodesEl.append(headNode);
 
     // Commit nodes mapped to page sections
-    const nodes = COMMITS.map(({ hash, msg, mod }) => {
+    const commits = COMMITS.map(({ sel, hash, msg, mod }) => {
       const node = makeNode(hash, msg, mod);
       nodesEl.append(node);
-      return node;
+      return { target: $(sel), node, at: 0 };
     });
 
-    // The branch lives only between the projects section and the contact section:
-    // it fades in as projects enters and fades out before "¿Hablamos?".
-    const START = 0.18; // fraction of the page scroll where the branch appears
-    const END   = 0.88; // fraction where it disappears (contact is at ~0.95)
+    // A section counts as reached when its top passes this line of the viewport (65 % down)
+    const MARKER = 0.65;
+    const FADE_OUT = 0.3; // how long the fade-out lasts, in screen heights
+    let startY = 0; // scroll where the branch starts: the ASCII hands have just left the screen
+    let endY = 1;   // scroll where the branch reaches "✉ hablamos" and starts fading out
 
-    // ── Positioning: map each section to a % of branch height ───────────────
-    // The dot is placed a little above its section (0.65 instead of 0.5) so the
-    // commit label leads the heading instead of sitting right on top of it.
-    function positionNodes() {
-      const branchH = branch.getBoundingClientRect().height;
-      if (branchH === 0) return; // still hidden — ResizeObserver will retry
+    // Measure the page once (not on every frame): where the branch starts and ends,
+    // and the point of the branch (0..1) where each commit sits.
+    function measure() {
+      const pageY = (el) => el.getBoundingClientRect().top + window.scrollY;
+      const reachedAt = (el) => pageY(el) - window.innerHeight * MARKER;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const hands = $(".ascii-band");
+      const contact = $("#contacto");
 
-      const scrollH = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollH <= 0) return;
+      startY = hands ? pageY(hands) + hands.offsetHeight : 0;
+      // FADE_OUT before the contact block comes up from the bottom, so its colour never covers the branch
+      const contactY = contact ? pageY(contact) - window.innerHeight * (1 + FADE_OUT) : maxScroll;
+      endY = Math.max(startY + 1, Math.min(maxScroll, contactY));
 
-      COMMITS.forEach(({ sel }, i) => {
-        const target = $(sel);
-        if (!target || !nodes[i]) return;
-        const absTop   = target.getBoundingClientRect().top + window.scrollY;
-        const scrollTo = Math.max(0, absTop - window.innerHeight * 0.65);
-        const frac     = (scrollTo / scrollH - START) / (END - START); // remap into the visible range
-        nodes[i].style.top = `${Math.min(100, Math.max(0, frac) * 100)}%`;
+      commits.forEach((commit) => {
+        // A project hidden by the filter has no box: its dot hides too
+        commit.node.hidden = commit.target.offsetParent === null;
+        commit.at = clamp01((reachedAt(commit.target) - startY) / (endY - startY));
+        commit.node.style.top = `${commit.at * 100}%`;
       });
+      update();
     }
 
-    // ── State: fill + dot states on every scroll frame ───────────────────────
-    function updateState() {
-      const scrollTop = window.scrollY;
-      const scrollH   = document.documentElement.scrollHeight - window.innerHeight;
-      const progress  = scrollH > 0 ? Math.min(1, scrollTop / scrollH) : 0;
-
-      // Fade the whole branch in at projects and out before contact
-      const fadeIn  = Math.min(1, Math.max(0, (progress - START) / 0.04));
-      const fadeOut = Math.min(1, Math.max(0, (progress - (END - 0.04)) / 0.04));
+    // Spark, fill and dots all read the same progress, so the spark touches a dot as it lights up
+    function update() {
+      const progress = clamp01((window.scrollY - startY) / (endY - startY));
+      // Fades in after the hands; fades out at the end, finishing just as the contact section peeks in
+      const fadeIn  = clamp01((window.scrollY - startY) / (window.innerHeight * 0.25));
+      const fadeOut = clamp01((window.scrollY - endY) / (window.innerHeight * FADE_OUT));
       branch.style.setProperty("--branch-alpha", String(fadeIn * (1 - fadeOut)));
+      branch.style.setProperty("--branch-progress", String(progress));
 
-      // Fill only counts the stretch where the branch is visible
-      const local = Math.min(1, Math.max(0, (progress - START) / (END - START)));
-      fill.style.transform = `scaleY(${local})`;
-      branch.style.setProperty("--branch-progress", String(local)); // moves the spark at the tip (CSS)
-
-      // HEAD node is active only at the start of the branch
-      const nearTop = progress < START + 0.06;
-      headNode.classList.toggle("is-active",  nearTop);
-      headNode.classList.toggle("is-reached", !nearTop);
-
-      const viewportMid = scrollTop + window.innerHeight * 0.65;
-
-      // The last commit the reader has passed is the section they are in: it stays active with its label
-      const reached = COMMITS.map(({ sel }) => {
-        const target = $(sel);
-        return Boolean(target) && target.getBoundingClientRect().top + scrollTop < viewportMid;
+      // The last commit passed is the section being read: it stays active with its label
+      let current = -1;
+      commits.forEach((commit, i) => { if (!commit.node.hidden && progress >= commit.at) current = i; });
+      commits.forEach(({ node, at }, i) => {
+        node.classList.toggle("is-active", i === current);
+        node.classList.toggle("is-reached", i !== current && progress >= at);
       });
-      const current = reached.lastIndexOf(true);
-      nodes.forEach((node, i) => {
-        node.classList.toggle("is-reached", reached[i] && i !== current);
-        node.classList.toggle("is-active",  i === current);
-      });
+      headNode.classList.toggle("is-active", current === -1);
+      headNode.classList.toggle("is-reached", current !== -1);
     }
 
-    // ── Event wiring ─────────────────────────────────────────────────────────
-    let rafPending = false;
-    const onScroll = () => {
-      if (!rafPending) {
-        rafPending = true;
-        requestAnimationFrame(() => { updateState(); rafPending = false; });
-      }
-    };
+    function clamp01(value) {
+      return Math.min(1, Math.max(0, value));
+    }
 
-    // ResizeObserver fixes the display:none → visible transition:
-    // when viewport crosses 1600 px the branch goes from height=0 to its real height,
-    // which triggers positionNodes() with correct measurements.
-    new ResizeObserver(() => { positionNodes(); updateState(); }).observe(branch);
+    let framePending = false;
+    window.addEventListener("scroll", () => {
+      if (framePending) return;
+      framePending = true;
+      requestAnimationFrame(() => { update(); framePending = false; });
+    }, { passive: true });
 
-    window.addEventListener("scroll", onScroll,    { passive: true });
-    window.addEventListener("resize", positionNodes, { passive: true });
-
-    positionNodes();
-    updateState();
+    // Fonts, images and the project filter change the page height: measure again when that happens
+    new ResizeObserver(measure).observe(document.body);
+    window.addEventListener("resize", measure, { passive: true });
   }
 })();
