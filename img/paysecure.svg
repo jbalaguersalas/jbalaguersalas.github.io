@@ -1,28 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
-  <!-- PaySecure logo: split shield (white and green) with a keyhole. Same drawing as the inline SVG in index.html. -->
+  <!-- PaySecure logo: letter P inside a shield. Same drawing as the inline SVG in index.html. -->
   <defs>
-    <linearGradient id="ps-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
-      <stop offset="0" stop-color="#12305A"/>
-      <stop offset="1" stop-color="#0A1A33"/>
-    </linearGradient>
-    <linearGradient id="ps-green" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="113">
-      <stop offset="0" stop-color="#25D8A0"/>
-      <stop offset="1" stop-color="#0E9E73"/>
-    </linearGradient>
-    <!-- Clip paths for left (white) and right (green) halves -->
-    <clipPath id="ps-left"><rect width="61.5" height="128"/></clipPath>
-    <clipPath id="ps-right"><rect x="66.5" height="128" width="62"/></clipPath>
+    <linearGradient id="ps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12305A"/><stop offset="1" stop-color="#071428"/></linearGradient>
+    <linearGradient id="ps-green" x1="0.1" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#5BF2C6"/><stop offset="0.5" stop-color="#1FC794"/><stop offset="1" stop-color="#0B8F8A"/></linearGradient>
+    <linearGradient id="ps-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>
   </defs>
-  <!-- Rounded app-icon background -->
   <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
-  <!-- White border highlight -->
-  <rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="2"/>
-  <!-- Left half (white) of the split shield symbol -->
-  <path clip-path="url(#ps-left)" d="M64 16 L102 29 V61 C102 87 86 104 64 113 C42 104 26 87 26 61 V29 Z" fill="#FFFFFF"/>
-  <!-- Right half (green) of the split shield symbol -->
-  <path clip-path="url(#ps-right)" d="M64 16 L102 29 V61 C102 87 86 104 64 113 C42 104 26 87 26 61 V29 Z" fill="url(#ps-green)"/>
-  <!-- Keyhole: round head... -->
-  <circle cx="64" cy="56" r="10" fill="url(#ps-bg)"/>
-  <!-- ...and tapered slot -->
-  <path d="M58 60 H70 L73 81 Q73 83 71 83 H57 Q55 83 55 81 Z" fill="url(#ps-bg)"/>
+  <!-- Shield -->
+  <path d="M64 11 L102 23.5 V58 C102 85 85 104 64 116 C43 104 26 85 26 58 V23.5 Z" fill="url(#ps-green)"/>
+  <!-- Inner rim highlight, fades out toward the bottom -->
+  <path d="M64 14.5 L98.5 25.8 V58 C98.5 83 83 100.8 64 112 C45 100.8 29.5 83 29.5 58 V25.8 Z" fill="none" stroke="url(#ps-rim)" stroke-width="1.6"/>
+  <!-- Letter P, dark so it reads like a cut-out -->
+  <path d="M47 33 H66 A18 18 0 0 1 66 69 H58 V87 H47 Z M58 43 V59 H66 A8 8 0 0 0 66 43 Z" transform="translate(-1.5 -2)" fill="#06162B" fill-rule="evenodd"/>
 </svg>
