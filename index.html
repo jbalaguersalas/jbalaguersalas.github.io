@@ -7,12 +7,12 @@
        security headers, so it goes in a <meta>. If someone managed to inject a <script> or a
        style="" into the page, the browser would refuse to run it.
        - script-src 'self': only scripts from files on this site (no inline <script>, see boot.js)
-       - style-src / font-src: this site's CSS plus Google Fonts
+       - style-src / font-src: only this site's CSS and fonts (served from fonts/, so visitors' IPs never reach Google)
        - img-src: this site's images, and data: for the noise texture in style.css
        - connect-src: fetch() may only reach GitHub's API (activity) and the two Render APIs (wake-up)
        - object-src, base-uri, form-action: plugins, <base> and forms are not used, so they're blocked
        If you add a new external service, add its domain to the right line. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://api-rastro-lo94.onrender.com https://api-gimnasio-fitval.onrender.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://api-rastro-lo94.onrender.com https://api-gimnasio-fitval.onrender.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Shema · Desarrollador Full Stack junior en Valencia</title>
   <meta name="description" content="Desarrollador Full Stack junior en Valencia. React, NestJS y PostgreSQL. Busco mi primer empleo. Proyectos con demo y código.">
@@ -28,7 +28,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0d0c0b">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <meta name="darkreader-lock">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="avatar.jpg">
@@ -45,9 +45,9 @@
     "sameAs": ["https://github.com/jbalaguersalas"]
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Newsreader:opsz,wght@6..72,300;6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- The two fonts of the first screen start downloading before style.css asks for them -->
+  <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="boot.js"></script> <!-- without defer on purpose: it runs before the page is painted -->
   <script src="vendor/gsap.min.js" defer></script>
