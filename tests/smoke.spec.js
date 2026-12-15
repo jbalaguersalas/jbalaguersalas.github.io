@@ -5,7 +5,7 @@ test("the home page loads without script errors", async ({ page, baseURL }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    // Failed requests to other sites (GitHub, Render, Google Fonts) can fail on CI and aren't bugs in the page.
+    // Failed requests to other sites (GitHub, Render) can fail on CI and aren't bugs in the page.
     // Failed files from our own site (script.js, vendor/...) still count as errors.
     // Kaspersky may report CSP warnings that are browser/security issues, not code bugs.
     const url = message.location().url;
@@ -27,4 +27,22 @@ test("the home page loads without script errors", async ({ page, baseURL }) => {
   await expect(page.locator(".project:not(.is-hidden)")).toHaveCount(expected);
 
   expect(errors).toEqual([]);
+});
+
+// Fonts are served from this site so visitors' IPs never reach Google
+test("fonts load from this site, not from Google", async ({ page }) => {
+  const googleRequests = [];
+  page.on("request", (request) => {
+    if (/googleapis|gstatic/.test(request.url())) googleRequests.push(request.url());
+  });
+
+  await page.goto("/");
+  const families = await page.evaluate(async () => {
+    const { fonts } = globalThis.document;
+    await fonts.ready;
+    return [...fonts].filter((font) => font.status === "loaded").map((font) => font.family);
+  });
+
+  expect(new Set(families)).toEqual(new Set(["Instrument Sans", "Newsreader", "IBM Plex Mono"]));
+  expect(googleRequests).toEqual([]);
 });

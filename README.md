@@ -55,7 +55,7 @@ Mi teléfono no está en el repositorio. Si existe `~/Desktop/DOCUMENTOS/CV-priv
 
 ## Cómo verla en local
 
-Levanta un servidor en la carpeta (por ejemplo `npx serve`) y abre la dirección que te dé. GSAP y Lenis van en `vendor/`; solo necesitas internet para las fuentes.
+Levanta un servidor en la carpeta (por ejemplo `npx serve`) y abre la dirección que te dé. GSAP y Lenis van en `vendor/` y las fuentes en `fonts/`, así que la web funciona sin internet (salvo la actividad de GitHub). Las fuentes se sirven desde el propio sitio para que las visitas no lleguen a Google.
 
 ## Comprobaciones
 
