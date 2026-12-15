@@ -1080,16 +1080,16 @@
     animateProjects();
     animateProfile();
     animateFooterSections();
-    // Mouse only: a tap fires pointerenter and pointerleave together, so the tour would stop at once.
-    // On touch screens the long screenshot keeps the plain CSS slide.
+    setupScreenshotTours();
     if (finePointer) {
-      setupScreenshotTours();
       $$(".pill").forEach(magnetic);
       $$(".card").forEach((card) => tilt(card, card, 10, 10));
     }
   }
 
-  // Long screenshots (data-tour): on hover the page stops at each section instead of sliding in one go.
+  // Long screenshots (data-tour): the page stops at each section instead of sliding in one go.
+  // With a mouse it plays on hover. Touch screens have no hover (a tap fires pointerenter and
+  // pointerleave together), so there it plays while the screenshot is on screen.
   // data-tour lists where each section starts, as a fraction of the image height (1 = the bottom).
   function setupScreenshotTours() {
     // Times in seconds
@@ -1105,7 +1105,7 @@
       gsap.set(image, { y: 0 }); // inline transform, so the CSS hover slide doesn't kick in
       image.classList.add("has-tour");
 
-      project.addEventListener("pointerenter", () => {
+      const play = () => {
         tour?.kill();
         // Measured now, not at setup: the image is lazy-loaded and the panel changes size with the window
         const maxShift = image.offsetHeight - image.parentElement.clientHeight;
@@ -1115,12 +1115,25 @@
           const wait = index === 0 ? FIRST_WAIT : PAUSE;
           tour.to(image, { y, duration: MOVE, ease: "power2.inOut" }, `+=${wait}`);
         });
-      });
+      };
 
-      project.addEventListener("pointerleave", () => {
+      const rewind = () => {
         tour?.kill();
         tour = gsap.to(image, { y: 0, duration: BACK_TO_TOP, ease: "power2.inOut" });
-      });
+      };
+
+      if (finePointer) {
+        project.addEventListener("pointerenter", play);
+        project.addEventListener("pointerleave", rewind);
+      } else {
+        // Active while the screenshot is in the middle part of the screen
+        ScrollTrigger.create({
+          trigger: image.parentElement,
+          start: "top 75%",
+          end: "bottom 25%",
+          onToggle: (trigger) => (trigger.isActive ? play() : rewind()),
+        });
+      }
     });
   }
 
