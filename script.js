@@ -23,6 +23,7 @@
   // Scrolls an element into view; swapped for Lenis' smooth version when it loads
   let scrollToEl = (el) => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
 
+  setupThemeToggle();
   setupMonths();
   setupCopyEmail();
   setupCodePanels();
@@ -55,6 +56,30 @@
     const items = Array.from({ length: done }, (_, index) => `<li class="done"><span>${label(index)}</span></li>`);
     list.innerHTML = [...items, '<li class="current"><span>Ahora</span></li>'].join("");
     list.style.gridTemplateColumns = `repeat(${done + 1}, minmax(0, 1fr))`;
+  }
+
+  /* ---------- Theme: dark by default; the button switches to light and remembers the choice ---------- */
+  function setupThemeToggle() {
+    const button = $(".theme-toggle");
+    if (!button) return;
+    const isLight = () => root.dataset.theme === "light";
+    const sync = () => {
+      button.setAttribute("aria-label", isLight() ? "Cambiar a tema oscuro" : "Cambiar a tema claro");
+      $('meta[name="theme-color"]').content = cssVar("--bg");
+    };
+    sync();
+    const toggle = () => {
+      if (isLight()) root.removeAttribute("data-theme");
+      else root.dataset.theme = "light";
+      try { localStorage.setItem("theme", isLight() ? "light" : "dark"); } catch { /* storage blocked: the theme still changes, it just isn't remembered */ }
+      sync();
+      document.dispatchEvent(new Event("themechange")); // the canvas animations read their colours again
+    };
+    // A soft cross-fade between themes where the browser supports it
+    button.addEventListener("click", () => {
+      if (document.startViewTransition && !reducedMotion) document.startViewTransition(toggle);
+      else toggle();
+    });
   }
 
   /* ---------- Copy email ---------- */
@@ -376,7 +401,16 @@
     const SPARK_CHARS = "*+#%@&$/\\|<>";
     const LEFT_TIP = { x: 0.491, y: 0.525 }, RIGHT_TIP = { x: 0.517, y: 0.496 }; // index fingertips, as a fraction of the photo
     const OFF = { x: -999, y: -999 };
-    const [colLow, colMid, colHigh, colLight] = ["--line-strong", "--text-2", "--cream", "--lavender"].map(cssVar);
+    // Colours live in CSS (--ascii-*) and are read again when the theme changes
+    let colLow, colMid, colHigh, colLight, colCore, colTip, colHalo, colHaloClear, boltBlur;
+    const readColors = () => {
+      [colLow, colMid, colHigh, colLight, colCore, colTip, colHalo, colHaloClear] = [
+        "--ascii-low", "--ascii-mid", "--ascii-high", "--ascii-bolt", "--ascii-core", "--ascii-tip", "--ascii-halo", "--ascii-halo-clear",
+      ].map(cssVar);
+      boltBlur = Number(cssVar("--ascii-blur")) || 16;
+    };
+    readColors();
+    document.addEventListener("themechange", readColors);
     const fontFamily = cssVar("--font-mono");
     const randomSpark = () => SPARK_CHARS[Math.floor(Math.random() * SPARK_CHARS.length)];
 
@@ -686,18 +720,27 @@
 
       if (spark > 0.15 && Math.random() < spark) {
         ctx.fillStyle = spark > 0.55 ? colHigh : colLight;
-        ctx.fillText(randomSpark(), x, y);
+        fillBold(randomSpark(), x, y);
       } else if (r === glitchRow && rampIndex > 0) {
         ctx.fillStyle = colLight;
         ctx.fillText(randomSpark(), x, y);
       } else if (charge > 1.5 && Math.random() < 0.8) {
         // the crackling front of the surge: bolt characters instead of the photo's
         ctx.fillStyle = colLight;
-        ctx.fillText(BOLT_CHARS[Math.floor(Math.random() * BOLT_CHARS.length)], x, y);
+        fillBold(BOLT_CHARS[Math.floor(Math.random() * BOLT_CHARS.length)], x, y);
+      } else if (charge > 0.3 && rampIndex > 0) {
+        ctx.fillStyle = colLight;
+        fillBold(RAMP[rampIndex], x, y);
       } else if (rampIndex > 0) {
         ctx.fillStyle = cellColor(brightness, torch, charge);
         ctx.fillText(RAMP[rampIndex], x, y);
       }
+    }
+
+    // Drawn twice, half a pixel apart: a cheap bold so the bolt's characters stand out from the hands
+    function fillBold(char, x, y) {
+      ctx.fillText(char, x, y);
+      ctx.fillText(char, x + 0.6, y);
     }
 
     // Paint the photo as characters, with the torch and the spark on top
@@ -731,20 +774,20 @@
       ctx.strokeStyle = colLight;
       ctx.lineWidth = glowWidth;
       ctx.shadowColor = colLight;
-      ctx.shadowBlur = 16;
+      ctx.shadowBlur = boltBlur;
       ctx.stroke();
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = colCore;
       ctx.lineWidth = coreWidth;
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = boltBlur * 0.4;
       ctx.stroke();
     }
 
     // A round glow where the bolt touches a fingertip
     function drawTipGlow(tip, radius) {
       const glow = ctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, radius);
-      glow.addColorStop(0, "rgba(255, 255, 255, 0.9)");
-      glow.addColorStop(0.35, "rgba(181, 168, 232, 0.5)"); // --lavender
-      glow.addColorStop(1, "rgba(181, 168, 232, 0)");
+      glow.addColorStop(0, colTip);
+      glow.addColorStop(0.35, colHalo);
+      glow.addColorStop(1, colHaloClear);
       ctx.fillStyle = glow;
       ctx.fillRect(tip.x - radius, tip.y - radius, radius * 2, radius * 2);
     }
@@ -840,7 +883,7 @@
     $$(".timeline-item").forEach((item) => (reducedMotion ? item.classList.add("is-active") : observer.observe(item)));
   }
 
-  /* ---------- Scroll progress: a white lightning bolt along the top edge ----------
+  /* ---------- Scroll progress: a lightning bolt along the top edge, in the text colour ----------
      It grows with the scroll. Its shape is random points joined by straight lines that drift
      smoothly over time, so it keeps changing without jumping. Scrolling makes it change faster. */
   function setupProgressBolt() {
@@ -849,6 +892,10 @@
     const ctx = canvas.getContext("2d");
     const HEIGHT = 16, MIDDLE = 7;
     let width = 0, tip = 0, time = 0, flash = 0, lastFrame = performance.now();
+    let ink, inkClear; // white on the dark theme, black on the light one
+    const readColors = () => { [ink, inkClear] = ["--text", "--text-clear"].map(cssVar); };
+    readColors();
+    document.addEventListener("themechange", readColors);
 
     function resize() {
       const dpr = Math.min(devicePixelRatio || 1, 3);
@@ -961,10 +1008,10 @@
 
       // Fades in from the left so the bolt seems to travel towards the tip
       const fade = ctx.createLinearGradient(0, 0, tip, 0);
-      fade.addColorStop(0, "rgba(255, 255, 255, 0)");
-      fade.addColorStop(Math.max(0, 1 - 320 / tip), "white");
+      fade.addColorStop(0, inkClear);
+      fade.addColorStop(Math.max(0, 1 - 320 / tip), ink);
       ctx.strokeStyle = fade;
-      ctx.shadowColor = "white";
+      ctx.shadowColor = ink;
       ctx.lineJoin = "round";
 
       ctx.beginPath();
@@ -972,7 +1019,7 @@
       ctx.lineTo(tip, boltY(tip));
       strokeGlowing(1);
 
-      ctx.strokeStyle = "white";
+      ctx.strokeStyle = ink;
       forks.forEach(drawFork);
     }
 
@@ -1381,6 +1428,7 @@
       // Fill only counts the stretch where the branch is visible
       const local = Math.min(1, Math.max(0, (progress - START) / (END - START)));
       fill.style.transform = `scaleY(${local})`;
+      branch.style.setProperty("--branch-progress", String(local)); // moves the spark at the tip (CSS)
 
       // HEAD node is active only at the start of the branch
       const nearTop = progress < START + 0.06;
@@ -1389,14 +1437,15 @@
 
       const viewportMid = scrollTop + window.innerHeight * 0.65;
 
-      COMMITS.forEach(({ sel }, i) => {
+      // The last commit the reader has passed is the section they are in: it stays active with its label
+      const reached = COMMITS.map(({ sel }) => {
         const target = $(sel);
-        if (!target || !nodes[i]) return;
-        const absTop   = target.getBoundingClientRect().top + scrollTop;
-        const isReached = absTop < viewportMid;
-        const isActive  = isReached && Math.abs(absTop - viewportMid) < window.innerHeight * 0.25;
-        nodes[i].classList.toggle("is-reached", isReached && !isActive);
-        nodes[i].classList.toggle("is-active",  isActive);
+        return Boolean(target) && target.getBoundingClientRect().top + scrollTop < viewportMid;
+      });
+      const current = reached.lastIndexOf(true);
+      nodes.forEach((node, i) => {
+        node.classList.toggle("is-reached", reached[i] && i !== current);
+        node.classList.toggle("is-active",  i === current);
       });
     }
 
