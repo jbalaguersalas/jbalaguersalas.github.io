@@ -543,9 +543,10 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   will-change: transform;
   transition: transform 3.2s cubic-bezier(.45, 0, .2, 1), filter var(--dur-mid) var(--ease);
 }
-.project:hover .panel-shot img, .project:focus-visible .panel-shot img {
-  transform: translateY(calc(-100% + var(--panel-h)));
-  filter: none;
+.project:focus-visible .panel-shot img { transform: translateY(calc(-100% + var(--panel-h))); filter: none; }
+/* Mouse only: on a phone a tap leaves :hover stuck and the screenshot would jump */
+@media (hover: hover) {
+  .project:hover .panel-shot img { transform: translateY(calc(-100% + var(--panel-h))); filter: none; }
 }
 /* GSAP moves this one section by section (setupScreenshotTours): a CSS transition would lag behind it */
 .panel-shot img.has-tour { transition: filter var(--dur-mid) var(--ease); }

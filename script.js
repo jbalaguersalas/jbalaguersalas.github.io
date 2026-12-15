@@ -1069,9 +1069,14 @@
   /* ================= GSAP animations ================= */
   function setupAnimations() {
     gsap.registerPlugin(ScrollTrigger);
-    // Fonts and images change the page height once loaded: recompute the trigger positions
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    addEventListener("load", () => ScrollTrigger.refresh());
+    // Fonts, images and the GitHub activity card change the page height after load:
+    // recompute the trigger positions whenever it changes (at most once per frame)
+    let refreshPending = false;
+    new ResizeObserver(() => {
+      if (refreshPending) return;
+      refreshPending = true;
+      requestAnimationFrame(() => { ScrollTrigger.refresh(); refreshPending = false; });
+    }).observe(document.body);
 
     setupSmoothScroll();
     animateHero();
@@ -1108,12 +1113,13 @@
       const play = () => {
         tour?.kill();
         // Measured now, not at setup: the image is lazy-loaded and the panel changes size with the window
-        const maxShift = image.offsetHeight - image.parentElement.clientHeight;
+        const maxShift = Math.max(0, image.offsetHeight - image.parentElement.clientHeight);
+        // In a short panel the last sections can't scroll any further: they all end up at maxShift, keep one
+        const shifts = [...new Set(stops.map((stop) => Math.round(Math.min(stop * image.offsetHeight, maxShift))))];
         tour = gsap.timeline();
-        stops.forEach((stop, index) => {
-          const y = -Math.min(stop * image.offsetHeight, maxShift);
+        shifts.forEach((shift, index) => {
           const wait = index === 0 ? FIRST_WAIT : PAUSE;
-          tour.to(image, { y, duration: MOVE, ease: "power2.inOut" }, `+=${wait}`);
+          tour.to(image, { y: -shift, duration: MOVE, ease: "power2.inOut" }, `+=${wait}`);
         });
       };
 
