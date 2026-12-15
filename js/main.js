@@ -1,0 +1,32 @@
+// Shema's portfolio. Without GSAP, or with reduced motion, everything still renders, just static.
+import { root, animate } from "./dom.js";
+import { setupThemeToggle } from "./theme.js";
+import { setupMonths, setupTimeline } from "./timeline.js";
+import { setupCopyEmail } from "./contact.js";
+import { setupCodePanels, setupFilters, setupTechChips, wakeRenderApis } from "./projects.js";
+import { setupGithubActivity } from "./github-activity.js";
+import { setupCursorGlow, setupWand, setupHeroLight } from "./pointer-effects.js";
+import { setupNavbar } from "./navbar.js";
+import { setupAsciiBand } from "./ascii-band.js";
+import { setupProgressBolt } from "./progress-bolt.js";
+import { setupGitBranch } from "./git-branch.js";
+import { setupAnimations } from "./animations.js";
+
+setupThemeToggle();
+setupMonths();
+setupCopyEmail();
+setupCodePanels();
+setupFilters();
+setupTechChips();
+setupGithubActivity();
+setupCursorGlow();
+setupWand();
+setupNavbar();
+setupAsciiBand();
+wakeRenderApis();
+setupTimeline();
+setupHeroLight();
+setupProgressBolt();
+setupGitBranch();
+root.classList.add("ready");
+if (animate) setupAnimations();

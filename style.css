@@ -30,7 +30,7 @@
   --wand-2: #ebe4d8;
   --wand-3: #e8a87c;
   --wand-4: #8fc9a8;
-  /* ASCII hands band (read by script.js) */
+  /* ASCII hands band (read by js/ascii-band.js) */
   --ascii-low: #4a4640;
   --ascii-mid: #a49e95;
   --ascii-high: #ebe4d8;
@@ -63,7 +63,7 @@
 }
 
 /* Light theme: the same palette inverted. boot.js sets <html data-theme="light"> before the first paint,
-   and the theme button in script.js switches it. */
+   and the theme button in js/theme.js switches it. */
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f4efe6;
@@ -131,7 +131,7 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Scroll progress, drawn as a lightning bolt along the top edge (script.js) */
+/* Scroll progress, drawn as a lightning bolt along the top edge (js/progress-bolt.js) */
 .progress { position: fixed; inset: 0 0 auto 0; z-index: 60; width: 100%; height: 16px; pointer-events: none; }
 
 /* Pulsing dot used by "Aprendiendo" and "En directo" */
@@ -265,7 +265,7 @@ body::after {
 .signal { display: inline-flex; align-items: flex-start; gap: 10px; font: 500 13px/1.3 var(--font-mono); color: var(--wand-4); }
 .signal i { position: relative; flex: none; width: 7px; height: 7px; margin-top: .35em; border-radius: 999px; background: currentColor; }
 .pill-note { margin-left: 8px; font: 500 11px/1 var(--font-mono); opacity: .8; }
-/* While script.js loads, the hero waits hidden so it doesn't flash */
+/* While js/main.js loads, the hero waits hidden so it doesn't flash */
 html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-footer) { opacity: 0; }
 
 /* ---------- ASCII band ---------- */
@@ -301,7 +301,7 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
   transition: box-shadow var(--dur-mid) var(--ease);
 }
 .card:hover { box-shadow: 0 40px 80px -30px var(--shadow); }
-/* Glow that follows the cursor (--x/--y set by script.js) */
+/* Glow that follows the cursor (--x/--y set by js/pointer-effects.js) */
 .card::before {
   content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
   background: radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), var(--glow), transparent 65%);
@@ -387,7 +387,7 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
   transition: background-color .25s var(--ease), color .25s var(--ease), transform .35s var(--spring);
 }
 .tech sup { font: 500 10px/1 var(--font-mono); padding: 3px 5px; border-radius: 999px; background: var(--bg); color: var(--cream); }
-/* data-n (number of projects using it) is set by script.js; techs with none stay plain text */
+/* data-n (number of projects using it) is set by js/projects.js; techs with none stay plain text */
 .tech[data-n] { cursor: pointer; }
 .tech[data-n]:hover, .tech[data-n]:focus-visible { background: var(--bg); color: var(--cream); transform: translateY(-2px); }
 .tech[data-n]:hover sup, .tech[data-n]:focus-visible sup { background: var(--lavender); color: var(--lavender-ink); }
@@ -434,7 +434,7 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
 .section-header { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: end; margin-bottom: 48px; }
 .section-header h2 { font-size: clamp(2.5rem, 5.5vw, 4.75rem); }
 .section-header p { color: var(--text-2); max-width: 42ch; }
-/* Serif headings are split into words by script.js so each one can slide up */
+/* Serif headings are split into words by js/animations.js so each one can slide up */
 .word { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
 .word > span { display: inline-block; }
 
@@ -452,13 +452,13 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
 .filter sup { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); margin-left: 2px; }
 .filter:hover, .filter.is-active { color: var(--text); }
 .filter:active { color: var(--lavender); }
-/* 100px wide; script.js scales and moves it under the active tab */
+/* 100px wide; js/projects.js scales and moves it under the active tab */
 .filter-underline {
   position: absolute; left: 0; bottom: -1px; width: 100px; height: 2px;
   background: var(--text); transform-origin: left;
   transition: transform .45s var(--ease);
 }
-/* The fade hint on mobile filters goes away once you reach the end (script.js toggles .at-end) */
+/* The fade hint on mobile filters goes away once you reach the end (js/projects.js toggles .at-end) */
 .filters.at-end { -webkit-mask-image: none; mask-image: none; }
 html:not(.js) .filter-underline { display: none; }
 html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
@@ -666,7 +666,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   content: ""; position: absolute; inset: 0; z-index: -1; opacity: .18; mix-blend-mode: multiply; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.dossier::after { /* soft light that follows the cursor (--x/--y set by script.js) */
+.dossier::after { /* soft light that follows the cursor (--x/--y set by js/pointer-effects.js) */
   content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
   background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, .6), transparent 70%);
   transition: opacity .35s var(--ease);
@@ -696,7 +696,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 
 .dossier-title { margin: 24px 0 14px; font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; opacity: .6; }
 
-/* Timeline: a rail with one dot per stage. script.js draws the rail by animating --rail */
+/* Timeline: a rail with one dot per stage. js/animations.js draws the rail by animating --rail */
 .dossier-timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 28px; display: grid; gap: 18px; }
 .dossier-timeline::before {
   content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--rule);
@@ -717,7 +717,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .dossier-langs li:first-child { padding-left: 0; border-left: 0; }
 .dossier-langs b { font: 400 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; opacity: .6; }
 
-/* Footer strip with a decorative barcode (script.js prints it from left to right) */
+/* Footer strip with a decorative barcode (js/animations.js prints it from left to right) */
 .dossier-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
   margin-top: 26px; padding-top: 16px; border-top: 2px solid var(--ink);
@@ -730,7 +730,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
     var(--ink) 8px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px);
 }
 
-/* Scan line: sweeps down once while the card is revealed (script.js) */
+/* Scan line: sweeps down once while the card is revealed (js/animations.js) */
 .dossier-scan {
   position: absolute; inset: 0 0 auto; z-index: 2; height: 2px; opacity: 0; pointer-events: none;
   background: var(--lavender); box-shadow: 0 0 18px 4px rgba(181, 168, 232, .7), 0 0 60px 14px rgba(181, 168, 232, .35);
@@ -929,7 +929,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   to   { transform: translateY(560%); }
 }
 
-/* Spark at the end of the fill: follows the scroll (--branch-progress, set by script.js) and pulses */
+/* Spark at the end of the fill: follows the scroll (--branch-progress, set by js/git-branch.js) and pulses */
 .git-tip {
   position: absolute; left: 8px; top: calc(var(--branch-progress, 0) * 100%);
   width: 6px; height: 6px; margin: -3px 0 0 -2px; border-radius: 50%;

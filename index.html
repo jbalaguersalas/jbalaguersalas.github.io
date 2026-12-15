@@ -53,7 +53,7 @@
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="vendor/lenis.min.js" defer></script>
-  <script src="script.js" defer></script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
 
@@ -112,7 +112,7 @@
       </div>
     </section>
 
-    <!-- ASCII BAND: two reaching hands drawn with characters (canvas, see script.js) -->
+    <!-- ASCII BAND: two reaching hands drawn with characters (canvas, see js/ascii-band.js) -->
     <div class="ascii-band" aria-hidden="true">
       <canvas id="ascii"></canvas>
     </div>
@@ -196,7 +196,7 @@
         <p>Arriba, lo más completo: la tienda que hacemos en equipo, una web con su propia API y dos APIs con NestJS. Debajo, prácticas y ejercicios de clase.</p>
       </div>
 
-      <!-- The counters inside <sup> are recalculated by script.js -->
+      <!-- The counters inside <sup> are recalculated by js/projects.js -->
       <div class="filters" role="group" aria-label="Filtrar proyectos">
         <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">Todos <sup>10</sup></button>
         <button type="button" class="filter" data-filter="frontend" aria-pressed="false">Frontend <sup>5</sup></button>

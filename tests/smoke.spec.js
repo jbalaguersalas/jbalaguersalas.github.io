@@ -6,7 +6,7 @@ test("the home page loads without script errors", async ({ page, baseURL }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     // Failed requests to other sites (GitHub, Render) can fail on CI and aren't bugs in the page.
-    // Failed files from our own site (script.js, vendor/...) still count as errors.
+    // Failed files from our own site (js/..., vendor/...) still count as errors.
     // Kaspersky may report CSP warnings that are browser/security issues, not code bugs.
     const url = message.location().url;
     const text = message.text();
@@ -21,7 +21,7 @@ test("the home page loads without script errors", async ({ page, baseURL }) => {
   await page.goto("/");
   await expect(page.locator(".hero-name")).toBeVisible();
 
-  // The filter needs script.js: after clicking, only the matching projects should stay visible
+  // The filter needs js/projects.js: after clicking, only the matching projects should stay visible
   await page.locator('.filter[data-filter="backend"]').click();
   const expected = Number(await page.locator('.filter[data-filter="backend"] sup').textContent());
   await expect(page.locator(".project:not(.is-hidden)")).toHaveCount(expected);

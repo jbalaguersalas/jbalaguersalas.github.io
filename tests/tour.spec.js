@@ -17,11 +17,12 @@ for (const name of ["furniro", "cv", "docker"]) {
     await image.scrollIntoViewIfNeeded();
     await page.evaluate(() => globalThis.scrollBy(0, 150)); // well inside the active zone
 
-    // It slides to the first section and waits there instead of going straight to the bottom
+    // It slides to the first section and waits there instead of going straight to the bottom.
+    // The pause lasts 1.4 s: check every 100 ms so a slow machine can't skip past it.
     await expect.poll(async () => {
       const { y, firstStop } = await readShift(image);
       return Math.abs(y - firstStop);
-    }, { timeout: 4000 }).toBeLessThan(2);
+    }, { timeout: 8000, intervals: [100] }).toBeLessThan(2);
   });
 }
 
