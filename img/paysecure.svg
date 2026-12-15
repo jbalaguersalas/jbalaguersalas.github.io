@@ -1,73 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
+  <!-- PaySecure logo: split shield (white and green) with a keyhole. Same drawing as the inline SVG in index.html. -->
   <defs>
-    <!-- Fondo gradient oscuro -->
     <linearGradient id="ps-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
-      <stop offset="0" stop-color="#0D1137"/>
-      <stop offset="100%" stop-color="#0A1A33"/>
+      <stop offset="0" stop-color="#12305A"/>
+      <stop offset="1" stop-color="#0A1A33"/>
     </linearGradient>
-    <!-- Verde brillante -->
-    <linearGradient id="ps-green" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
-      <stop offset="0" stop-color="#00C853"/>
-      <stop offset="100%" stop-color="#009639"/>
+    <linearGradient id="ps-green" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="113">
+      <stop offset="0" stop-color="#25D8A0"/>
+      <stop offset="1" stop-color="#0E9E73"/>
     </linearGradient>
-    <!-- Resplandor exterior -->
-    <radialGradient id="ps-glow" cx="64" cy="64" r="64">
-      <stop offset="0%" stop-color="#00C853" stop-opacity="0.4"/>
-      <stop offset="100%" stop-color="#00C853" stop-opacity="0"/>
-    </radialGradient>
-    <!-- Sombra interna -->
-    <filter id="ps-in-shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
-      <feOffset dx="0" dy="4" result="offsetblur"/>
-      <feComponentTransfer>
-        <feFuncA type="linear" slope="0.3"/>
-      </feComponentTransfer>
-      <feMerge>
-        <feMergeNode/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <!-- Recorte para mitades -->
-    <clipPath id="ps-left">
-      <rect x="0" y="0" width="82" height="128"/>
-    </clipPath>
-    <clipPath id="ps-right">
-      <rect x="46" y="0" width="82" height="128"/>
-    </clipPath>
+    <!-- Clip paths for left (white) and right (green) halves -->
+    <clipPath id="ps-left"><rect width="61.5" height="128"/></clipPath>
+    <clipPath id="ps-right"><rect x="66.5" height="128" width="62"/></clipPath>
   </defs>
-  
-  <!-- Resplandor exterior -->
-  <circle cx="64" cy="64" r="52" fill="url(#ps-glow)"/>
-  
-  <!-- Fondo principal -->
+  <!-- Outer shield with rounded corners -->
   <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
-  
-  <!-- Contorno -->
-  <rect x="2" y="2" width="124" height="124" rx="27" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2"/>
-  
-  <!-- Mitad izquierda: blanco -->
-  <path clip-path="url(#ps-left)" d="M64 32 L96 48 L96 80 L64 96 L32 80 L32 48 Z" fill="#FFFFFF"/>
-  
-  <!-- Mitad derecha: verde -->
-  <path clip-path="url(#ps-right)" d="M64 32 L96 48 L96 80 L64 96 L32 80 L32 48 Z" fill="url(#ps-green)"/>
-  
-  <!-- Candado superior -->
-  <path d="M64 24 L88 36 L88 68 L64 80 L40 68 L40 36 Z" fill="#FFFFFF" filter="url(#ps-in-shadow)"/>
-  
-  <!-- Anillo del candado -->
-  <path d="M64 40 L84 52 L84 76 L64 88 L44 76 L44 52 Z" fill="#0A1A33"/>
-  
-  <!-- Cuerpo cerradura: mitad izquierda -->
-  <path d="M52 76 L56 76 L56 104 L52 104 Z" fill="#FFFFFF" opacity="0.9"/>
-  
-  <!-- Cuerpo cerradura: mitad derecha -->
-  <path d="M52 76 L68 76 L68 104 L52 104 Z" fill="#0A1A33"/>
-  
-  <!-- Ojo de la cerradura -->
-  <circle cx="60" cy="90" r="6" fill="#00C853"/>
-  <circle cx="60" cy="90" r="3" fill="#0A1A33"/>
-  
-  <!-- Detalle P (símbolo de bloqueo) -->
-  <path d="M48 52 L64 52 L64 54 L48 54 Z" fill="#00C853"/>
-  <path d="M48 54 L64 54 L64 88 L48 88 Z" fill="#00C853"/>
+  <!-- White border highlight -->
+  <rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="2"/>
+  <!-- Left half (white) of the split shield symbol -->
+  <path clip-path="url(#ps-left)" d="M64 16 L102 29 V61 C102 87 86 104 64 113 C42 104 26 87 26 61 V29 Z" fill="#FFFFFF"/>
+  <!-- Right half (green) of the split shield symbol -->
+  <path clip-path="url(#ps-right)" d="M64 16 L102 29 V61 C102 87 86 104 64 113 C42 104 26 87 26 61 V29 Z" fill="url(#ps-green)"/>
+  <!-- Keyhole: round head... -->
+  <circle cx="64" cy="56" r="10" fill="url(#ps-bg)"/>
+  <!-- ...and tapered slot -->
+  <path d="M58 60 H70 L73 81 Q73 83 71 83 H57 Q55 83 55 81 Z" fill="url(#ps-bg)"/>
 </svg>
