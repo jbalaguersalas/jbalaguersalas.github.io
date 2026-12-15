@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check dependencies for known vulnerabilities
+        run: npm audit --audit-level=high
+
       - name: Lint JavaScript
         run: npm run lint
 
