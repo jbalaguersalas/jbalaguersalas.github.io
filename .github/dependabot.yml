@@ -6,3 +6,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # Las herramientas de desarrollo de package.json (ESLint, Playwright, html-validate), agrupadas en un solo PR
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-tools:
+        patterns: ["*"]

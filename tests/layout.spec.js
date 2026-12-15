@@ -1,0 +1,27 @@
+// Layout checks that are easy to break with a CSS change: the centred menu and the git branch in the left gutter.
+import { test, expect } from "@playwright/test";
+
+// From 421px up (on phones the links and the theme button are centred together instead)
+for (const width of [600, 920, 1030, 1100, 1440]) {
+  test(`the navigation links sit in the centre of the page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const box = await page.locator(".navbar-links").boundingBox();
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+  });
+}
+
+// 1536px is a 1920px screen with Windows scaling at 125 %, a very common setup
+test("the git branch shows on a 1536px screen without covering the content", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 860 });
+  await page.goto("/");
+  await expect(page.locator(".git-branch")).toBeVisible();
+
+  await page.locator("#sobre-mi").scrollIntoViewIfNeeded();
+  const label = page.locator(".git-node.is-active .git-label");
+  await expect(label).toBeVisible();
+  const labelBox = await label.boundingBox();
+  // The content starts where the hero's text starts
+  const contentLeft = (await page.locator(".hero-row").boundingBox()).x;
+  expect(labelBox.x + labelBox.width).toBeLessThan(contentLeft);
+});

@@ -1,4 +1,4 @@
-# Checks the code on every push and pull request: JavaScript lint, HTML validation and a browser smoke test.
+# Checks the code on every push and pull request: dependency audit, JavaScript lint, HTML validation and browser tests.
 # If one of them fails, the pull request shows a red mark and should not be merged.
 name: ci
 
@@ -32,8 +32,12 @@ jobs:
           node-version: 22
           cache: npm
 
+      # --ignore-scripts: a compromised package can't run code on install (none of ours needs install scripts)
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
+
+      - name: Check dependencies for known vulnerabilities
+        run: npm audit --audit-level=high
 
       - name: Lint JavaScript
         run: npm run lint
