@@ -142,9 +142,9 @@
             <p class="now-tech">React · Redux Toolkit · NestJS · Jira</p>
           </div>
           <dl class="card-stats">
-            <div><dt>Proyectos</dt><dd data-count="5">5</dd></div>
+            <div><dt>Proyectos</dt><dd data-count="6">6</dd></div>
             <div><dt>Prácticas de clase</dt><dd data-count="5">5</dd></div>
-            <div><dt>Proyectos desplegados</dt><dd data-count="3">3</dd></div>
+            <div><dt>Proyectos desplegados</dt><dd data-count="4">4</dd></div>
           </dl>
         </article>
 
@@ -155,7 +155,7 @@
           </div>
           <div class="split">
             <p class="split-bar" aria-hidden="true"><span></span><span></span><span></span></p>
-            <p class="split-legend">En esta web: <span><i></i>5 frontend</span> <span><i></i>3 backend</span> <span><i></i>2 de JS y TS</span></p>
+            <p class="split-legend">En esta web: <span><i></i>6 frontend</span> <span><i></i>3 backend</span> <span><i></i>2 de JS y TS</span></p>
           </div>
           <div class="tech-groups">
             <div class="tech-group"><b>Frontend</b><p><button type="button" class="tech">React</button><button type="button" class="tech">HTML</button><button type="button" class="tech">CSS</button><button type="button" class="tech">JavaScript</button><button type="button" class="tech">TypeScript</button></p></div>
@@ -202,7 +202,7 @@
         <button type="button" class="filter" data-filter="frontend" aria-pressed="false">Frontend <sup>5</sup></button>
         <button type="button" class="filter" data-filter="backend" aria-pressed="false">Backend <sup>3</sup></button>
         <button type="button" class="filter" data-filter="typescript" aria-pressed="false">TypeScript <sup>6</sup></button>
-        <button type="button" class="filter" data-filter="javascript" aria-pressed="false">JavaScript <sup>2</sup></button>
+        <button type="button" class="filter" data-filter="javascript" aria-pressed="false">JavaScript <sup>3</sup></button>
         <span class="filter-underline" aria-hidden="true"></span>
       </div>
 
@@ -290,6 +290,60 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
             <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>Supabase</span></p>
           </div>
         </a>
+
+        <article class="project" data-tags="javascript frontend">
+          <div class="panel panel-shot" aria-hidden="true">
+            <!-- Logo de PaySecure -->
+            <svg viewBox="0 0 128 128" width="256" height="256" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ps-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
+                  <stop offset="0" stop-color="#0D1137"/>
+                  <stop offset="100%" stop-color="#0A1A33"/>
+                </linearGradient>
+                <linearGradient id="ps-green" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128">
+                  <stop offset="0" stop-color="#00C853"/>
+                  <stop offset="100%" stop-color="#009639"/>
+                </linearGradient>
+                <radialGradient id="ps-glow" cx="64" cy="64" r="64">
+                  <stop offset="0%" stop-color="#00C853" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#00C853" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="ps-in-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="4"/>
+                  <feOffset dx="0" dy="4" result="offsetblur"/>
+                  <feComponentTransfer>
+                    <feFuncA type="linear" slope="0.3"/>
+                  </feComponentTransfer>
+                  <feMerge>
+                    <feMergeNode/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <clipPath id="ps-left"><rect x="0" y="0" width="82" height="128"/></clipPath>
+                <clipPath id="ps-right"><rect x="46" y="0" width="82" height="128"/></clipPath>
+              </defs>
+              <circle cx="64" cy="64" r="52" fill="url(#ps-glow)"/>
+              <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
+              <rect x="2" y="2" width="124" height="124" rx="27" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2"/>
+              <path clip-path="url(#ps-left)" d="M64 32 L96 48 L96 80 L64 96 L32 80 L32 48 Z" fill="#FFFFFF"/>
+              <path clip-path="url(#ps-right)" d="M64 32 L96 48 L96 80 L64 96 L32 80 L32 48 Z" fill="url(#ps-green)"/>
+              <path d="M64 24 L88 36 L88 68 L64 80 L40 68 L40 36 Z" fill="#FFFFFF" filter="url(#ps-in-shadow)"/>
+              <path d="M64 40 L84 52 L84 76 L64 88 L44 52 L44 76 Z" fill="#0A1A33"/>
+              <path d="M52 76 L56 76 L56 104 L52 104 Z" fill="#FFFFFF" opacity="0.9"/>
+              <path d="M52 76 L68 76 L68 104 L52 104 Z" fill="#0A1A33"/>
+              <circle cx="60" cy="90" r="6" fill="#00C853"/>
+              <circle cx="60" cy="90" r="3" fill="#0A1A33"/>
+              <path d="M48 52 L64 52 L64 54 L48 54 Z" fill="#00C853"/>
+              <path d="M48 54 L64 54 L64 88 L48 88 Z" fill="#00C853"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure</a></h3>
+            <p>Extensión de navegador que bloquea rastreadores y publicidad sin romper los pagos. Usa EasyPrivacy y protege tu huella digital.</p>
+            <p class="chips"><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Manifest V3</span><span>Python</span></p>
+            <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
+          </div>
+        </article>
 
       </div>
 
