@@ -1,0 +1,2 @@
+# Keep line endings as LF in the repo, so Windows and Linux don't disagree
+* text=auto eol=lf

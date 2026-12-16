@@ -30,6 +30,8 @@ test("the button switches the theme and the choice survives a reload", async ({ 
 
   // Back to dark: the saved choice beats a light system setting
   await button(page).click();
+  // The change runs inside a view transition, so wait for it before reloading
+  await expect(html(page)).not.toHaveAttribute("data-theme", "light");
   await page.emulateMedia({ colorScheme: "light" });
   await page.reload();
   await expect(html(page)).not.toHaveAttribute("data-theme", "light");
