@@ -471,6 +471,8 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .grid-title i { flex: 1; height: 1px; background: var(--line); }
 .grid-title.is-empty { display: none; }
 .grid-title-more { margin-top: 88px; color: var(--text-2); }
+/* Keeps anchored cards clear of the fixed top bar */
+.project[id] { scroll-margin-top: 110px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 48px 32px; perspective: 1400px; }
 .all-repos { margin-top: 56px; }
 
@@ -851,19 +853,22 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   .dossier-photo { width: 68px; }
   .dossier-name { font-size: 28px; }
   .dossier-meta dd { font-size: 14px; }
-  .hero { grid-template-rows: 1fr auto auto auto; padding-top: 72px; gap: 20px; }
-  .hero-photo { --size: 118vw; bottom: auto; top: 12svh; }
+  /* The first row is tall enough for the face, so the name sits below it and never covers it */
+  .hero { grid-template-rows: minmax(330px, 1fr) auto auto auto; padding-top: 72px; gap: 20px; }
+  .hero-photo { --size: 118vw; bottom: auto; top: 72px; }
   /* On phones the face sits above the name. In the light theme the inked look turns the face into a
      dark smudge, so here the plain photo is shown inside a soft oval that never touches the edges */
   :root[data-theme="light"] .hero-photo {
-    --size: 108vw; top: 9svh;
+    --size: 108vw; top: 64px;
     mix-blend-mode: normal;
     -webkit-mask-image: radial-gradient(ellipse 38% 40% at 42% 44%, #000 40%, transparent 100%);
             mask-image: radial-gradient(ellipse 38% 40% at 42% 44%, #000 40%, transparent 100%);
   }
-  :root[data-theme="light"] .photo-base { filter: grayscale(1) brightness(.95) contrast(1.1); }
+  :root[data-theme="light"] .photo-base { filter: grayscale(1) brightness(1.7) contrast(1.05); }
   :root[data-theme="light"] .photo-light { display: none; }
-  .hero-name { align-self: end; }
+  /* Plain colour, no blend: Safari mixes the letters with the photo badly */
+  .hero-name { align-self: end; mix-blend-mode: normal; }
+  :root[data-theme="light"] .hero-name { color: var(--text); }
   .hero-row { justify-content: space-between; }
   .hero-row p:nth-of-type(3), .hero-row i:nth-of-type(2) { display: none; }
   .hero-footer { flex-direction: column; align-items: flex-start; }

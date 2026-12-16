@@ -93,7 +93,9 @@ function setupSmoothScroll() {
     const target = id === "#inicio" ? 0 : $(id);
     if (target === null) return;
     event.preventDefault();
-    lenis.scrollTo(target, { duration: 1.4 });
+    // Lenis ignores CSS scroll-margin, so apply it by hand
+    const margin = target === 0 ? 0 : parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+    lenis.scrollTo(target, { duration: 1.4, offset: -margin });
     if (target !== 0) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
   }));
 }
