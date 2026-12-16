@@ -193,7 +193,7 @@
     <section id="proyectos" class="section">
       <div class="section-header">
         <h2 class="serif">Lo que he construido</h2>
-        <p>Arriba, lo más completo: la tienda que hacemos en equipo, una web con su propia API y dos APIs con NestJS. Debajo, prácticas y ejercicios de clase.</p>
+        <p>Arriba, lo más completo: la tienda que hacemos en equipo, una web con su propia API, dos APIs con NestJS y mi extensión de navegador, PaySecure. Debajo, prácticas y ejercicios de clase.</p>
       </div>
 
       <!-- The counters inside <sup> are recalculated by js/projects.js -->
@@ -276,21 +276,6 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
         </article>
 
-        <a class="project" data-tags="backend typescript" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">
-          <div class="panel" aria-hidden="true">
-            <p class="panel-header">// postgresql</p>
-<pre><span class="c-lavender">await</span> client.query(<span class="c-cream">'BEGIN'</span>);
-<span class="c-cream">`UPDATE books SET stock = stock - $1</span>
-<span class="c-cream"> WHERE id = $2`</span>
-<span class="c-lavender">await</span> client.query(<span class="c-cream">'COMMIT'</span>);</pre>
-          </div>
-          <div class="project-body">
-            <h3>Libros y pedidos</h3>
-            <p>API con NestJS y PostgreSQL. Partí del código que hicimos en clase y le añadí los pedidos, con transacciones para el stock.</p>
-            <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>Supabase</span></p>
-          </div>
-        </a>
-
         <article class="project" data-tags="javascript frontend">
           <div class="panel panel-shot" aria-hidden="true">
             <!-- PaySecure logo (same drawing as img/paysecure.svg) -->
@@ -320,6 +305,21 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
             <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
           </div>
         </article>
+
+        <a class="project" data-tags="backend typescript" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">
+          <div class="panel" aria-hidden="true">
+            <p class="panel-header">// postgresql</p>
+<pre><span class="c-lavender">await</span> client.query(<span class="c-cream">'BEGIN'</span>);
+<span class="c-cream">`UPDATE books SET stock = stock - $1</span>
+<span class="c-cream"> WHERE id = $2`</span>
+<span class="c-lavender">await</span> client.query(<span class="c-cream">'COMMIT'</span>);</pre>
+          </div>
+          <div class="project-body">
+            <h3>Libros y pedidos</h3>
+            <p>API con NestJS y PostgreSQL. Partí del código que hicimos en clase y le añadí los pedidos, con transacciones para el stock.</p>
+            <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>Supabase</span></p>
+          </div>
+        </a>
 
       </div>
 
