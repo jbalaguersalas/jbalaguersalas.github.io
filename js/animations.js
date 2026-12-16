@@ -1,8 +1,9 @@
-// GSAP animations, smooth scroll (Lenis) and the screenshot tours.
+// GSAP animations, smooth scroll (Lenis), the screenshot tours and the PaySecure demo.
 
 import { finePointer, setScrollToEl, $, $$ } from "./dom.js";
 import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
+import { setupPaySecureDemo } from "./paysecure-demo.js";
 
 /* ================= GSAP animations ================= */
 export function setupAnimations() {
@@ -24,6 +25,7 @@ export function setupAnimations() {
   animateProfile();
   animateFooterSections();
   setupScreenshotTours();
+  setupPaySecureDemo();
   if (finePointer) {
     $$(".pill").forEach(magnetic);
     $$(".card").forEach((card) => tilt(card, card, 10, 10));
