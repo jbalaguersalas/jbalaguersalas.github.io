@@ -537,6 +537,8 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 
 /* Screenshot panels: on hover the page scrolls inside the panel */
 .panel-shot { padding: 0; background: #1a1f2e; }
+/* Logo panels (inline SVG): fit the panel and stay centred, whatever size the SVG declares */
+.panel-shot > svg { display: block; width: 100%; height: 100%; padding: 18px; box-sizing: border-box; }
 .panel-shot img {
   width: 100%; height: auto;
   filter: saturate(.85) brightness(.92);
