@@ -12,12 +12,11 @@ const tagsOf = (project) => project.dataset.tags.split(" ");
 /* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
 export function setupCodePanels() {
   $$(".panel pre").forEach((pre) => {
-    // innerHTML reads our own static HTML from the page, never from user input or an API.
-    // It wraps each line in a <span> for the scan animation; the content itself doesn't change.
+    // innerHTML only touches our own static markup (the page's code panels and NEW_TAB_NOTE),
+    // never user input or API data. Each line gets a <span> for the scan animation.
     pre.innerHTML = pre.innerHTML.split("\n").map((line) => `<span class="code-line">${line || " "}</span>`).join("");
-    pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>'); // our own static markup
+    pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
   });
-  // NEW_TAB_NOTE is a constant we define above — not user data — so insertAdjacentHTML is safe.
   $$('a[target="_blank"]').forEach((link) => link.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
 }
 

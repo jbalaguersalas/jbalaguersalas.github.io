@@ -118,7 +118,7 @@ function animateHero() {
   const exit = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 };
   gsap.set(".hero-photo", { x: 0, xPercent: -50 });
   gsap.to(".hero-photo", { yPercent: 18, scale: 0.9, opacity: 0.35, ease: "none", scrollTrigger: exit });
-  letters.forEach((letter, i) => gsap.to(letter, { x: (i - 2) * 60, yPercent: [-22, 14, -8, 18, -14][i], rotate: (i - 2) * 3, ease: "none", scrollTrigger: exit }));
+  letters.forEach((letter, i) => gsap.to(letter, { x: (i - 2) * 60, yPercent: [-22, 14, -8, 18, -14][i % 5], rotate: (i - 2) * 3, ease: "none", scrollTrigger: exit }));
   gsap.to(".hero-row, .hero-footer", { y: -60, opacity: 0, ease: "none", scrollTrigger: { ...exit, end: "60% top" } });
 
   if (!finePointer) return;
@@ -157,7 +157,7 @@ function animateHeadings() {
 
 function animateAbout() {
   gsap.from(".card", {
-    y: 80, opacity: 0, rotation: (i) => [-5, 0, 5][i], duration: 1.2, stagger: 0.12, ease: "expo.out",
+    y: 80, opacity: 0, rotation: (i) => [-5, 0, 5][i % 3], duration: 1.2, stagger: 0.12, ease: "expo.out",
     scrollTrigger: { trigger: ".bento", start: "top 82%" },
   });
   gsap.from(".months li, .card-stats div, .tech-group, .card-list li", {

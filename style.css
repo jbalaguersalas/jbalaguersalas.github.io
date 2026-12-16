@@ -1196,9 +1196,6 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 @media (prefers-reduced-motion: reduce) {
   .git-fill::after, .git-tip, .git-node.is-active .git-dot::after, .git-node.is-active .git-msg::after { animation: none; }
   .git-msg { clip-path: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .js .timeline-item { opacity: 1; }

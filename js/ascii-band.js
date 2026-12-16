@@ -305,15 +305,9 @@ export function setupAsciiBand() {
     }
   }
 
-  // How strongly the veins light cell i: FRONT on a growing tip, fading to 0 along the trail, 0 elsewhere
-  function surgeAt(i) {
-    return rayCharge[i];
-  }
-
-  // Colour of a normal character: lavender where the surge runs, cream when bright or lit by the torch,
+  // Colour of a normal character (the surge has its own colour): cream when bright or lit by the torch,
   // and greyer the darker it is
-  function cellColor(brightness, torch, charge) {
-    if (charge > 0.3) return colLight;
+  function cellColor(brightness, torch) {
     if (brightness > 0.55 || torch > 0.5) return colHigh;
     if (brightness > 0.22) return colMid;
     return colLow;
@@ -324,7 +318,8 @@ export function setupAsciiBand() {
     const x = c * cellW, y = r * cellH;
     const base = luminance[r * cols + c] || 0;
     const torch = torchLight(x, y, light.torchRadius);
-    const charge = surgeAt(r * cols + c);
+    // How strongly the veins light this cell: FRONT on a growing tip, fading to 0 along the trail
+    const charge = rayCharge[r * cols + c];
     const brightness = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.3) + charge * 0.7);
     const rampIndex = Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length));
     const sparkDistance = Math.hypot((x - gap.x) / 1.6, y - gap.y);
@@ -344,7 +339,7 @@ export function setupAsciiBand() {
       ctx.fillStyle = colLight;
       fillBold(RAMP[rampIndex], x, y);
     } else if (rampIndex > 0) {
-      ctx.fillStyle = cellColor(brightness, torch, charge);
+      ctx.fillStyle = cellColor(brightness, torch);
       ctx.fillText(RAMP[rampIndex], x, y);
     }
   }
@@ -434,9 +429,10 @@ export function setupAsciiBand() {
     if (bolt) drawBolt();
   }
 
+  const TIME_STEP = 0.018; // animation time added per frame
   let tick = 0;
   function loop() {
-    t += 0.018;
+    t += TIME_STEP;
     if (tick++ % 2 === 0) draw(); // ~30 fps is enough for the effect and halves the work
     frame = onScreen ? requestAnimationFrame(loop) : 0;
   }
@@ -457,7 +453,7 @@ export function setupAsciiBand() {
     Object.assign(pointer, { x: event.clientX - rect.left, y: event.clientY - rect.top, inside: true });
     if (reducedMotion) draw();
   });
-  band.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") tapUntil = t + 60 * 0.018; }); // a tap: ~1 s of bolt
+  band.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") tapUntil = t + 60 * TIME_STEP; }); // a tap: ~1 s of bolt (60 frames)
   band.addEventListener("pointerleave", () => {
     Object.assign(pointer, OFF, { inside: false });
     if (reducedMotion) draw();

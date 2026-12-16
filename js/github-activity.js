@@ -3,6 +3,8 @@
 import { animate, NEW_TAB_TEXT, $, $$ } from "./dom.js";
 
 const GITHUB_USER = "jbalaguersalas";
+// GitHub only allows 60 requests an hour without a login: keep the answer for 10 minutes
+const CACHE_MS = 10 * 60 * 1000;
 
 /* ---------- Live GitHub activity (cached for 10 minutes per session) ---------- */
 export function setupGithubActivity() {
@@ -98,11 +100,10 @@ export function setupGithubActivity() {
     return item;
   };
 
-  // GitHub only allows 60 requests an hour without a login: keep the answer for 10 minutes
   const fetchCached = async (url, key) => {
     try {
       const cached = JSON.parse(sessionStorage.getItem(key));
-      if (cached && Date.now() - cached.t < 10 * 60 * 1000) return cached.d;
+      if (cached && Date.now() - cached.t < CACHE_MS) return cached.d;
     } catch { /* no storage */ }
     const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error(response.status);
@@ -114,9 +115,12 @@ export function setupGithubActivity() {
   fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
     // One entry per (event type, repo), latest four.
     // SAFE_REPO rejects any event whose repo name doesn't look like "owner/repo".
-    const seen = new Set();
-    const isNew = (event) => !seen.has(event.type + event.repo.name) && seen.add(event.type + event.repo.name);
-    const latest = events.filter((event) => SAFE_REPO.test(event.repo.name) && describe(event) && isNew(event)).slice(0, 4);
+    const latestByKey = new Map();
+    for (const event of events) {
+      const key = event.type + event.repo.name;
+      if (SAFE_REPO.test(event.repo.name) && describe(event) && !latestByKey.has(key)) latestByKey.set(key, event);
+    }
+    const latest = [...latestByKey.values()].slice(0, 4);
     if (!latest.length) throw new Error("empty");
     list.replaceChildren(...latest.map(activityItem));
     if (animate) gsap.from($$("li", list), { opacity: 0, y: 10, duration: 0.5, stagger: 0.08, ease: "power2.out" });
