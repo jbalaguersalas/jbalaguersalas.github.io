@@ -30,3 +30,11 @@ test("the exercise rows filter like the cards and keep their links", async ({ pa
   await expect(page.locator(".wand-card")).toBeHidden();
   await expect(page.locator(".grid-title-more")).toBeHidden(); // no exercise is backend: the group title hides too
 });
+
+// A title link covers its whole card: if the card isn't its box, it would steal clicks from other cards
+test("cards with a stretched title link contain it", async ({ page }) => {
+  await page.goto("/");
+  const positions = await page.locator(".project:has(.project-link)").evaluateAll((cards) => cards.map((card) => globalThis.getComputedStyle(card).position));
+  expect(positions.length).toBeGreaterThan(0);
+  for (const position of positions) expect(position).toBe("relative");
+});

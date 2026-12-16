@@ -601,6 +601,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 @media (max-width: 600px) {
   .ps-browser { display: none; }
   .ps-popup { inset: 0; width: auto; border-radius: 0; box-shadow: none; }
+  .project.full .panel.ps-demo { --panel-h: 320px; }
 }
 
 /* The wand exercise: same layout as the big cards, with a smaller panel */
@@ -713,7 +714,8 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .chips span { font: 14px/1 var(--font-display); padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); }
 
 /* Projects with a demo: the title link covers the whole card, the buttons sit on top */
-.project.has-demo { position: relative; }
+/* The title link stretches over the whole card (::after), so the card must be its box */
+.project.has-demo, article.project { position: relative; }
 .project-link::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: var(--radius-sm); }
 .project-link:focus-visible { outline: none; }
 .project-link:focus-visible::after { outline: 2px solid var(--lavender); outline-offset: 8px; }
