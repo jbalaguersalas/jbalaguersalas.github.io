@@ -12,7 +12,7 @@ test("the home page loads without script errors", async ({ page, baseURL }) => {
     const text = message.text();
     const otherSite = url !== "" && !url.startsWith(baseURL);
     const failedLoad = text.startsWith("Failed to load resource");
-    const kasperskyCsp = text.includes("Content Security Policy directive") && text.includes("should be empty");
+    const kasperskyCsp = /^Content Security Policy directive '.*' should be empty$/.test(text);
     if (message.type() === "error" && !(failedLoad && otherSite) && !kasperskyCsp) {
       errors.push(text);
     }

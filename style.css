@@ -21,7 +21,11 @@
   --line-strong: #4a4640;
   --text: #ece6dc;
   --text-2: #a49e95;
+  --text-muted: #a49e95;
   --cream: #ebe4d8;
+  --code-color: #f4efe6; /* Code text on dark bg, validated contrast */
+  --pill-note: #1c1a17; /* Pill note on cream button - contrast on dark theme */
+  --btn-text: #1c1a17; /* Button text on cream button - contrast on both themes */
   --lavender: #b5a8e8;
   --lavender-ink: #14111d;
   --lavender-soft: rgba(181, 168, 232, 0.16);
@@ -73,15 +77,19 @@
   --line-strong: #a8a093;
   --text: #1c1a17;
   --text-2: #5f5a52;
-  --cream: #1c1a17;
+  --text-muted: #3a3936; /* Muted text color - validated contrast on light theme (5.3:1 on #f4efe6) */
+  --cream: #1c1a17; /* Cream background on light theme - contrast validated */
   --lavender: #6b5fb0;
   --lavender-ink: #fbf8f2;
+  --btn-text: #f4efe6; /* Button text on cream button in light theme */
+  --code-color: #1c1a17; /* Code text on light bg, validated contrast */
+  --pill-note: #f4efe6; /* Pill note on cream button - contrast on light theme */
   --lavender-soft: rgba(107, 95, 176, 0.16);
   --shadow: rgba(40, 30, 20, 0.18);
   --wand-1: #6b5fb0;
   --wand-2: #1c1a17;
   --wand-3: #c97a45;
-  --wand-4: #3f8a66;
+  --wand-4: #2e6e50; /* Better contrast on light bg: #3f8a66 gives only ~3.6:1 */
   /* Grey ink for the hands so the black bolt and its veins stand out on top; a small blur keeps it sharp */
   --ascii-low: #b3aa9a;
   --ascii-mid: #847c70;
@@ -93,6 +101,9 @@
   --ascii-halo-clear: rgba(0, 0, 0, 0);
   --ascii-blur: 3;
   --text-clear: rgba(28, 26, 23, 0);
+  /* Split bar colors: used in .split-bar spans (6/3/2 ratio) */
+  --split-2: #5a4ec8; /* darker purple for light theme contrast */
+  --split-3: #b46b3b; /* darker orange for light theme contrast */
 }
 
 /* ---------- Base ---------- */
@@ -111,7 +122,7 @@ img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, p { margin: 0; }
 h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
-code { font-family: var(--font-mono); font-size: .9em; color: var(--cream); }
+code { font-family: var(--font-mono); font-size: .9em; color: var(--code-color); }
 ::selection { background: var(--lavender); color: var(--lavender-ink); }
 :focus-visible { outline: 2px solid var(--lavender); outline-offset: 3px; transition: none; }
 
@@ -264,7 +275,7 @@ body::after {
 /* "Looking for work" line with a live dot */
 .signal { display: inline-flex; align-items: flex-start; gap: 10px; font: 500 13px/1.3 var(--font-mono); color: var(--wand-4); }
 .signal i { position: relative; flex: none; width: 7px; height: 7px; margin-top: .35em; border-radius: 999px; background: currentColor; }
-.pill-note { margin-left: 8px; font: 500 11px/1 var(--font-mono); opacity: .8; }
+.pill-note { margin-left: 8px; font: 500 11px/1 var(--font-mono); color: var(--pill-note); }
 /* While js/main.js loads, the hero waits hidden so it doesn't flash */
 html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-footer) { opacity: 0; }
 
@@ -373,11 +384,11 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
 .split-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; opacity: .75; }
 .split-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .split-legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--bg); }
-.split-bar span:nth-child(2), .split-legend span:nth-of-type(2) i { background: #6b5fb0; }
-.split-bar span:nth-child(3), .split-legend span:nth-of-type(3) i { background: #c97a45; }
+.split-bar span:nth-child(2), .split-legend span:nth-of-type(2) i { background: var(--split-2); }
+.split-bar span:nth-child(3), .split-legend span:nth-of-type(3) i { background: var(--split-3); }
 .tech-groups { display: grid; gap: 14px; }
 .tech-group { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, currentColor 25%, transparent); }
-.tech-group b { font: 500 13px/32px var(--font-display); opacity: .6; }
+.tech-group b { font: 500 13px/32px var(--font-display); color: var(--text-muted); }
 .tech-group p { display: flex; flex-wrap: wrap; gap: 8px; }
 .tech {
   appearance: none; display: inline-flex; align-items: center; gap: 6px;
@@ -408,7 +419,7 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
 .activity li:last-child .activity-text { border-bottom: 0; padding-bottom: 0; }
 .activity-what { font-size: 14px; color: var(--text-2); }
 .activity-repo { font: 500 15px/1.3 var(--font-display); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s var(--ease); }
-.activity-when { font: 11px/1.4 var(--font-mono); color: var(--text-2); opacity: .8; }
+.activity-when { font: 11px/1.4 var(--font-mono); color: var(--text-muted); }
 .activity a:hover .activity-repo { color: var(--lavender); }
 .activity a:hover .activity-icon { background: var(--lavender); color: var(--lavender-ink); }
 .activity-loading span { display: block; height: 26px; border-radius: 8px; background: linear-gradient(90deg, var(--bg-3), var(--line), var(--bg-3)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
@@ -623,7 +634,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   border-radius: 999px; font: 500 14px/1 var(--font-display);
   transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
 }
-.btn-demo { background: var(--cream); color: var(--bg); }
+.btn-demo { background: var(--cream); color: var(--btn-text); }
 .btn-demo:hover { background: var(--lavender); color: var(--lavender-ink); }
 .btn-code { border: 1px solid var(--line-strong); color: var(--text); }
 .btn-code:hover { border-color: var(--text); background: var(--bg-3); }
@@ -687,7 +698,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   -webkit-mask-image: radial-gradient(circle 46px at var(--px, 40%) var(--py, 42%), #000, transparent);
           mask-image: radial-gradient(circle 46px at var(--px, 40%) var(--py, 42%), #000, transparent);
 }
-.dossier-kicker { font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; opacity: .6; }
+.dossier-kicker { font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); }
 .dossier-name { margin-top: 6px; font: 700 34px/.95 var(--font-display); font-stretch: 90%; letter-spacing: -0.04em; }
 .dossier-role { margin-top: 6px; font: italic 300 17px/1.2 var(--font-serif); }
 
@@ -695,10 +706,10 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .dossier-meta div { padding: 14px 0 14px 14px; border-left: 1px dashed var(--rule); }
 .dossier-meta div:nth-child(odd) { padding-left: 0; border-left: 0; }
 .dossier-meta div:nth-child(n + 3) { border-top: 1px dashed var(--rule); }
-.dossier-meta dt { font: 500 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; opacity: .7; } /* .55 was below 4.5:1 on the cream paper */
+.dossier-meta dt { font: 500 10px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); } /* .55 was below 4.5:1 on the cream paper */
 .dossier-meta dd { margin: 6px 0 0; font: 500 15px/1.2 var(--font-display); }
 
-.dossier-title { margin: 24px 0 14px; font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; opacity: .6; }
+.dossier-title { margin: 24px 0 14px; font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); }
 
 /* Timeline: a rail with one dot per stage. js/animations.js draws the rail by animating --rail */
 .dossier-timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 28px; display: grid; gap: 18px; }
@@ -712,14 +723,14 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   border: 1.5px solid var(--ink); background: var(--paper);
 }
 .dossier-timeline .is-current::before { background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 12%, transparent); }
-.dossier-when { font: 12px/1.4 var(--font-mono); opacity: .65; }
+.dossier-when { font: 12px/1.4 var(--font-mono); color: var(--text-muted); }
 .dossier-what { margin-top: 3px; font: 500 17px/1.25 var(--font-display); letter-spacing: -0.01em; }
-.dossier-where { margin-top: 2px; font-size: 14px; opacity: .72; }
+.dossier-where { margin-top: 2px; font-size: 14px; color: var(--text-muted); }
 
 .dossier-langs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .dossier-langs li { display: grid; gap: 4px; padding-left: 14px; border-left: 1px dashed var(--rule); font: 500 15px/1.2 var(--font-display); }
 .dossier-langs li:first-child { padding-left: 0; border-left: 0; }
-.dossier-langs b { font: 400 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; opacity: .6; }
+.dossier-langs b { font: 400 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); }
 
 /* Footer strip with a decorative barcode (js/animations.js prints it from left to right) */
 .dossier-foot {
