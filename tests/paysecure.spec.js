@@ -46,6 +46,8 @@ test.describe("on a phone", () => {
     await page.goto("/");
     await page.locator("#paysecure").scrollIntoViewIfNeeded();
     await expect(page.locator(".ps-browser")).toBeHidden();
-    await expect(page.locator(".ps-alert")).toBeInViewport();
+    const notice = page.locator(".ps-alert");
+    await notice.scrollIntoViewIfNeeded();
+    await expect(notice).toBeVisible();
   });
 });

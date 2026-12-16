@@ -32,12 +32,15 @@ function neighbours(i, { cols, rows }) {
   return cells;
 }
 
+// How far around a fingertip to look for the hand, in cells (cells are about twice as tall as wide)
+const SEARCH_ROWS = 3, SEARCH_COLS = 6;
+
 // The hand cell closest to a fingertip (the tip itself can fall on a dark cell), or -1
-function nearestHandCell(tip, luminance, { cols, rows, cellW, cellH }) {
+function nearestHandCell(tip, { luminance, cols, rows, cellW, cellH }) {
   const tipCol = Math.round(tip.x / cellW), tipRow = Math.round(tip.y / cellH);
   let best = -1, bestDistance = Infinity;
-  for (let r = tipRow - 3; r <= tipRow + 3; r++) {
-    for (let c = tipCol - 6; c <= tipCol + 6; c++) {
+  for (let r = tipRow - SEARCH_ROWS; r <= tipRow + SEARCH_ROWS; r++) {
+    for (let c = tipCol - SEARCH_COLS; c <= tipCol + SEARCH_COLS; c++) {
       if (c < 0 || r < 0 || c >= cols || r >= rows || luminance[r * cols + c] < HAND_LEVEL) continue;
       const distance = Math.hypot((c - tipCol) * cellW, (r - tipRow) * cellH);
       if (distance < bestDistance) { best = r * cols + c; bestDistance = distance; }
@@ -50,9 +53,10 @@ function nearestHandCell(tip, luminance, { cols, rows, cellW, cellH }) {
 // The electricity spreads in this order: down the finger, over the hand and up the arm to the edge of the band.
 // Returns { distance, cells }: the steps of every cell (Infinity outside the hands) and the hand
 // cells from the nearest fingertip to the furthest.
-export function measureHand(luminance, grid, tipA, tipB) {
+export function measureHand(grid, tipA, tipB) {
+  const { luminance } = grid;
   const distance = new Float32Array(grid.cols * grid.rows).fill(Infinity);
-  const cells = [nearestHandCell(tipA, luminance, grid), nearestHandCell(tipB, luminance, grid)].filter((i) => i >= 0);
+  const cells = [nearestHandCell(tipA, grid), nearestHandCell(tipB, grid)].filter((i) => i >= 0);
   cells.forEach((i) => (distance[i] = 0));
   for (let head = 0; head < cells.length; head++) {
     const i = cells[head];
