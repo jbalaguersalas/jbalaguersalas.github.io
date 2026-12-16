@@ -48,6 +48,8 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Layout */
+  /* Room left above a card reached from a link, so the fixed navbar doesn't cover it */
+  --nav-clearance: 110px;
   --max-width: 1240px;
   --gutter: clamp(16px, 4vw, 48px);
   --page-pad: max(var(--gutter), calc((100% - var(--max-width)) / 2));
@@ -386,11 +388,9 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
   border: 1px solid currentColor; cursor: default;
   transition: background-color .25s var(--ease), color .25s var(--ease), transform .35s var(--spring);
 }
-.tech sup { font: 500 10px/1 var(--font-mono); padding: 3px 5px; border-radius: 999px; background: var(--bg); color: var(--cream); }
 /* data-n (number of projects using it) is set by js/projects.js; techs with none stay plain text */
 .tech[data-n] { cursor: pointer; }
 .tech[data-n]:hover, .tech[data-n]:focus-visible { background: var(--bg); color: var(--cream); transform: translateY(-2px); }
-.tech[data-n]:hover sup, .tech[data-n]:focus-visible sup { background: var(--lavender); color: var(--lavender-ink); }
 .tech[data-n]:active { transform: scale(.96); }
 .card-tech :focus-visible { outline-color: var(--bg); }
 
@@ -472,9 +472,29 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .grid-title.is-empty { display: none; }
 .grid-title-more { margin-top: 88px; color: var(--text-2); }
 /* Keeps anchored cards clear of the fixed top bar */
-.project[id] { scroll-margin-top: 110px; }
+.project[id] { scroll-margin-top: var(--nav-clearance); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 48px 32px; perspective: 1400px; }
 .all-repos { margin-top: 56px; }
+
+/* Class exercises: one row each (title and line, chips, arrow) instead of a big card */
+.more-list { border-top: 1px solid var(--line); }
+.project.more-item {
+  flex-direction: row; align-items: center; gap: 24px;
+  padding: 22px 12px; border-bottom: 1px solid var(--line);
+  transition: background-color var(--dur-mid) var(--ease);
+}
+.more-item .project-body { flex: 1; min-width: 0; }
+.more-item .project-body h3 { font-size: 19px; }
+.more-item .project-body > p { font-size: 15px; }
+.more-item .chips { margin: 0; flex-shrink: 0; }
+.more-arrow { font-size: 18px; color: var(--text-2); transition: transform var(--dur-mid) var(--ease), color var(--dur-mid) var(--ease); }
+.more-item:hover, .more-item:focus-visible { background: var(--bg-2); }
+.more-item:hover .more-arrow, .more-item:focus-visible .more-arrow { transform: translate(3px, -3px); color: var(--lavender); }
+@media (max-width: 700px) {
+  .project.more-item { flex-wrap: wrap; gap: 12px; padding: 18px 4px; }
+  .more-item .project-body { flex-basis: calc(100% - 40px); }
+  .more-item .chips { order: 3; }
+}
 
 /* ---------- Project cards ---------- */
 .project { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -504,8 +524,6 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   will-change: transform; /* own GPU layer: tilting it doesn't repaint */
 }
 .project.wide .panel { --panel-h: 340px; font-size: 15px; }
-.grid-more .panel { --panel-h: 190px; }
-.grid-more .project.wide .panel { --panel-h: 260px; }
 /* Cursor glow and a sheen that sweeps across on hover */
 .panel::before {
   content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none;
@@ -601,29 +619,6 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 /* GSAP moves this one section by section (setupScreenshotTours): a CSS transition would lag behind it */
 .panel-shot img.has-tour { transition: filter var(--dur-mid) var(--ease); }
 
-/* Magic wand panel: a toy page whose words change colour under the cursor */
-.panel-wand { cursor: crosshair; }
-.wand-page { display: grid; gap: 12px; color: var(--text); }
-.wand-title { font: 400 26px/1 var(--font-serif); letter-spacing: -0.02em; }
-.wand-text { font: 14px/1.5 var(--font-display); color: var(--text-2); }
-.wand-page .w { display: inline-block; border-radius: 4px; transition: background-color var(--dur-mid) var(--ease), color var(--dur-mid) var(--ease), transform var(--dur-mid) var(--spring); }
-.wand-title .w, .wand-text .w { padding: 0 2px; }
-.wand-images { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.wand-page .wand-images i {
-  display: grid; place-items: center; height: 52px; border-radius: 8px;
-  background: var(--bg-3); font: italic 400 15px/1 var(--font-serif); color: var(--text-2);
-}
-.wand-page .w[data-c] { color: var(--lavender-ink); }
-.wand-page .w[data-c="1"] { background: var(--wand-1); }
-.wand-page .w[data-c="2"] { background: var(--wand-2); }
-.wand-page .w[data-c="3"] { background: var(--wand-3); }
-.wand-page .w[data-c="4"] { background: var(--wand-4); }
-.wand-page .w.is-touched { transform: translateY(-2px) scale(1.06); }
-.spark {
-  position: absolute; z-index: 3; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 999px;
-  pointer-events: none; background: var(--cream);
-}
-
 /* Status badge on a panel ("En línea", "En equipo") */
 .panel-badge {
   position: absolute; bottom: 14px; right: 14px; z-index: 3;
@@ -648,8 +643,6 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .project:hover .project-body h3, .project:focus-visible .project-body h3,
 .has-demo:focus-within .project-body h3 { color: var(--lavender); background-size: 100% 1px; }
 .project-body > p:not(.chips) { color: var(--text-2); font-size: 16px; max-width: 52ch; }
-.grid-more .project-body h3 { font-size: 19px; }
-.grid-more .project-body > p:not(.chips) { font-size: 15px; }
 /* Furniro: my Jira tasks */
 .task-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 .task-list li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; font-size: 15px; color: var(--text); }

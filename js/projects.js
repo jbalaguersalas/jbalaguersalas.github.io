@@ -76,7 +76,7 @@ export function setupFilters() {
   }));
 }
 
-/* ---------- Tech chips: count the projects using each one; click to highlight them ---------- */
+/* ---------- Tech chips: click one to highlight the projects that use it (a chip no project uses stays plain text) ---------- */
 export function setupTechChips() {
   const uses = (project, tech) => {
     const name = tech.toLowerCase();
@@ -97,10 +97,9 @@ export function setupTechChips() {
       return chip.replaceWith(span);
     }
     chip.dataset.n = count;
-    chip.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${count}</sup>`);
-    const whatToSee = count === 1 ? "el proyecto que la usa" : `los ${count} proyectos que la usan`;
-    // The label starts with the visible text (name + count), so screen readers match what sighted users see
-    chip.setAttribute("aria-label", `${tech}${count}: ver ${whatToSee}`);
+    const whatToSee = count === 1 ? "el proyecto que la usa" : "los proyectos que la usan";
+    // The label starts with the visible text, so screen readers match what sighted users see
+    chip.setAttribute("aria-label", `${tech}: ver ${whatToSee}`);
     chip.addEventListener("click", () => {
       const all = $('.filter[data-filter="all"]');
       if (all && !all.classList.contains("is-active")) all.click();

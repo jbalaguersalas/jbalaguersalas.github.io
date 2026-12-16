@@ -1,6 +1,6 @@
 // GSAP animations, smooth scroll (Lenis), the screenshot tours and the PaySecure demo.
 
-import { finePointer, setScrollToEl, $, $$ } from "./dom.js";
+import { finePointer, setScrollToEl, cssVar, $, $$ } from "./dom.js";
 import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
 import { setupPaySecureDemo } from "./paysecure-demo.js";
@@ -89,7 +89,8 @@ function setupSmoothScroll() {
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
-  setScrollToEl((el) => lenis.scrollTo(el, { duration: 1.4, offset: -120 }));
+  const navClearance = parseFloat(cssVar("--nav-clearance")) || 0;
+  setScrollToEl((el) => lenis.scrollTo(el, { duration: 1.4, offset: -navClearance }));
   $$('a[href^="#"]').forEach((link) => link.addEventListener("click", (event) => {
     const id = link.getAttribute("href");
     const target = id === "#inicio" ? 0 : $(id);
@@ -192,7 +193,8 @@ function animateProjects() {
   });
   if (!finePointer) return;
   projects.forEach((project) => {
-    tilt(project, $(".panel", project), 8, 6);
+    const panel = $(".panel", project);
+    if (panel) tilt(project, panel, 8, 6); // the rows in the exercise list have no panel
     // The highlight steps through the code lines like a debugger
     const scan = $(".line-scan", project), lines = $$(".code-line", project);
     if (!scan || !lines.length) return;
