@@ -229,30 +229,43 @@
         </article>
 
         <article class="project" id="paysecure" data-tags="javascript frontend">
-          <div class="panel panel-shot" aria-hidden="true">
-            <!-- PaySecure logo -->
-            <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="ps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14376A"/><stop offset="1" stop-color="#071428"/></linearGradient>
-                <linearGradient id="ps-white" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4D7EB"/></linearGradient>
-                <linearGradient id="ps-green" x1="0.3" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#46EDBB"/><stop offset="0.55" stop-color="#19C190"/><stop offset="1" stop-color="#0A8A73"/></linearGradient>
-                <clipPath id="ps-shield"><path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 C42 104 25 85 25 58 V21 C39 21 53 17 64 9 Z"/></clipPath>
-              </defs>
-              <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
-              <!-- Shield: white half and green half -->
-              <path d="M64 9 C53 17 39 21 25 21 V58 C25 85 42 104 64 119 Z" fill="url(#ps-white)"/>
-              <path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 Z" fill="url(#ps-green)"/>
-              <!-- Thin highlight under the top edge -->
-              <path d="M26.5 22.5 C40 22.3 53 18.5 64 11.2 C75 18.5 88 22.3 101.5 22.5" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" fill="none"/>
-              <!-- Thin dark line between the two halves, cut to the shield -->
-              <path clip-path="url(#ps-shield)" d="M64 0 V128" stroke="#0A1E3C" stroke-width="2.4" fill="none"/>
-              <!-- Keyhole -->
-              <path d="M64 44 A11 11 0 0 1 69 64.8 L73 86 Q73.3 88 71 88 H57 Q54.7 88 55 86 L59 64.8 A11 11 0 0 1 64 44 Z" fill="#0A1E3C"/>
-            </svg>
+          <!-- Live replay of the extension popup (same texts and colours as PaySecure). js/paysecure-demo.js animates it -->
+          <div class="panel ps-demo" aria-hidden="true">
+            <div class="ps-popup">
+              <p class="ps-head">
+                <svg class="ps-logo" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                  <defs>
+                    <linearGradient id="ps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14376A"/><stop offset="1" stop-color="#071428"/></linearGradient>
+                    <linearGradient id="ps-white" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4D7EB"/></linearGradient>
+                    <linearGradient id="ps-green" x1="0.3" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#46EDBB"/><stop offset="0.55" stop-color="#19C190"/><stop offset="1" stop-color="#0A8A73"/></linearGradient>
+                    <clipPath id="ps-shield"><path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 C42 104 25 85 25 58 V21 C39 21 53 17 64 9 Z"/></clipPath>
+                  </defs>
+                  <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
+                  <!-- Shield: white half and green half -->
+                  <path d="M64 9 C53 17 39 21 25 21 V58 C25 85 42 104 64 119 Z" fill="url(#ps-white)"/>
+                  <path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 Z" fill="url(#ps-green)"/>
+                  <!-- Thin highlight under the top edge -->
+                  <path d="M26.5 22.5 C40 22.3 53 18.5 64 11.2 C75 18.5 88 22.3 101.5 22.5" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+                  <!-- Thin dark line between the two halves, cut to the shield -->
+                  <path clip-path="url(#ps-shield)" d="M64 0 V128" stroke="#0A1E3C" stroke-width="2.4" fill="none"/>
+                  <!-- Keyhole -->
+                  <path d="M64 44 A11 11 0 0 1 69 64.8 L73 86 Q73.3 88 71 88 H57 Q54.7 88 55 86 L59 64.8 A11 11 0 0 1 64 44 Z" fill="#0A1E3C"/>
+                </svg>
+                PaySecure <span class="ps-live">En vivo</span>
+              </p>
+              <p class="ps-count"><b>23</b> rastreadores bloqueados en esta página</p>
+              <ul class="ps-list">
+                <li class="ps-row"><span>google-analytics.com</span><i>bloqueado</i></li>
+                <li class="ps-row"><span>connect.facebook.net</span><i>bloqueado</i></li>
+                <li class="ps-row"><span>static.hotjar.com</span><i>bloqueado</i></li>
+                <li class="ps-row ps-row-pay"><span>js.stripe.com</span><i>pago permitido</i></li>
+              </ul>
+              <p class="ps-alert"><b>Página de pago detectada</b><span>Abrir ventana de pago segura</span></p>
+            </div>
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure</a></h3>
-            <p>Extensión de navegador que bloquea rastreadores y publicidad sin romper los pagos. Usa EasyPrivacy y protege tu huella digital.</p>
+            <p>Mi extensión para Chrome, Edge y Firefox: bloquea rastreadores mientras compras sin romper nunca el pago. Un script de Python convierte la lista EasyPrivacy en reglas de bloqueo de Manifest V3. Pagos, bancos e inicio de sesión siempre pasan, y al llegar al pago ofrece terminarlo en una ventana aparte con protección reforzada.</p>
             <p class="chips"><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Manifest V3</span><span>Python</span></p>
             <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
           </div>
