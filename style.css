@@ -48,6 +48,8 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Layout */
+  /* Room left above a card reached from a link, so the fixed navbar doesn't cover it */
+  --nav-clearance: 110px;
   --max-width: 1240px;
   --gutter: clamp(16px, 4vw, 48px);
   --page-pad: max(var(--gutter), calc((100% - var(--max-width)) / 2));
@@ -386,11 +388,9 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
   border: 1px solid currentColor; cursor: default;
   transition: background-color .25s var(--ease), color .25s var(--ease), transform .35s var(--spring);
 }
-.tech sup { font: 500 10px/1 var(--font-mono); padding: 3px 5px; border-radius: 999px; background: var(--bg); color: var(--cream); }
 /* data-n (number of projects using it) is set by js/projects.js; techs with none stay plain text */
 .tech[data-n] { cursor: pointer; }
 .tech[data-n]:hover, .tech[data-n]:focus-visible { background: var(--bg); color: var(--cream); transform: translateY(-2px); }
-.tech[data-n]:hover sup, .tech[data-n]:focus-visible sup { background: var(--lavender); color: var(--lavender-ink); }
 .tech[data-n]:active { transform: scale(.96); }
 .card-tech :focus-visible { outline-color: var(--bg); }
 
@@ -472,9 +472,29 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .grid-title.is-empty { display: none; }
 .grid-title-more { margin-top: 88px; color: var(--text-2); }
 /* Keeps anchored cards clear of the fixed top bar */
-.project[id] { scroll-margin-top: 110px; }
+.project[id] { scroll-margin-top: var(--nav-clearance); }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 48px 32px; perspective: 1400px; }
 .all-repos { margin-top: 56px; }
+
+/* Class exercises: one row each (title and line, chips, arrow) instead of a big card */
+.more-list { border-top: 1px solid var(--line); }
+.project.more-item {
+  flex-direction: row; align-items: center; gap: 24px;
+  padding: 22px 12px; border-bottom: 1px solid var(--line);
+  transition: background-color var(--dur-mid) var(--ease);
+}
+.more-item .project-body { flex: 1; min-width: 0; }
+.more-item .project-body h3 { font-size: 19px; }
+.more-item .project-body > p { font-size: 15px; }
+.more-item .chips { margin: 0; flex-shrink: 0; }
+.more-arrow { font-size: 18px; color: var(--text-2); transition: transform var(--dur-mid) var(--ease), color var(--dur-mid) var(--ease); }
+.more-item:hover, .more-item:focus-visible { background: var(--bg-2); }
+.more-item:hover .more-arrow, .more-item:focus-visible .more-arrow { transform: translate(3px, -3px); color: var(--lavender); }
+@media (max-width: 700px) {
+  .project.more-item { flex-wrap: wrap; gap: 12px; padding: 18px 4px; }
+  .more-item .project-body { flex-basis: calc(100% - 40px); }
+  .more-item .chips { order: 3; }
+}
 
 /* ---------- Project cards ---------- */
 .project { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
@@ -504,8 +524,6 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   will-change: transform; /* own GPU layer: tilting it doesn't repaint */
 }
 .project.wide .panel { --panel-h: 340px; font-size: 15px; }
-.grid-more .panel { --panel-h: 190px; }
-.grid-more .project.wide .panel { --panel-h: 260px; }
 /* Cursor glow and a sheen that sweeps across on hover */
 .panel::before {
   content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none;
@@ -537,18 +555,58 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 }
 .project:hover .line-scan { opacity: 1; }
 
-/* PaySecure card: the extension popup, with the extension's own dark colours (its theme.css) in both site themes.
+/* PaySecure card: a checkout page in a small browser, with the extension popup open on top.
+   The popup keeps the extension's own dark colours (its theme.css) in both site themes.
    Without JS or with reduced motion it shows the final state; js/paysecure-demo.js replays it. */
-/* As tall as Rastro's panel, its neighbour on wide screens: the four rows and the notice fit without overlapping */
-.ps-demo { --panel-h: 340px; padding: 0; }
+.project.full .panel.ps-demo { --panel-h: 390px; padding: 0; } /* the four rows and the notice fit without overlapping */
+@media (min-width: 901px) { .ps-card .panel { order: 2; } } /* panel on the right: alternates with Furniro */
+
+.ps-browser { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-3); }
+.ps-browser p { margin: 0; }
+.ps-bar {
+  display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+  border-bottom: 1px solid var(--line); background: var(--bg-2); font: 11px/1 var(--font-mono); color: var(--text-2);
+}
+.ps-bar > i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.ps-url { flex: 1; margin: 0 8px; padding: 6px 10px; border-radius: 999px; background: var(--bg-3); }
+/* Toolbar icon with the blocked count, like a real extension badge */
+.ps-icon { position: relative; width: 18px; height: 18px; margin-right: 8px; border-radius: 5px; background: linear-gradient(135deg, #46edbb, #0a8a73); }
+.ps-icon b {
+  position: absolute; right: -9px; top: -7px; min-width: 16px; padding: 2px 3px; border-radius: 999px;
+  background: #c0352b; color: #fff; font: 600 9px/1 var(--font-display); text-align: center;
+}
+.ps-page { display: grid; align-content: start; gap: 12px; width: 34%; padding: 22px 24px; font: 13px/1.3 var(--font-display); color: var(--text); }
+.ps-page-title { font-weight: 600; font-size: 16px; }
+.ps-line { display: flex; gap: 12px; color: var(--text-2); }
+.ps-line i { flex: 1; height: 10px; margin-top: 3px; border-radius: 4px; background: var(--line-strong); }
+.ps-total { display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--line-strong); }
+.ps-pay-button { justify-self: start; padding: 8px 20px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 600; }
+
 .ps-popup {
   --ps-text: #e6edf7; --ps-muted: #93a4bc; --ps-line: #213149;
   --ps-accent: #3ddba6; --ps-accent-soft: rgba(20, 184, 134, .14);
   --ps-danger: #ff8a80; --ps-danger-soft: rgba(240, 82, 70, .16);
-  position: relative; height: 100%; padding: 14px 16px; overflow: hidden;
+  position: absolute; top: 46px; right: 14px; bottom: 12px; width: min(380px, 62%);
+  padding: 14px 16px; overflow: hidden; border-radius: 12px;
   background: linear-gradient(160deg, #0f2546, #0a1424 60%);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .55);
   color: var(--ps-text); font: 12px/1.4 var(--font-display);
 }
+/* Medium screens: the panel is a narrow column, so the cart sketch goes and the popup takes the width */
+@media (min-width: 901px) and (max-width: 1150px) {
+  .ps-page { display: none; }
+  .ps-popup { left: 14px; width: auto; }
+}
+/* Phones: no room for the browser, the popup fills the panel */
+@media (max-width: 600px) {
+  .ps-browser { display: none; }
+  .ps-popup { inset: 0; width: auto; border-radius: 0; box-shadow: none; }
+  .project.full .panel.ps-demo { --panel-h: 320px; }
+}
+
+/* The wand exercise: same layout as the big cards, with a smaller panel */
+.project.full.wand-card { margin-bottom: 40px; }
+.project.full.wand-card .panel { --panel-h: 240px; }
 .ps-popup p { margin: 0; }
 .ps-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
 .ps-logo { width: 20px; height: 20px; flex-shrink: 0; }
@@ -568,7 +626,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   display: flex; justify-content: space-between; gap: 8px; padding: 3px 8px;
   border-radius: 6px; background: var(--ps-danger-soft); font: 11px/1.5 var(--font-mono);
 }
-.ps-row i { font-style: normal; color: var(--ps-danger); }
+.ps-row i { font-style: normal; color: var(--ps-danger); white-space: nowrap; }
 .ps-row-pay { background: var(--ps-accent-soft); }
 .ps-row-pay i { color: var(--ps-accent); }
 .ps-row-pay i::before { content: "✓ "; }
@@ -648,8 +706,6 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .project:hover .project-body h3, .project:focus-visible .project-body h3,
 .has-demo:focus-within .project-body h3 { color: var(--lavender); background-size: 100% 1px; }
 .project-body > p:not(.chips) { color: var(--text-2); font-size: 16px; max-width: 52ch; }
-.grid-more .project-body h3 { font-size: 19px; }
-.grid-more .project-body > p:not(.chips) { font-size: 15px; }
 /* Furniro: my Jira tasks */
 .task-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 .task-list li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; font-size: 15px; color: var(--text); }
@@ -658,7 +714,8 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 .chips span { font: 14px/1 var(--font-display); padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-2); }
 
 /* Projects with a demo: the title link covers the whole card, the buttons sit on top */
-.project.has-demo { position: relative; }
+/* The title link stretches over the whole card (::after), so the card must be its box */
+.project.has-demo, article.project { position: relative; }
 .project-link::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: var(--radius-sm); }
 .project-link:focus-visible { outline: none; }
 .project-link:focus-visible::after { outline: 2px solid var(--lavender); outline-offset: 8px; }
@@ -1139,9 +1196,6 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 @media (prefers-reduced-motion: reduce) {
   .git-fill::after, .git-tip, .git-node.is-active .git-dot::after, .git-node.is-active .git-msg::after { animation: none; }
   .git-msg { clip-path: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .js .timeline-item { opacity: 1; }

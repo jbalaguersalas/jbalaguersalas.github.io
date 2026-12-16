@@ -9,7 +9,8 @@ export function setupThemeToggle() {
   const isLight = () => root.dataset.theme === "light";
   const sync = () => {
     button.setAttribute("aria-label", isLight() ? "Cambiar a tema oscuro" : "Cambiar a tema claro");
-    $('meta[name="theme-color"]').content = cssVar("--bg");
+    const themeColor = $('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = cssVar("--bg");
   };
   sync();
   const toggle = () => {

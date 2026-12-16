@@ -9,15 +9,16 @@ export function setupGitBranch() {
 
   const nodesEl = $(".git-nodes", branch);
 
-  // Static commit data — all strings are ours, never from the API or the user
+  // Decorative commits (made-up hashes), one per section. All strings are ours, never from the API or the user
   const COMMITS = [
-    { sel: ".project.full.has-demo",               hash: "9db462b", msg: "feat: furniro",   mod: ""        },
-    { sel: ".project.wide.has-demo",               hash: "b951268", msg: "feat: rastro",    mod: ""        },
-    { sel: '[data-wake-url*="fitval"]',            hash: "a3f8c01", msg: "feat: fitval",    mod: ""        },
-    { sel: "#sobre-mi",                            hash: "e7d4b21", msg: "feat: portfolio", mod: ""        },
-    { sel: "#recorrido",                           hash: "5c0e9a4", msg: "docs: recorrido", mod: ""        },
-    { sel: 'section[aria-labelledby="stack-title"]', hash: "2f81d6e", msg: "chore: stack",  mod: ""        },
-    { sel: "#contacto",                            hash: null,      msg: "✉ hablamos",      mod: "contact" },
+    { sel: ".project.full.has-demo",                 hash: "9db462b", msg: "feat: furniro" },
+    { sel: "#paysecure",                             hash: "6ce659d", msg: "feat: paysecure" },
+    { sel: ".project.wide.has-demo",                 hash: "b951268", msg: "feat: rastro" },
+    { sel: '[data-wake-url*="fitval"]',              hash: "a3f8c01", msg: "feat: fitval" },
+    { sel: "#sobre-mi",                              hash: "e7d4b21", msg: "feat: portfolio" },
+    { sel: "#recorrido",                             hash: "5c0e9a4", msg: "docs: recorrido" },
+    { sel: 'section[aria-labelledby="stack-title"]', hash: "2f81d6e", msg: "chore: stack" },
+    { sel: "#contacto",                              hash: null,      msg: "✉ hablamos", mod: "contact" },
   ].filter(({ sel }) => $(sel));
 
   // Helper: build one node with createElement (no innerHTML on dynamic data)
@@ -130,5 +131,6 @@ export function setupGitBranch() {
 
   // Fonts, images and the project filter change the page height: measure again when that happens
   new ResizeObserver(measure).observe(document.body);
+  // Also on resize: measure() uses innerHeight, which changes without the body resizing (mobile URL bar)
   window.addEventListener("resize", measure, { passive: true });
 }

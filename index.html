@@ -143,8 +143,8 @@
           </div>
           <dl class="card-stats">
             <div><dt>Proyectos</dt><dd data-count="6">6</dd></div>
-            <div><dt>Prácticas de clase</dt><dd data-count="5">5</dd></div>
-            <div><dt>Proyectos desplegados</dt><dd data-count="4">4</dd></div>
+            <div><dt>Ejercicios de clase</dt><dd data-count="4">4</dd></div>
+            <div><dt>Webs y APIs en línea</dt><dd data-count="3">3</dd></div>
           </dl>
         </article>
 
@@ -228,32 +228,42 @@
           </div>
         </article>
 
-        <article class="project" id="paysecure" data-tags="javascript frontend">
-          <!-- Live replay of the extension popup (same texts and colours as PaySecure). js/paysecure-demo.js animates it -->
+        <article class="project full ps-card" id="paysecure" data-tags="javascript frontend">
+          <!-- A checkout page with the extension popup open: a replay with PaySecure's own texts and colours (js/paysecure-demo.js) -->
           <div class="panel ps-demo" aria-hidden="true">
+            <div class="ps-browser">
+              <p class="ps-bar"><i></i><i></i><i></i><span class="ps-url">tienda.example/checkout</span><span class="ps-icon"><b data-ps-count>23</b></span></p>
+              <div class="ps-page">
+                <p class="ps-page-title">Tu carrito</p>
+                <p class="ps-line"><i></i><span>39,90 €</span></p>
+                <p class="ps-line"><i></i><span>12,50 €</span></p>
+                <p class="ps-total">Total <b>52,40 €</b></p>
+                <p class="ps-pay-button">Pagar</p>
+              </div>
+            </div>
             <div class="ps-popup">
               <p class="ps-head">
                 <svg class="ps-logo" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" focusable="false">
                   <defs>
-                    <linearGradient id="ps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14376A"/><stop offset="1" stop-color="#071428"/></linearGradient>
-                    <linearGradient id="ps-white" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4D7EB"/></linearGradient>
-                    <linearGradient id="ps-green" x1="0.3" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#46EDBB"/><stop offset="0.55" stop-color="#19C190"/><stop offset="1" stop-color="#0A8A73"/></linearGradient>
-                    <clipPath id="ps-shield"><path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 C42 104 25 85 25 58 V21 C39 21 53 17 64 9 Z"/></clipPath>
+                    <linearGradient id="ps-logo-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14376A"/><stop offset="1" stop-color="#071428"/></linearGradient>
+                    <linearGradient id="ps-logo-white" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4D7EB"/></linearGradient>
+                    <linearGradient id="ps-logo-green" x1="0.3" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#46EDBB"/><stop offset="0.55" stop-color="#19C190"/><stop offset="1" stop-color="#0A8A73"/></linearGradient>
+                    <clipPath id="ps-logo-shield"><path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 C42 104 25 85 25 58 V21 C39 21 53 17 64 9 Z"/></clipPath>
                   </defs>
-                  <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
+                  <rect width="128" height="128" rx="28" fill="url(#ps-logo-bg)"/>
                   <!-- Shield: white half and green half -->
-                  <path d="M64 9 C53 17 39 21 25 21 V58 C25 85 42 104 64 119 Z" fill="url(#ps-white)"/>
-                  <path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 Z" fill="url(#ps-green)"/>
+                  <path d="M64 9 C53 17 39 21 25 21 V58 C25 85 42 104 64 119 Z" fill="url(#ps-logo-white)"/>
+                  <path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 Z" fill="url(#ps-logo-green)"/>
                   <!-- Thin highlight under the top edge -->
                   <path d="M26.5 22.5 C40 22.3 53 18.5 64 11.2 C75 18.5 88 22.3 101.5 22.5" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" fill="none"/>
                   <!-- Thin dark line between the two halves, cut to the shield -->
-                  <path clip-path="url(#ps-shield)" d="M64 0 V128" stroke="#0A1E3C" stroke-width="2.4" fill="none"/>
+                  <path clip-path="url(#ps-logo-shield)" d="M64 0 V128" stroke="#0A1E3C" stroke-width="2.4" fill="none"/>
                   <!-- Keyhole -->
                   <path d="M64 44 A11 11 0 0 1 69 64.8 L73 86 Q73.3 88 71 88 H57 Q54.7 88 55 86 L59 64.8 A11 11 0 0 1 64 44 Z" fill="#0A1E3C"/>
                 </svg>
                 PaySecure <span class="ps-live">En vivo</span>
               </p>
-              <p class="ps-count"><b>23</b> rastreadores bloqueados en esta página</p>
+              <p class="ps-count"><b data-ps-count>23</b> rastreadores bloqueados en esta página</p>
               <ul class="ps-list">
                 <li class="ps-row"><span>google-analytics.com</span><i>bloqueado</i></li>
                 <li class="ps-row"><span>connect.facebook.net</span><i>bloqueado</i></li>
@@ -264,10 +274,17 @@
             </div>
           </div>
           <div class="project-body">
-            <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure</a></h3>
-            <p>Mi extensión para Chrome, Edge y Firefox: bloquea rastreadores mientras compras sin romper nunca el pago. Un script de Python convierte la lista EasyPrivacy en reglas de bloqueo de Manifest V3. Pagos, bancos e inicio de sesión siempre pasan, y al llegar al pago ofrece terminarlo en una ventana aparte con protección reforzada.</p>
-            <p class="chips"><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Manifest V3</span><span>Python</span></p>
-            <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
+            <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure: mi extensión de navegador</a></h3>
+            <p>Bloquea rastreadores mientras compras y nunca rompe el pago. Funciona en Chrome, Edge y Firefox, y la he hecho yo de principio a fin.</p>
+            <ul class="task-list">
+              <li><b>Reglas</b>Un script de Python convierte la lista EasyPrivacy en reglas de bloqueo de Manifest V3</li>
+              <li><b>Pagos</b>Pagos, bancos e inicio de sesión nunca se bloquean</li>
+              <li><b>Ventana</b>Detecta la página de pago y ofrece terminarlo en una ventana aparte, más protegida</li>
+              <li><b>Huella</b>Protege la huella digital y borra las cookies de rastreo</li>
+              <li><b>CI</b>ESLint y auditoría de seguridad de las dependencias en cada cambio</li>
+            </ul>
+            <p class="chips"><span>JavaScript</span><span>Manifest V3</span><span>Python</span><span>ESLint</span></p>
+            <p class="project-buttons"><a class="btn-demo" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Ver el código <span aria-hidden="true">↗</span></a></p>
           </div>
         </article>
 
@@ -319,7 +336,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
         </article>
 
-        <a class="project" data-tags="backend typescript" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">
+        <article class="project" data-tags="backend typescript">
           <div class="panel" aria-hidden="true">
             <p class="panel-header">// postgresql</p>
 <pre><span class="c-lavender">await</span> client.query(<span class="c-cream">'BEGIN'</span>);
@@ -328,40 +345,25 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
 <span class="c-lavender">await</span> client.query(<span class="c-cream">'COMMIT'</span>);</pre>
           </div>
           <div class="project-body">
-            <h3>Libros y pedidos</h3>
+            <h3><a class="project-link" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">Libros y pedidos</a></h3>
             <p>API con NestJS y PostgreSQL. Partí del código que hicimos en clase y le añadí los pedidos, con transacciones para el stock.</p>
             <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>Supabase</span></p>
+            <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
           </div>
-        </a>
+        </article>
 
       </div>
 
       <p class="grid-title grid-title-more"><span>Más proyectos y ejercicios</span><i aria-hidden="true"></i></p>
-      <div class="grid grid-more">
-
-        <a class="project" data-tags="typescript" href="https://github.com/jbalaguersalas/Bikram-typescript" target="_blank" rel="noopener">
-          <div class="panel" aria-hidden="true">
-            <p class="panel-header">// typescript</p>
-<pre><span class="c-lavender">function</span> primero&lt;<span class="c-cream">T</span>&gt;(
-  lista: <span class="c-cream">T</span>[]
-): <span class="c-cream">T</span> | <span class="c-lavender">undefined</span> {
-  <span class="c-lavender">return</span> lista[0];
-}</pre>
-          </div>
-          <div class="project-body">
-            <h3>Ejercicios de TypeScript</h3>
-            <p>Veinte ejercicios de clase para practicar tipos, interfaces, clases y genéricos.</p>
-            <p class="chips"><span>TypeScript</span><span>20 ejercicios</span></p>
-          </div>
-        </a>
-
-        <a class="project" data-tags="frontend javascript" href="https://github.com/jbalaguersalas/DOM-varita-magica" target="_blank" rel="noopener">
+      <div class="more-projects">
+        <!-- The one exercise you can play with: a toy page that changes colour under the cursor (js/pointer-effects.js) -->
+        <a class="project full wand-card" data-tags="frontend javascript" href="https://github.com/jbalaguersalas/DOM-varita-magica" target="_blank" rel="noopener">
           <div class="panel panel-wand" aria-hidden="true">
             <p class="panel-header">// dom</p>
             <div class="wand-page">
               <p class="wand-title"><span class="w">Mi</span> <span class="w">página</span> <span class="w">mágica</span></p>
               <p class="wand-text"><span class="w">Pasa</span> <span class="w">la</span> <span class="w">varita</span> <span class="w">por</span> <span class="w">encima</span> <span class="w">y</span> <span class="w">cambian</span> <span class="w">los</span> <span class="w">colores.</span></p>
-              <div class="wand-images"><i class="w">imagen</i><i class="w">imagen</i><i class="w">imagen</i></div>
+              <div class="wand-images"><i class="w">◐</i><i class="w">△</i><i class="w">✦</i></div>
             </div>
           </div>
           <div class="project-body">
@@ -370,43 +372,33 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
             <p class="chips"><span>JavaScript</span><span>Eventos</span></p>
           </div>
         </a>
-
-        <a class="project" data-tags="javascript" href="https://github.com/jbalaguersalas/JS-Asynchronous-code" target="_blank" rel="noopener">
-          <div class="panel" aria-hidden="true">
-            <p class="panel-header">// request</p>
-<pre><span class="c-lavender">GET</span> dog.ceo/api/breeds/image/random
-<span class="c-muted">// response</span>
-{ <span class="c-cream">"status"</span>: "success" }</pre>
-          </div>
-          <div class="project-body">
-            <h3>Peticiones a APIs</h3>
-            <p>Ejercicios para practicar <code>fetch</code> y async/await con la Dog API y la API de GitHub.</p>
-            <p class="chips"><span>JavaScript</span><span>fetch</span><span>9 ejercicios</span></p>
-          </div>
-        </a>
-
-        <a class="project" data-tags="frontend" href="https://github.com/jbalaguersalas/web-cv" target="_blank" rel="noopener">
-          <div class="panel panel-shot" aria-hidden="true">
-            <img src="img/cv.jpg" alt="" width="720" height="1300" loading="lazy" decoding="async" data-tour="0.175 0.425 0.655 0.865 1">
-          </div>
-          <div class="project-body">
-            <h3>Currículum web</h3>
-            <p>Práctica de maquetación: completar en HTML y CSS una plantilla de currículum de Figma que el profesor dejó empezada.</p>
-            <p class="chips"><span>HTML</span><span>CSS</span></p>
-          </div>
-        </a>
-
-        <a class="project wide" data-tags="frontend" href="https://github.com/jbalaguersalas/docker-web-minimalista" target="_blank" rel="noopener">
-          <div class="panel panel-shot" aria-hidden="true">
-            <img src="img/docker.jpg" alt="" width="960" height="1650" loading="lazy" decoding="async" data-tour="0.15 0.39 0.63 0.865 1">
-          </div>
-          <div class="project-body">
-            <h3>Maqueta de Figma en Docker</h3>
-            <p>El diseño de Figma de un portfolio pasado a HTML y CSS, empezando por móvil, y servido en un contenedor de Docker con nginx.</p>
+        <!-- Class exercises: a short list, so the main projects stand out -->
+        <div class="more-list">
+          <a class="project more-item" data-tags="typescript" href="https://github.com/jbalaguersalas/Bikram-typescript" target="_blank" rel="noopener">
+            <div class="project-body">
+              <h3>Ejercicios de TypeScript</h3>
+              <p>Veinte ejercicios de clase para practicar tipos, interfaces, clases y genéricos.</p>
+            </div>
+            <p class="chips"><span>TypeScript</span></p>
+            <span class="more-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="project more-item" data-tags="javascript" href="https://github.com/jbalaguersalas/JS-Asynchronous-code" target="_blank" rel="noopener">
+            <div class="project-body">
+              <h3>Peticiones a APIs</h3>
+              <p>Nueve ejercicios de <code>fetch</code> y async/await con la Dog API y la API de GitHub.</p>
+            </div>
+            <p class="chips"><span>JavaScript</span></p>
+            <span class="more-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="project more-item" data-tags="frontend" href="https://github.com/jbalaguersalas/docker-web-minimalista" target="_blank" rel="noopener">
+            <div class="project-body">
+              <h3>Maqueta de Figma en Docker</h3>
+              <p>Un diseño de Figma pasado a HTML y CSS, empezando por móvil, y servido con nginx en un contenedor de Docker.</p>
+            </div>
             <p class="chips"><span>HTML</span><span>CSS</span><span>Docker</span></p>
-          </div>
-        </a>
-
+            <span class="more-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
       <a class="pill pill-outline all-repos" href="https://github.com/jbalaguersalas?tab=repositories" target="_blank" rel="noopener">Ver todos mis repositorios en GitHub</a>
@@ -416,15 +408,15 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
     <section id="sobre-mi" class="section profile">
       <div class="profile-intro">
         <h2 class="serif">Quién soy y qué busco</h2>
-        <p class="profile-lead">Busco mi <em>primer empleo</em> como desarrollador Full Stack junior, presencial en Valencia.</p>
+        <p class="profile-lead">Quiero mi <em>primer puesto</em> como desarrollador Full Stack junior, presencial o híbrido en Valencia.</p>
         <div class="profile-text">
           <p>Vengo del Bachillerato de Ciencias Sociales y Economía y desde septiembre de 2026 hago el bootcamp Full Stack Developer de The Bridge.</p>
           <p>Allí he construido los proyectos que ves arriba. El más grande es Furniro, una tienda que hacemos entre toda la clase con tareas en Jira, revisión de código y despliegue automático. Yo me encargué del carrito, con sus tests.</p>
         </div>
         <ol class="traits">
-          <li><span>01</span>Aprendo rápido</li>
-          <li><span>02</span>Soy puntual</li>
-          <li><span>03</span>Soy constante</li>
+          <li><span>01</span>Jira y pull requests en equipo</li>
+          <li><span>02</span>Tests en Furniro y FitVal</li>
+          <li><span>03</span>PaySecure, de la idea a tres navegadores</li>
         </ol>
         <div class="actions">
           <a class="pill pill-cream" href="cv/CV-Shema-Full-Stack-Junior.pdf" download>Descargar CV <span class="pill-note">PDF</span></a>
@@ -448,7 +440,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
 
         <dl class="dossier-meta">
           <div><dt>Ciudad</dt><dd>Valencia</dd></div>
-          <div><dt>Modalidad</dt><dd>Presencial</dd></div>
+          <div><dt>Modalidad</dt><dd>Presencial o híbrido</dd></div>
           <div><dt>Disponible</dt><dd>Desde el 18 dic. 2026</dd></div>
           <div><dt>Carnet</dt><dd>B y coche</dd></div>
         </dl>
@@ -464,11 +456,6 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
             <p class="dossier-when">2021 – 2024</p>
             <p class="dossier-what">Bachillerato de Ciencias Sociales y Economía</p>
             <p class="dossier-where">IES Benimamet</p>
-          </li>
-          <li>
-            <p class="dossier-when">2017 – 2021</p>
-            <p class="dossier-what">Educación Secundaria (ESO)</p>
-            <p class="dossier-where">Colegio El Ave María</p>
           </li>
         </ol>
 
@@ -554,7 +541,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
       <div class="contact-inner">
         <!-- The title is split into letters hidden from screen readers, so aria-label gives the whole title -->
         <h2 class="contact-title" aria-label="¿Hablamos?"><span aria-hidden="true">¿</span><span aria-hidden="true">H</span><span aria-hidden="true">a</span><span aria-hidden="true">b</span><span aria-hidden="true">l</span><span aria-hidden="true">a</span><span aria-hidden="true">m</span><span aria-hidden="true">o</span><span aria-hidden="true">s</span><span aria-hidden="true">?</span></h2>
-        <p>Busco mi primer empleo como desarrollador Full Stack, presencial en Valencia. Si tienes un puesto o quieres preguntarme por un proyecto, escríbeme.</p>
+        <p>¿Tienes un puesto junior o quieres preguntarme por un proyecto? Escríbeme.</p>
         <div class="actions">
           <a class="pill pill-dark" href="mailto:paysecuredev@protonmail.com">paysecuredev@protonmail.com</a>
           <button class="pill pill-outline-dark" id="copy-email" type="button">Copiar correo</button>

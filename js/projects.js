@@ -12,12 +12,11 @@ const tagsOf = (project) => project.dataset.tags.split(" ");
 /* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
 export function setupCodePanels() {
   $$(".panel pre").forEach((pre) => {
-    // innerHTML reads our own static HTML from the page, never from user input or an API.
-    // It wraps each line in a <span> for the scan animation; the content itself doesn't change.
+    // innerHTML only touches our own static markup (the page's code panels and NEW_TAB_NOTE),
+    // never user input or API data. Each line gets a <span> for the scan animation.
     pre.innerHTML = pre.innerHTML.split("\n").map((line) => `<span class="code-line">${line || " "}</span>`).join("");
-    pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>'); // our own static markup
+    pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
   });
-  // NEW_TAB_NOTE is a constant we define above — not user data — so insertAdjacentHTML is safe.
   $$('a[target="_blank"]').forEach((link) => link.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
 }
 
@@ -76,7 +75,7 @@ export function setupFilters() {
   }));
 }
 
-/* ---------- Tech chips: count the projects using each one; click to highlight them ---------- */
+/* ---------- Tech chips: click one to highlight the projects that use it (a chip no project uses stays plain text) ---------- */
 export function setupTechChips() {
   const uses = (project, tech) => {
     const name = tech.toLowerCase();
@@ -97,10 +96,9 @@ export function setupTechChips() {
       return chip.replaceWith(span);
     }
     chip.dataset.n = count;
-    chip.insertAdjacentHTML("beforeend", `<sup aria-hidden="true">${count}</sup>`);
-    const whatToSee = count === 1 ? "el proyecto que la usa" : `los ${count} proyectos que la usan`;
-    // The label starts with the visible text (name + count), so screen readers match what sighted users see
-    chip.setAttribute("aria-label", `${tech}${count}: ver ${whatToSee}`);
+    const whatToSee = count === 1 ? "el proyecto que la usa" : "los proyectos que la usan";
+    // The label starts with the visible text, so screen readers match what sighted users see
+    chip.setAttribute("aria-label", `${tech}: ver ${whatToSee}`);
     chip.addEventListener("click", () => {
       const all = $('.filter[data-filter="all"]');
       if (all && !all.classList.contains("is-active")) all.click();
@@ -123,9 +121,9 @@ export function wakeRenderApis() {
       badge.textContent = text;
       badge.classList.toggle("is-waking", waking);
     };
-    setBadge("Despertando…", true);
+    setBadge("Arrancando la demo…", true);
     // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
     fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
-      .then(() => setBadge("Despierta", false), () => setBadge("Dormida: tarda un minuto", true));
+      .then(() => setBadge("En línea", false), () => setBadge("La demo tarda ~1 min", true));
   });
 }

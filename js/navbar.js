@@ -13,8 +13,11 @@ export function setupNavbar() {
   }, { passive: true });
 
   const links = $$(".navbar-links a");
-  const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-    if (entry.isIntersecting) links.forEach((link) => link.classList.toggle("is-current", link.getAttribute("href") === `#${entry.target.id}`));
-  }), { rootMargin: "-45% 0px -50% 0px" });
+  // Sections crossing the middle of the screen. Back in the hero there is none, so no link stays marked
+  const inView = new Set();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => (entry.isIntersecting ? inView.add(`#${entry.target.id}`) : inView.delete(`#${entry.target.id}`)));
+    links.forEach((link) => link.classList.toggle("is-current", inView.has(link.getAttribute("href"))));
+  }, { rootMargin: "-45% 0px -50% 0px" });
   links.forEach((link) => { const section = $(link.getAttribute("href")); if (section) observer.observe(section); });
 }

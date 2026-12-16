@@ -1,6 +1,6 @@
 // GSAP animations, smooth scroll (Lenis), the screenshot tours and the PaySecure demo.
 
-import { finePointer, setScrollToEl, $, $$ } from "./dom.js";
+import { finePointer, setScrollToEl, cssVar, $, $$ } from "./dom.js";
 import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
 import { setupPaySecureDemo } from "./paysecure-demo.js";
@@ -89,7 +89,8 @@ function setupSmoothScroll() {
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
-  setScrollToEl((el) => lenis.scrollTo(el, { duration: 1.4, offset: -120 }));
+  const navClearance = parseFloat(cssVar("--nav-clearance")) || 0;
+  setScrollToEl((el) => lenis.scrollTo(el, { duration: 1.4, offset: -navClearance }));
   $$('a[href^="#"]').forEach((link) => link.addEventListener("click", (event) => {
     const id = link.getAttribute("href");
     const target = id === "#inicio" ? 0 : $(id);
@@ -117,7 +118,7 @@ function animateHero() {
   const exit = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 };
   gsap.set(".hero-photo", { x: 0, xPercent: -50 });
   gsap.to(".hero-photo", { yPercent: 18, scale: 0.9, opacity: 0.35, ease: "none", scrollTrigger: exit });
-  letters.forEach((letter, i) => gsap.to(letter, { x: (i - 2) * 60, yPercent: [-22, 14, -8, 18, -14][i], rotate: (i - 2) * 3, ease: "none", scrollTrigger: exit }));
+  letters.forEach((letter, i) => gsap.to(letter, { x: (i - 2) * 60, yPercent: [-22, 14, -8, 18, -14][i % 5], rotate: (i - 2) * 3, ease: "none", scrollTrigger: exit }));
   gsap.to(".hero-row, .hero-footer", { y: -60, opacity: 0, ease: "none", scrollTrigger: { ...exit, end: "60% top" } });
 
   if (!finePointer) return;
@@ -156,7 +157,7 @@ function animateHeadings() {
 
 function animateAbout() {
   gsap.from(".card", {
-    y: 80, opacity: 0, rotation: (i) => [-5, 0, 5][i], duration: 1.2, stagger: 0.12, ease: "expo.out",
+    y: 80, opacity: 0, rotation: (i) => [-5, 0, 5][i % 3], duration: 1.2, stagger: 0.12, ease: "expo.out",
     scrollTrigger: { trigger: ".bento", start: "top 82%" },
   });
   gsap.from(".months li, .card-stats div, .tech-group, .card-list li", {
@@ -192,7 +193,8 @@ function animateProjects() {
   });
   if (!finePointer) return;
   projects.forEach((project) => {
-    tilt(project, $(".panel", project), 8, 6);
+    const panel = $(".panel", project);
+    if (panel) tilt(project, panel, 8, 6); // the rows in the exercise list have no panel
     // The highlight steps through the code lines like a debugger
     const scan = $(".line-scan", project), lines = $$(".code-line", project);
     if (!scan || !lines.length) return;
