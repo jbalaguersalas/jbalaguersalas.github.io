@@ -193,7 +193,7 @@
     <section id="proyectos" class="section">
       <div class="section-header">
         <h2 class="serif">Lo que he construido</h2>
-        <p>Arriba, lo más completo: la tienda que hacemos en equipo, una web con su propia API, dos APIs con NestJS y mi extensión de navegador, PaySecure. Debajo, prácticas y ejercicios de clase.</p>
+        <p>Arriba, lo más completo: la tienda que hacemos en equipo y <a href="#paysecure">PaySecure</a> (mi extensión de navegador). Después, una web con su propia API, dos APIs con NestJS y prácticas de clase.</p>
       </div>
 
       <!-- The counters inside <sup> are recalculated by js/projects.js -->
@@ -225,6 +225,36 @@
             </ul>
             <p class="chips"><span>React</span><span>TypeScript</span><span>Redux Toolkit</span><span>NestJS</span><span>Vitest</span><span>Jira</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas" target="_blank" rel="noopener">Mis pull requests <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack" target="_blank" rel="noopener">Repo del equipo</a></p>
+          </div>
+        </article>
+
+        <article class="project" id="paysecure" data-tags="javascript frontend">
+          <div class="panel panel-shot" aria-hidden="true">
+            <!-- PaySecure logo -->
+            <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="ps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14376A"/><stop offset="1" stop-color="#071428"/></linearGradient>
+                <linearGradient id="ps-white" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4D7EB"/></linearGradient>
+                <linearGradient id="ps-green" x1="0.3" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#46EDBB"/><stop offset="0.55" stop-color="#19C190"/><stop offset="1" stop-color="#0A8A73"/></linearGradient>
+                <clipPath id="ps-shield"><path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 C42 104 25 85 25 58 V21 C39 21 53 17 64 9 Z"/></clipPath>
+              </defs>
+              <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
+              <!-- Shield: white half and green half -->
+              <path d="M64 9 C53 17 39 21 25 21 V58 C25 85 42 104 64 119 Z" fill="url(#ps-white)"/>
+              <path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 Z" fill="url(#ps-green)"/>
+              <!-- Thin highlight under the top edge -->
+              <path d="M26.5 22.5 C40 22.3 53 18.5 64 11.2 C75 18.5 88 22.3 101.5 22.5" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+              <!-- Thin dark line between the two halves, cut to the shield -->
+              <path clip-path="url(#ps-shield)" d="M64 0 V128" stroke="#0A1E3C" stroke-width="2.4" fill="none"/>
+              <!-- Keyhole -->
+              <path d="M64 44 A11 11 0 0 1 69 64.8 L73 86 Q73.3 88 71 88 H57 Q54.7 88 55 86 L59 64.8 A11 11 0 0 1 64 44 Z" fill="#0A1E3C"/>
+            </svg>
+          </div>
+          <div class="project-body">
+            <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure</a></h3>
+            <p>Extensión de navegador que bloquea rastreadores y publicidad sin romper los pagos. Usa EasyPrivacy y protege tu huella digital.</p>
+            <p class="chips"><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Manifest V3</span><span>Python</span></p>
+            <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
           </div>
         </article>
 
@@ -273,36 +303,6 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
             <p>API para un gimnasio con NestJS: planes, horario de clases y login con JWT. Permisos por rol, tests e2e y lint automático en cada pull request. Tiene su propia web en React: planes, horario con plazas libres, registro y login, y un panel del staff para crear y borrar clases.</p>
             <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>JWT</span><span>Swagger</span><span>React</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://fitval-jbalaguer.netlify.app" target="_blank" rel="noopener">Ver la web <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://api-gimnasio-fitval.onrender.com/docs" target="_blank" rel="noopener">Probar la API</a><a class="btn-code" href="https://github.com/jbalaguersalas/api-gimnasio-fitval" target="_blank" rel="noopener">Código API</a><a class="btn-code" href="https://github.com/jbalaguersalas/fitval-web" target="_blank" rel="noopener">Código web</a></p>
-          </div>
-        </article>
-
-        <article class="project" data-tags="javascript frontend">
-          <div class="panel panel-shot" aria-hidden="true">
-            <!-- PaySecure logo -->
-            <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="ps-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14376A"/><stop offset="1" stop-color="#071428"/></linearGradient>
-                <linearGradient id="ps-white" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4D7EB"/></linearGradient>
-                <linearGradient id="ps-green" x1="0.3" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#46EDBB"/><stop offset="0.55" stop-color="#19C190"/><stop offset="1" stop-color="#0A8A73"/></linearGradient>
-                <clipPath id="ps-shield"><path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 C42 104 25 85 25 58 V21 C39 21 53 17 64 9 Z"/></clipPath>
-              </defs>
-              <rect width="128" height="128" rx="28" fill="url(#ps-bg)"/>
-              <!-- Shield: white half and green half -->
-              <path d="M64 9 C53 17 39 21 25 21 V58 C25 85 42 104 64 119 Z" fill="url(#ps-white)"/>
-              <path d="M64 9 C75 17 89 21 103 21 V58 C103 85 86 104 64 119 Z" fill="url(#ps-green)"/>
-              <!-- Thin highlight under the top edge -->
-              <path d="M26.5 22.5 C40 22.3 53 18.5 64 11.2 C75 18.5 88 22.3 101.5 22.5" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" fill="none"/>
-              <!-- Thin dark line between the two halves, cut to the shield -->
-              <path clip-path="url(#ps-shield)" d="M64 0 V128" stroke="#0A1E3C" stroke-width="2.4" fill="none"/>
-              <!-- Keyhole -->
-              <path d="M64 44 A11 11 0 0 1 69 64.8 L73 86 Q73.3 88 71 88 H57 Q54.7 88 55 86 L59 64.8 A11 11 0 0 1 64 44 Z" fill="#0A1E3C"/>
-            </svg>
-          </div>
-          <div class="project-body">
-            <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure</a></h3>
-            <p>Extensión de navegador que bloquea rastreadores y publicidad sin romper los pagos. Usa EasyPrivacy y protege tu huella digital.</p>
-            <p class="chips"><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Manifest V3</span><span>Python</span></p>
-            <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
           </div>
         </article>
 
