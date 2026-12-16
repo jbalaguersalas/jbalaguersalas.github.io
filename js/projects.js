@@ -122,9 +122,9 @@ export function wakeRenderApis() {
       badge.textContent = text;
       badge.classList.toggle("is-waking", waking);
     };
-    setBadge("Despertando…", true);
+    setBadge("Arrancando la demo…", true);
     // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
     fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
-      .then(() => setBadge("Despierta", false), () => setBadge("Dormida: tarda un minuto", true));
+      .then(() => setBadge("En línea", false), () => setBadge("La demo tarda ~1 min", true));
   });
 }

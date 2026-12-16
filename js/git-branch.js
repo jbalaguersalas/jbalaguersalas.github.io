@@ -12,6 +12,7 @@ export function setupGitBranch() {
   // Static commit data — all strings are ours, never from the API or the user
   const COMMITS = [
     { sel: ".project.full.has-demo",               hash: "9db462b", msg: "feat: furniro",   mod: ""        },
+    { sel: "#paysecure",                           hash: "6ce659d", msg: "feat: paysecure", mod: ""        },
     { sel: ".project.wide.has-demo",               hash: "b951268", msg: "feat: rastro",    mod: ""        },
     { sel: '[data-wake-url*="fitval"]',            hash: "a3f8c01", msg: "feat: fitval",    mod: ""        },
     { sel: "#sobre-mi",                            hash: "e7d4b21", msg: "feat: portfolio", mod: ""        },

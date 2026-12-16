@@ -22,10 +22,11 @@ test.describe("without JavaScript", () => {
 test("the exercise rows filter like the cards and keep their links", async ({ page }) => {
   await page.goto("/");
   const rows = page.locator(".more-item");
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(3);
   for (const row of await rows.all()) await expect(row).toHaveAttribute("href", /^https:\/\/github\.com\/jbalaguersalas\//);
 
   await page.locator('.filter[data-filter="backend"]').click();
   await expect(rows.first()).toBeHidden();
+  await expect(page.locator(".wand-card")).toBeHidden();
   await expect(page.locator(".grid-title-more")).toBeHidden(); // no exercise is backend: the group title hides too
 });

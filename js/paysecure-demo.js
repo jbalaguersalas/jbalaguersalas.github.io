@@ -9,10 +9,11 @@ export function setupPaySecureDemo() {
 
   const rows = $$(".ps-row", demo);
   const notice = $(".ps-alert", demo);
-  const count = $(".ps-count b", demo);
-  const total = Number(count.textContent);
+  // The popup counter and the badge on the toolbar icon show the same number
+  const counts = $$("[data-ps-count]", demo);
+  const total = Number(counts[0].textContent);
   const counter = { value: 0 };
-  const showCount = () => { count.textContent = String(Math.round(counter.value)); };
+  const showCount = () => counts.forEach((count) => { count.textContent = String(Math.round(counter.value)); });
 
   // Each loop starts from these values: no rows, counter at 0, notice hidden below the popup
   const replay = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2.5 })

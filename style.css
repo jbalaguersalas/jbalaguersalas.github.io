@@ -555,18 +555,57 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 }
 .project:hover .line-scan { opacity: 1; }
 
-/* PaySecure card: the extension popup, with the extension's own dark colours (its theme.css) in both site themes.
+/* PaySecure card: a checkout page in a small browser, with the extension popup open on top.
+   The popup keeps the extension's own dark colours (its theme.css) in both site themes.
    Without JS or with reduced motion it shows the final state; js/paysecure-demo.js replays it. */
-/* As tall as Rastro's panel, its neighbour on wide screens: the four rows and the notice fit without overlapping */
-.ps-demo { --panel-h: 340px; padding: 0; }
+.project.full .panel.ps-demo { --panel-h: 390px; padding: 0; } /* the four rows and the notice fit without overlapping */
+@media (min-width: 901px) { .ps-card .panel { order: 2; } } /* panel on the right: alternates with Furniro */
+
+.ps-browser { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-3); }
+.ps-browser p { margin: 0; }
+.ps-bar {
+  display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+  border-bottom: 1px solid var(--line); background: var(--bg-2); font: 11px/1 var(--font-mono); color: var(--text-2);
+}
+.ps-bar > i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.ps-url { flex: 1; margin: 0 8px; padding: 6px 10px; border-radius: 999px; background: var(--bg-3); }
+/* Toolbar icon with the blocked count, like a real extension badge */
+.ps-icon { position: relative; width: 18px; height: 18px; margin-right: 8px; border-radius: 5px; background: linear-gradient(135deg, #46edbb, #0a8a73); }
+.ps-icon b {
+  position: absolute; right: -9px; top: -7px; min-width: 16px; padding: 2px 3px; border-radius: 999px;
+  background: #c0352b; color: #fff; font: 600 9px/1 var(--font-display); text-align: center;
+}
+.ps-page { display: grid; align-content: start; gap: 12px; width: 34%; padding: 22px 24px; font: 13px/1.3 var(--font-display); color: var(--text); }
+.ps-page-title { font-weight: 600; font-size: 16px; }
+.ps-line { display: flex; gap: 12px; color: var(--text-2); }
+.ps-line i { flex: 1; height: 10px; margin-top: 3px; border-radius: 4px; background: var(--line-strong); }
+.ps-total { display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--line-strong); }
+.ps-pay-button { justify-self: start; padding: 8px 20px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 600; }
+
 .ps-popup {
   --ps-text: #e6edf7; --ps-muted: #93a4bc; --ps-line: #213149;
   --ps-accent: #3ddba6; --ps-accent-soft: rgba(20, 184, 134, .14);
   --ps-danger: #ff8a80; --ps-danger-soft: rgba(240, 82, 70, .16);
-  position: relative; height: 100%; padding: 14px 16px; overflow: hidden;
+  position: absolute; top: 46px; right: 14px; bottom: 12px; width: min(380px, 62%);
+  padding: 14px 16px; overflow: hidden; border-radius: 12px;
   background: linear-gradient(160deg, #0f2546, #0a1424 60%);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .55);
   color: var(--ps-text); font: 12px/1.4 var(--font-display);
 }
+/* Medium screens: the panel is a narrow column, so the cart sketch goes and the popup takes the width */
+@media (min-width: 901px) and (max-width: 1150px) {
+  .ps-page { display: none; }
+  .ps-popup { left: 14px; width: auto; }
+}
+/* Phones: no room for the browser, the popup fills the panel */
+@media (max-width: 600px) {
+  .ps-browser { display: none; }
+  .ps-popup { inset: 0; width: auto; border-radius: 0; box-shadow: none; }
+}
+
+/* The wand exercise: same layout as the big cards, with a smaller panel */
+.project.full.wand-card { margin-bottom: 40px; }
+.project.full.wand-card .panel { --panel-h: 240px; }
 .ps-popup p { margin: 0; }
 .ps-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
 .ps-logo { width: 20px; height: 20px; flex-shrink: 0; }
@@ -586,7 +625,7 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
   display: flex; justify-content: space-between; gap: 8px; padding: 3px 8px;
   border-radius: 6px; background: var(--ps-danger-soft); font: 11px/1.5 var(--font-mono);
 }
-.ps-row i { font-style: normal; color: var(--ps-danger); }
+.ps-row i { font-style: normal; color: var(--ps-danger); white-space: nowrap; }
 .ps-row-pay { background: var(--ps-accent-soft); }
 .ps-row-pay i { color: var(--ps-accent); }
 .ps-row-pay i::before { content: "✓ "; }
@@ -618,6 +657,29 @@ html:not(.js) .filter.is-active { box-shadow: inset 0 -2px var(--text); }
 }
 /* GSAP moves this one section by section (setupScreenshotTours): a CSS transition would lag behind it */
 .panel-shot img.has-tour { transition: filter var(--dur-mid) var(--ease); }
+
+/* Magic wand panel: a toy page whose words change colour under the cursor */
+.panel-wand { cursor: crosshair; }
+.wand-page { display: grid; gap: 12px; color: var(--text); }
+.wand-title { font: 400 26px/1 var(--font-serif); letter-spacing: -0.02em; }
+.wand-text { font: 14px/1.5 var(--font-display); color: var(--text-2); }
+.wand-page .w { display: inline-block; border-radius: 4px; transition: background-color var(--dur-mid) var(--ease), color var(--dur-mid) var(--ease), transform var(--dur-mid) var(--spring); }
+.wand-title .w, .wand-text .w { padding: 0 2px; }
+.wand-images { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wand-page .wand-images i {
+  display: grid; place-items: center; height: 52px; border-radius: 8px;
+  background: var(--bg-3); font: italic 400 15px/1 var(--font-serif); color: var(--text-2);
+}
+.wand-page .w[data-c] { color: var(--lavender-ink); }
+.wand-page .w[data-c="1"] { background: var(--wand-1); }
+.wand-page .w[data-c="2"] { background: var(--wand-2); }
+.wand-page .w[data-c="3"] { background: var(--wand-3); }
+.wand-page .w[data-c="4"] { background: var(--wand-4); }
+.wand-page .w.is-touched { transform: translateY(-2px) scale(1.06); }
+.spark {
+  position: absolute; z-index: 3; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 999px;
+  pointer-events: none; background: var(--cream);
+}
 
 /* Status badge on a panel ("En línea", "En equipo") */
 .panel-badge {

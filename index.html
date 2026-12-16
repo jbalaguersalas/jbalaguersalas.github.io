@@ -228,9 +228,19 @@
           </div>
         </article>
 
-        <article class="project" id="paysecure" data-tags="javascript frontend">
-          <!-- Live replay of the extension popup (same texts and colours as PaySecure). js/paysecure-demo.js animates it -->
+        <article class="project full ps-card" id="paysecure" data-tags="javascript frontend">
+          <!-- A checkout page with the extension popup open: a replay with PaySecure's own texts and colours (js/paysecure-demo.js) -->
           <div class="panel ps-demo" aria-hidden="true">
+            <div class="ps-browser">
+              <p class="ps-bar"><i></i><i></i><i></i><span class="ps-url">tienda.example/checkout</span><span class="ps-icon"><b data-ps-count>23</b></span></p>
+              <div class="ps-page">
+                <p class="ps-page-title">Tu carrito</p>
+                <p class="ps-line"><i></i><span>39,90 €</span></p>
+                <p class="ps-line"><i></i><span>12,50 €</span></p>
+                <p class="ps-total">Total <b>52,40 €</b></p>
+                <p class="ps-pay-button">Pagar</p>
+              </div>
+            </div>
             <div class="ps-popup">
               <p class="ps-head">
                 <svg class="ps-logo" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -253,7 +263,7 @@
                 </svg>
                 PaySecure <span class="ps-live">En vivo</span>
               </p>
-              <p class="ps-count"><b>23</b> rastreadores bloqueados en esta página</p>
+              <p class="ps-count"><b data-ps-count>23</b> rastreadores bloqueados en esta página</p>
               <ul class="ps-list">
                 <li class="ps-row"><span>google-analytics.com</span><i>bloqueado</i></li>
                 <li class="ps-row"><span>connect.facebook.net</span><i>bloqueado</i></li>
@@ -264,10 +274,17 @@
             </div>
           </div>
           <div class="project-body">
-            <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure</a></h3>
-            <p>Mi extensión para Chrome, Edge y Firefox: bloquea rastreadores mientras compras sin romper nunca el pago. Un script de Python convierte la lista EasyPrivacy en reglas de bloqueo de Manifest V3. Pagos, bancos e inicio de sesión siempre pasan, y al llegar al pago ofrece terminarlo en una ventana aparte con protección reforzada.</p>
-            <p class="chips"><span>JavaScript</span><span>HTML</span><span>CSS</span><span>Manifest V3</span><span>Python</span></p>
-            <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
+            <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure: mi extensión de navegador</a></h3>
+            <p>Bloquea rastreadores mientras compras y nunca rompe el pago. Funciona en Chrome, Edge y Firefox, y la he hecho yo de principio a fin.</p>
+            <ul class="task-list">
+              <li><b>Reglas</b>Un script de Python convierte la lista EasyPrivacy en reglas de bloqueo de Manifest V3</li>
+              <li><b>Pagos</b>Pagos, bancos e inicio de sesión nunca se bloquean</li>
+              <li><b>Ventana</b>Detecta la página de pago y ofrece terminarlo en una ventana aparte, más protegida</li>
+              <li><b>Huella</b>Protege la huella digital y borra las cookies de rastreo</li>
+              <li><b>CI</b>ESLint y auditoría de seguridad de las dependencias en cada cambio</li>
+            </ul>
+            <p class="chips"><span>JavaScript</span><span>Manifest V3</span><span>Python</span><span>ESLint</span></p>
+            <p class="project-buttons"><a class="btn-demo" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Ver el código <span aria-hidden="true">↗</span></a></p>
           </div>
         </article>
 
@@ -319,7 +336,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
         </article>
 
-        <a class="project" data-tags="backend typescript" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">
+        <article class="project" data-tags="backend typescript">
           <div class="panel" aria-hidden="true">
             <p class="panel-header">// postgresql</p>
 <pre><span class="c-lavender">await</span> client.query(<span class="c-cream">'BEGIN'</span>);
@@ -328,49 +345,60 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
 <span class="c-lavender">await</span> client.query(<span class="c-cream">'COMMIT'</span>);</pre>
           </div>
           <div class="project-body">
-            <h3>Libros y pedidos</h3>
+            <h3><a class="project-link" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">Libros y pedidos</a></h3>
             <p>API con NestJS y PostgreSQL. Partí del código que hicimos en clase y le añadí los pedidos, con transacciones para el stock.</p>
             <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>Supabase</span></p>
+            <p class="project-buttons"><a class="btn-code" href="https://github.com/jbalaguersalas/nestjs-postgresql-supabase-render" target="_blank" rel="noopener">Código <span aria-hidden="true">↗</span></a></p>
           </div>
-        </a>
+        </article>
 
       </div>
 
       <p class="grid-title grid-title-more"><span>Más proyectos y ejercicios</span><i aria-hidden="true"></i></p>
-      <!-- Class exercises: a short list, so the main projects stand out -->
-      <div class="more-list">
-        <a class="project more-item" data-tags="typescript" href="https://github.com/jbalaguersalas/Bikram-typescript" target="_blank" rel="noopener">
-          <div class="project-body">
-            <h3>Ejercicios de TypeScript</h3>
-            <p>Veinte ejercicios de clase para practicar tipos, interfaces, clases y genéricos.</p>
+      <div class="more-projects">
+        <!-- The one exercise you can play with: a toy page that changes colour under the cursor (js/pointer-effects.js) -->
+        <a class="project full wand-card" data-tags="frontend javascript" href="https://github.com/jbalaguersalas/DOM-varita-magica" target="_blank" rel="noopener">
+          <div class="panel panel-wand" aria-hidden="true">
+            <p class="panel-header">// dom</p>
+            <div class="wand-page">
+              <p class="wand-title"><span class="w">Mi</span> <span class="w">página</span> <span class="w">mágica</span></p>
+              <p class="wand-text"><span class="w">Pasa</span> <span class="w">la</span> <span class="w">varita</span> <span class="w">por</span> <span class="w">encima</span> <span class="w">y</span> <span class="w">cambian</span> <span class="w">los</span> <span class="w">colores.</span></p>
+              <div class="wand-images"><i class="w">◐</i><i class="w">△</i><i class="w">✦</i></div>
+            </div>
           </div>
-          <p class="chips"><span>TypeScript</span></p>
-          <span class="more-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="project more-item" data-tags="javascript" href="https://github.com/jbalaguersalas/JS-Asynchronous-code" target="_blank" rel="noopener">
-          <div class="project-body">
-            <h3>Peticiones a APIs</h3>
-            <p>Nueve ejercicios de <code>fetch</code> y async/await con la Dog API y la API de GitHub.</p>
-          </div>
-          <p class="chips"><span>JavaScript</span></p>
-          <span class="more-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="project more-item" data-tags="frontend javascript" href="https://github.com/jbalaguersalas/DOM-varita-magica" target="_blank" rel="noopener">
           <div class="project-body">
             <h3>Varita mágica</h3>
             <p>Ejercicio de DOM: al pasar el ratón o hacer clic sobre una página, cambian las imágenes y los colores.</p>
+            <p class="chips"><span>JavaScript</span><span>Eventos</span></p>
           </div>
-          <p class="chips"><span>JavaScript</span><span>Eventos</span></p>
-          <span class="more-arrow" aria-hidden="true">↗</span>
         </a>
-        <a class="project more-item" data-tags="frontend" href="https://github.com/jbalaguersalas/docker-web-minimalista" target="_blank" rel="noopener">
-          <div class="project-body">
-            <h3>Maqueta de Figma en Docker</h3>
-            <p>Un diseño de Figma pasado a HTML y CSS, empezando por móvil, y servido con nginx en un contenedor de Docker.</p>
-          </div>
-          <p class="chips"><span>HTML</span><span>CSS</span><span>Docker</span></p>
-          <span class="more-arrow" aria-hidden="true">↗</span>
-        </a>
+        <!-- Class exercises: a short list, so the main projects stand out -->
+        <div class="more-list">
+          <a class="project more-item" data-tags="typescript" href="https://github.com/jbalaguersalas/Bikram-typescript" target="_blank" rel="noopener">
+            <div class="project-body">
+              <h3>Ejercicios de TypeScript</h3>
+              <p>Veinte ejercicios de clase para practicar tipos, interfaces, clases y genéricos.</p>
+            </div>
+            <p class="chips"><span>TypeScript</span></p>
+            <span class="more-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="project more-item" data-tags="javascript" href="https://github.com/jbalaguersalas/JS-Asynchronous-code" target="_blank" rel="noopener">
+            <div class="project-body">
+              <h3>Peticiones a APIs</h3>
+              <p>Nueve ejercicios de <code>fetch</code> y async/await con la Dog API y la API de GitHub.</p>
+            </div>
+            <p class="chips"><span>JavaScript</span></p>
+            <span class="more-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="project more-item" data-tags="frontend" href="https://github.com/jbalaguersalas/docker-web-minimalista" target="_blank" rel="noopener">
+            <div class="project-body">
+              <h3>Maqueta de Figma en Docker</h3>
+              <p>Un diseño de Figma pasado a HTML y CSS, empezando por móvil, y servido con nginx en un contenedor de Docker.</p>
+            </div>
+            <p class="chips"><span>HTML</span><span>CSS</span><span>Docker</span></p>
+            <span class="more-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
       <a class="pill pill-outline all-repos" href="https://github.com/jbalaguersalas?tab=repositories" target="_blank" rel="noopener">Ver todos mis repositorios en GitHub</a>
