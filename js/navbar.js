@@ -18,6 +18,7 @@ export function setupNavbar() {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => (entry.isIntersecting ? inView.add(`#${entry.target.id}`) : inView.delete(`#${entry.target.id}`)));
     // On the border between two sections both cross the middle: mark only the lower one
+    // (the links are in the same order as the sections, so that's the last one)
     const current = links.filter((link) => inView.has(link.getAttribute("href"))).pop();
     links.forEach((link) => link.classList.toggle("is-current", link === current));
   }, { rootMargin: "-45% 0px -50% 0px" });

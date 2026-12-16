@@ -68,9 +68,13 @@ export function setupAsciiBand() {
   }
 
   function measureHandDistance() {
-    hand = measureHand(grid.luminance, grid, tips.a, tips.b);
+    hand = measureHand(grid, tips.a, tips.b);
     surge.charge = new Float32Array(grid.cols * grid.rows);
-    surge.reach = hand.cells.length ? Math.max(...hand.cells.map((i) => hand.distance[i])) + VEIN_TAIL : 1; // the furthest cell from the fingertips
+    // hand.cells go from nearest to furthest, so the last one is the furthest from the fingertips
+    surge.reach = hand.cells.length ? hand.distance[hand.cells.at(-1)] + VEIN_TAIL : 1;
+    // A surge running on the old grid would point at the wrong cells: stop it
+    surge.veins = [];
+    surge.start = -1;
   }
 
   function resize() {
