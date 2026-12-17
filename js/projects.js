@@ -7,7 +7,6 @@ const filters = $$(".filter");
 const isVisible = (project) => !project.classList.contains("is-hidden");
 const tagsOf = (project) => project.dataset.tags.split(" ");
 
-/* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
 // Wraps each line of a <pre> in its own span (needed for the scan animation), keeping the colour spans
 function splitLines(pre) {
   const lines = [];
@@ -43,7 +42,6 @@ export function setupCodePanels() {
   });
 }
 
-/* ---------- Project filters ---------- */
 export function setupFilters() {
   const underline = $(".filter-underline");
   const gridTitles = $$(".grid-title");
@@ -98,7 +96,6 @@ export function setupFilters() {
   }));
 }
 
-/* ---------- Tech chips: click one to highlight the projects that use it (a chip no project uses stays plain text) ---------- */
 export function setupTechChips() {
   const uses = (project, tech) => {
     const name = tech.toLowerCase();
@@ -134,8 +131,7 @@ export function setupTechChips() {
   filters.forEach((filter) => filter.addEventListener("click", clearHighlight));
 }
 
-/* ---------- Wake the Render APIs: on the free plan they sleep and take up to a minute to start,
-   so each one is pinged when its card first appears on screen. The badge shows how it goes. ---------- */
+// Render's free plan puts the APIs to sleep and they take up to a minute to start: ping each one when its card first shows.
 function wakeApi(project) {
   const badge = $(".panel-badge", project);
   const setBadge = (text, waking) => {

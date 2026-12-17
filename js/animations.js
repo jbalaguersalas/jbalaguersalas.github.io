@@ -5,7 +5,6 @@ import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
 import { setupPaySecureDemo } from "./paysecure-demo.js";
 
-/* ================= GSAP animations ================= */
 export function setupAnimations() {
   gsap.registerPlugin(ScrollTrigger);
   // Fonts, images and the GitHub activity card change the page height after load:

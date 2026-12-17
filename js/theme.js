@@ -2,7 +2,6 @@
 
 import { root, reducedMotion, cssVar, $ } from "./dom.js";
 
-/* ---------- Theme: dark by default; the button switches to light and remembers the choice ---------- */
 export function setupThemeToggle() {
   const button = $(".theme-toggle");
   if (!button) return;

@@ -2,7 +2,6 @@
 
 import { reducedMotion, $, $$ } from "./dom.js";
 
-/* ---------- Months in the bootcamp, counted from the start so the bar never goes stale ---------- */
 export function setupMonths() {
   const list = $(".months");
   if (!list) return;
@@ -24,7 +23,6 @@ export function setupMonths() {
   list.style.gridTemplateColumns = `repeat(${done + 1}, minmax(0, 1fr))`;
 }
 
-/* ---------- Timeline: the row in the middle of the screen lights up ---------- */
 export function setupTimeline() {
   const observer = new IntersectionObserver((entries) => entries.forEach((entry) => entry.target.classList.toggle("is-active", entry.isIntersecting)),
     { rootMargin: "-35% 0px -35% 0px" });

@@ -5,7 +5,6 @@ export const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matc
 export const animate = typeof window.gsap !== "undefined" && !reducedMotion;
 const styles = getComputedStyle(root);
 export const cssVar = (name) => styles.getPropertyValue(name).trim();
-// $ finds the first element that matches a CSS selector; $$ finds all of them, as an array
 export const $ = (selector, parent = document) => parent.querySelector(selector);
 export const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 

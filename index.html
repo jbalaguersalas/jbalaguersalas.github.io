@@ -3,15 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Content-Security-Policy: what the page may load, and from where. GitHub Pages can't send
-       security headers, so it goes in a <meta>. If someone managed to inject a <script> or a
-       style="" into the page, the browser would refuse to run it.
-       - script-src 'self': only scripts from files on this site (no inline <script>, see boot.js)
-       - style-src / font-src: only this site's CSS and fonts (served from fonts/, so visitors' IPs never reach Google)
-       - img-src: this site's images, and data: for the noise texture in style.css
-       - connect-src: fetch() may only reach GitHub's API (activity) and the two Render APIs (wake-up)
-       - object-src, base-uri, form-action: plugins, <base> and forms are not used, so they're blocked
-       If you add a new external service, add its domain to the right line. -->
+  <!-- GitHub Pages can't send security headers, so the CSP goes in a meta tag. A new external service needs its domain in connect-src. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com https://api-rastro-lo94.onrender.com https://api-gimnasio-fitval.onrender.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Shema · Desarrollador Full Stack junior en Valencia</title>
@@ -79,7 +71,7 @@
 
   <main id="inicio">
 
-    <!-- HERO: giant name over the portrait -->
+    <!-- HERO -->
     <section class="hero">
       <div class="hero-photo" aria-hidden="true">
         <div class="hero-photo-inner">

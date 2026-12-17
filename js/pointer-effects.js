@@ -2,7 +2,6 @@
 
 import { animate, finePointer, cssVar, $, $$ } from "./dom.js";
 
-/* ---------- Glow that follows the cursor on panels, cards and the tools grid ---------- */
 export function setupCursorGlow() {
   $$(".panel, .tools, .card, .dossier").forEach((box) => box.addEventListener("pointermove", (event) => {
     const rect = box.getBoundingClientRect();
@@ -11,7 +10,6 @@ export function setupCursorGlow() {
   }));
 }
 
-/* ---------- Magic wand: the toy page changes colour, with sparks ---------- */
 export function setupWand() {
   const panel = $(".panel-wand");
   if (!panel) return;
@@ -44,7 +42,6 @@ export function setupWand() {
   panel.addEventListener("pointerleave", () => (lastWord = null));
 }
 
-/* ---------- Portrait torches: hero photo and the About card (work without GSAP too) ---------- */
 export function setupHeroLight() {
   if (!finePointer) return;
   const torch = (area, light, xVar, yVar) => area?.addEventListener("pointermove", (event) => {
