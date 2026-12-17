@@ -41,6 +41,8 @@ function buildPrivateCvs() {
     const photo = contact[cv.photo];
     const phone = `<li>${cv.phoneIcon}<a href="tel:${contact.phone.replace(/\s/g, "")}">${contact.phone}</a></li>`;
     const html = readFileSync(join(ROOT, `cv/${cv.name}.html`), "utf8")
+      // The private copy uses an inline <style> and file:// images, which the public CSP would block
+      .replace(/ *<meta http-equiv="Content-Security-Policy"[^>]*>\r?\n/, "")
       .replace(`<link rel="stylesheet" href="${cv.name}.css">`, `<style>\n${css}</style>`)
       .replace('src="foto.png"', `src="${pathToFileURL(join(ROOT, "cv/foto.png")).href}"`)
       .replace("<!-- private:phone -->", phone)
