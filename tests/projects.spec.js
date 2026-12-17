@@ -1,4 +1,3 @@
-// The project counters and the exercise list.
 import { test, expect } from "@playwright/test";
 
 // Without JavaScript the numbers written in index.html are what people see: they must be right
@@ -28,7 +27,7 @@ test("the exercise rows filter like the cards and keep their links", async ({ pa
   await page.locator('.filter[data-filter="backend"]').click();
   await expect(rows.first()).toBeHidden();
   await expect(page.locator(".wand-card")).toBeHidden();
-  await expect(page.locator(".grid-title-more")).toBeHidden(); // no exercise is backend: the group title hides too
+  await expect(page.locator(".grid-title-more")).toBeHidden();
 });
 
 // A title link covers its whole card: if the card isn't its box, it would steal clicks from other cards

@@ -1,5 +1,3 @@
-// Latest public GitHub events, cached for 10 minutes per session.
-
 import { animate, NEW_TAB_TEXT, $, $$ } from "./dom.js";
 
 const GITHUB_USER = "jbalaguersalas";
@@ -28,7 +26,6 @@ export function setupGithubActivity() {
     return node;
   };
 
-  // Returns [icon, Spanish description] for a GitHub event
   const describe = ({ type, payload = {} }) => {
     switch (type) {
       case "PushEvent": {
@@ -46,19 +43,17 @@ export function setupGithubActivity() {
       case "CreateEvent":
         return [ICONS.create, payload.ref_type === "repository" ? "Creé el repositorio" : "Creé una rama en"];
       default:
-        return null; // forks, stars, deleted branches...: not worth showing
+        return null;
     }
   };
 
   // Repo names are "owner/repo". Reject anything else (like ".." or a leading dot) before it reaches a URL.
   const SAFE_REPO = /^[a-zA-Z0-9][\w.-]*\/[a-zA-Z0-9][\w.-]*$/;
 
-  // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough.
-  // Returns "" if the date string is invalid so it never shows "undefined" on screen.
   const relative = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
   const timeAgo = (date) => {
     let amount = (new Date(date) - Date.now()) / 1000;
-    if (!isFinite(amount)) return ""; // bad date from the API: show nothing
+    if (!isFinite(amount)) return "";
     for (const [limit, unit] of [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]]) {
       if (Math.abs(amount) < limit) return relative.format(Math.round(amount), unit);
       amount /= limit;
@@ -66,7 +61,6 @@ export function setupGithubActivity() {
     return "";
   };
 
-  // One list item: icon, what happened, repo and time, as a link that opens in a new tab.
   const activityItem = (event) => {
     const [svg, what] = describe(event);
     const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
@@ -79,10 +73,10 @@ export function setupGithubActivity() {
     text.append(span("activity-what", what), span("activity-repo", repo), span("activity-when", timeAgo(event.created_at)));
 
     const link = document.createElement("a");
-    link.href = `https://github.com/${event.repo.name}`; // the name already passed SAFE_REPO
+    link.href = `https://github.com/${event.repo.name}`;
     link.target = "_blank";
     link.rel = "noopener";
-    link.append(iconBox, text, span("sr-only", NEW_TAB_TEXT)); // screen readers hear that it opens a new tab
+    link.append(iconBox, text, span("sr-only", NEW_TAB_TEXT));
 
     const item = document.createElement("li");
     item.append(link);
@@ -102,7 +96,6 @@ export function setupGithubActivity() {
   };
 
   fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
-    // One entry per (event type, repo), latest four
     const latestByKey = new Map();
     for (const event of events) {
       const key = event.type + event.repo.name;

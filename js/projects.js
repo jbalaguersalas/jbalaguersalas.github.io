@@ -1,5 +1,3 @@
-// Project cards: code panels, filters, tech chips and waking the Render APIs.
-
 import { animate, scrollToEl, NEW_TAB_TEXT, $, $$ } from "./dom.js";
 
 export const projects = $$(".project");
@@ -7,7 +5,6 @@ const filters = $$(".filter");
 const isVisible = (project) => !project.classList.contains("is-hidden");
 const tagsOf = (project) => project.dataset.tags.split(" ");
 
-// Wraps each line of a <pre> in its own span (needed for the scan animation), keeping the colour spans
 function splitLines(pre) {
   const lines = [];
   const newLine = () => {
@@ -50,12 +47,10 @@ export function setupFilters() {
   };
   moveUnderline();
   document.fonts?.ready.then(() => moveUnderline());
-  // On mobile the tabs scroll sideways: the fade hint goes away at the end
   const bar = $(".filters");
   bar?.addEventListener("scroll", () => bar.classList.toggle("at-end", bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 1), { passive: true });
   addEventListener("resize", () => moveUnderline());
 
-  // Counters are computed so they never get out of date when projects are added
   filters.forEach((button) => {
     const tag = button.dataset.filter, count = $("sup", button);
     if (count) count.textContent = tag === "all" ? projects.length : projects.filter((project) => tagsOf(project).includes(tag)).length;
@@ -63,14 +58,13 @@ export function setupFilters() {
 
   const applyFilter = (tag) => {
     projects.forEach((project) => project.classList.toggle("is-hidden", tag !== "all" && !tagsOf(project).includes(tag)));
-    // A group left without projects hides its title too
     gridTitles.forEach((title) => {
       const grid = title.nextElementSibling;
       title.classList.toggle("is-empty", !!grid && !$$(".project:not(.is-hidden)", grid).length);
     });
   };
 
-  // Fade out, filter, fade in: moving the cards between positions made them overlap mid-way
+  // moving the cards between positions made them overlap mid-way
   let transition = null;
   filters.forEach((button) => button.addEventListener("click", () => {
     filters.forEach((other) => {
@@ -80,7 +74,6 @@ export function setupFilters() {
     moveUnderline(button);
     const tag = button.dataset.filter;
     if (!animate) return applyFilter(tag);
-    // Fast clicks: kill the half-done transition and start from a clean state
     transition?.kill();
     gsap.killTweensOf(projects);
     transition = gsap.to(projects.filter(isVisible), {
@@ -110,7 +103,7 @@ export function setupTechChips() {
   $$(".tech").forEach((chip) => {
     const tech = chip.textContent.trim();
     const count = projects.filter((project) => uses(project, tech)).length;
-    if (!count) { // nothing to show: becomes plain text
+    if (!count) {
       const span = document.createElement("span");
       span.className = "tech"; span.textContent = tech;
       return chip.replaceWith(span);
@@ -131,7 +124,7 @@ export function setupTechChips() {
   filters.forEach((filter) => filter.addEventListener("click", clearHighlight));
 }
 
-// Render's free plan puts the APIs to sleep and they take up to a minute to start: ping each one when its card first shows.
+// Render's free plan sleeps the APIs for up to a minute: wake each one when its card first shows
 function wakeApi(project) {
   const badge = $(".panel-badge", project);
   const setBadge = (text, waking) => {

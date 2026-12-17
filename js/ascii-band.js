@@ -1,5 +1,3 @@
-// ASCII band: the two hands drawn with characters on a canvas.
-
 import { reducedMotion, cssVar, $ } from "./dom.js";
 import { samplePhoto } from "./ascii-band/sample.js";
 import { zigzag, measureHand } from "./ascii-band/geometry.js";
@@ -9,11 +7,10 @@ export function setupAsciiBand() {
   const canvas = $("#ascii");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const RAMP = " .:;coxO%#@"; // from empty to full; no - = + (they draw horizontal stripes)
+  const RAMP = " .:;coxO%#@"; // no - = +, they draw horizontal stripes
   const SPARK_CHARS = "*+#%@&$/\\|<>";
-  const LEFT_TIP = { x: 0.491, y: 0.525 }, RIGHT_TIP = { x: 0.517, y: 0.496 }; // index fingertips, as a fraction of the photo
+  const LEFT_TIP = { x: 0.491, y: 0.525 }, RIGHT_TIP = { x: 0.517, y: 0.496 };
   const OFF = { x: -999, y: -999 };
-  // Colours live in CSS (--ascii-*) and are read again when the theme changes
   const colors = {};
   const readColors = () => {
     const [low, mid, high, light, core, tip, halo, haloClear] = [
@@ -26,25 +23,21 @@ export function setupAsciiBand() {
   const fontFamily = cssVar("--font-mono");
   const randomSpark = () => SPARK_CHARS[Math.floor(Math.random() * SPARK_CHARS.length)];
 
-  // The grid of characters over the canvas, in CSS pixels; luminance is one brightness (0 to 1) per cell
   const grid = { width: 0, height: 0, cols: 0, rows: 0, cellW: 6, cellH: 11, luminance: new Float32Array(0) };
   let fontSize = 10;
   let t = 0, onScreen = true, frame = 0;
-  // The surge: when the pointer lets go, electricity runs from both fingertips over the hands and arms
-  // like veins: many thin branches that split and spread until they reach the end of the arms.
-  // They are drawn with characters: bolt characters on the growing tips and a lavender trail behind.
-  const SURGE_TIME = 1.6; // seconds for the veins to reach the end of the arms
-  const VEIN_TAIL = 40;   // cells of lavender trail behind a growing tip
-  const FRONT = 2;        // charge right on the growing tip
+  const SURGE_TIME = 1.6;
+  const VEIN_TAIL = 40;
+  const FRONT = 2;
   const VEINS = 45;
   const BOLT_CHARS = "/\\|-+*";
-  let hand = { distance: new Float32Array(0), cells: [] }; // steps from the nearest fingertip, and the hand cells in that order
+  let hand = { distance: new Float32Array(0), cells: [] };
   const surge = { start: -1, reach: 1, veins: [], charge: new Float32Array(0) }; // start is -1 when no surge is running
   let wasTouching = false;
-  const tips = { a: OFF, b: OFF, gap: OFF }; // in pixels
+  const tips = { a: OFF, b: OFF, gap: OFF };
   const pointer = { ...OFF, inside: false };
-  let ambient = 1; // dims when the torch comes in
-  let pull = 0;    // 0 far from the gap, 1 on it
+  let ambient = 1;
+  let pull = 0;
   let flash = 0;
   let bolt = null, nextBoltAt = 0, tapUntil = -1;
   let glitchRow = -1, glitchUntil = 0;
@@ -62,9 +55,8 @@ export function setupAsciiBand() {
   function measureHandDistance() {
     hand = measureHand(grid, tips.a, tips.b);
     surge.charge = new Float32Array(grid.cols * grid.rows);
-    // hand.cells go from nearest to furthest, so the last one is the furthest from the fingertips
     surge.reach = hand.cells.length ? hand.distance[hand.cells.at(-1)] + VEIN_TAIL : 1;
-    // A surge running on the old grid would point at the wrong cells: stop it
+    // a running surge would point at the wrong cells
     surge.veins = [];
     surge.start = -1;
   }
@@ -73,7 +65,7 @@ export function setupAsciiBand() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     grid.width = canvas.clientWidth; grid.height = canvas.clientHeight;
     const mobile = grid.width < 640;
-    [grid.cellW, grid.cellH, fontSize] = mobile ? [4, 7, 7] : [4, 8, 7.5]; // small cells = more detail in the fingers
+    [grid.cellW, grid.cellH, fontSize] = mobile ? [4, 7, 7] : [4, 8, 7.5];
     canvas.width = grid.width * dpr; canvas.height = grid.height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font = `500 ${fontSize}px ${fontFamily}`;
@@ -83,7 +75,6 @@ export function setupAsciiBand() {
   }
 
   function newBolt() {
-    // Two strands that start and end exactly at the fingertips; branches are sized to the gap so they don't outgrow it
     const gapLength = Math.hypot(tips.b.x - tips.a.x, tips.b.y - tips.a.y);
     const spread = Math.max(grid.cellH * 1.5, gapLength * 0.5);
     const trunk = zigzag(tips.a, tips.b, spread, 4);
@@ -99,7 +90,6 @@ export function setupAsciiBand() {
     bolt = { strands, branches };
   }
 
-  // Now and then a row glitches for a moment
   function updateGlitch() {
     if (!reducedMotion && t > glitchUntil && Math.random() < 0.01) {
       glitchRow = Math.floor(Math.random() * grid.rows);
@@ -108,38 +98,32 @@ export function setupAsciiBand() {
     if (t > glitchUntil) glitchRow = -1;
   }
 
-  // The closer the pointer gets to the gap between the fingertips, the stronger the spark;
-  // touching it (or tapping on mobile) fires the bolt
   function updateTouch() {
     ambient += ((pointer.inside ? 0.7 : 1) - ambient) * 0.06;
     const gapDist = pointer.inside ? Math.hypot((pointer.x - tips.gap.x) / 1.4, pointer.y - tips.gap.y) : 9999;
     pull += (Math.max(0, 1 - gapDist / 260) - pull) * 0.12;
 
     const touching = gapDist < Math.max(40, grid.cellH * 4.5) || t < tapUntil;
-    updateSurge(wasTouching && !touching); // fires the moment the pointer lets go of the bolt
+    updateSurge(wasTouching && !touching);
     wasTouching = touching;
     if (touching) {
       flash = 1;
-      // Reshape ~8 times per second
       if (t > nextBoltAt) {
         newBolt();
         nextBoltAt = t + 0.08 + Math.random() * 0.06;
       }
     } else {
-      flash *= 0.95; // fades out in a bit over half a second
+      flash *= 0.95;
       if (flash < 0.03) bolt = null;
     }
   }
 
-  // How much the torch lights a cell: 1 under the pointer, 0 far away or with the pointer outside
   function torchLight(x, y, torchRadius) {
     if (!pointer.inside) return 0;
     const distance = Math.hypot((x - pointer.x) / 1.3, y - pointer.y);
     return Math.pow(Math.max(0, 1 - distance / torchRadius), 1.6);
   }
 
-  // One surge per release: new veins are traced from the whole hands and arms back to the fingertips,
-  // and they light up from the fingertips outwards, a little faster at first
   function updateSurge(released) {
     if (released && !reducedMotion && hand.cells.length) {
       surge.start = t;
@@ -152,25 +136,21 @@ export function setupAsciiBand() {
     if (front < 0) return;
     for (const cell of surge.veins) {
       const behind = front - hand.distance[cell];
-      if (behind < 0) break; // the vein hasn't grown this far yet
+      if (behind < 0) break;
       surge.charge[cell] = behind < 1.5 ? FRONT : Math.max(0, 1 - behind / VEIN_TAIL);
     }
   }
 
-  // Colour of a normal character (the surge has its own colour): cream when bright or lit by the torch,
-  // and greyer the darker it is
   function cellColor(brightness, torch) {
     if (brightness > 0.55 || torch > 0.5) return colors.high;
     if (brightness > 0.22) return colors.mid;
     return colors.low;
   }
 
-  // Paint one cell: a spark near the gap, a glitch character, the surge, or the photo's character
   function drawCell(c, r, light) {
     const x = c * grid.cellW, y = r * grid.cellH;
     const base = grid.luminance[r * grid.cols + c] || 0;
     const torch = torchLight(x, y, light.torchRadius);
-    // How strongly the veins light this cell: FRONT on a growing tip, fading to 0 along the trail
     const charge = surge.charge[r * grid.cols + c];
     const brightness = Math.min(1, base * (ambient + torch * 0.9 + flash * 0.3) + charge * 0.7);
     const rampIndex = Math.min(RAMP.length - 1, Math.floor(brightness * RAMP.length));
@@ -184,7 +164,6 @@ export function setupAsciiBand() {
       ctx.fillStyle = colors.light;
       ctx.fillText(randomSpark(), x, y);
     } else if (charge > 1.5 && Math.random() < 0.8) {
-      // the crackling front of the surge: bolt characters instead of the photo's
       ctx.fillStyle = colors.light;
       fillBold(BOLT_CHARS[Math.floor(Math.random() * BOLT_CHARS.length)], x, y);
     } else if (charge > 0.3 && rampIndex > 0) {
@@ -196,27 +175,25 @@ export function setupAsciiBand() {
     }
   }
 
-  // Drawn twice, half a pixel apart: a cheap bold so the bolt's characters stand out from the hands
+  // drawn twice, half a pixel apart: a cheap bold
   function fillBold(char, x, y) {
     ctx.fillText(char, x, y);
     ctx.fillText(char, x + 0.6, y);
   }
 
-  // Paint the photo as characters, with the torch and the spark on top
   function drawGrid() {
     const beat = reducedMotion ? 0.6 : Math.pow(0.5 + 0.5 * Math.sin(t * (2.2 + pull * 6)), 3);
-    // Values shared by every cell in this frame (worked out once, not 7000 times)
+    // worked out once per frame, not once per cell
     const light = {
       torchRadius: Math.max(140, grid.width * 0.13),
       sparkRadius: grid.cellH * (flash > 0.5 ? 1.6 : 2.2 + pull * 1.6),
-      sparkStrength: Math.max(beat, pull * 0.8) * (1 - flash * 0.9), // while the bolt is on, the spark steps aside
+      sparkStrength: Math.max(beat, pull * 0.8) * (1 - flash * 0.9),
     };
     for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) drawCell(c, r, light);
     }
   }
 
-  // On touch the whole band tints lavender for an instant
   function drawFlashTint() {
     if (flash <= 0.6) return;
     ctx.save();
@@ -226,7 +203,6 @@ export function setupAsciiBand() {
     ctx.restore();
   }
 
-  // One strand of the bolt as a real line: a wide lavender glow, then a thin bright core on top
   function strokeStrand(points, glowWidth, coreWidth) {
     ctx.beginPath();
     points.forEach((point, k) => (k ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)));
@@ -241,7 +217,6 @@ export function setupAsciiBand() {
     ctx.stroke();
   }
 
-  // A round glow where the bolt touches a fingertip
   function drawTipGlow(tip, radius) {
     const glow = ctx.createRadialGradient(tip.x, tip.y, 0, tip.x, tip.y, radius);
     glow.addColorStop(0, colors.tip);
@@ -251,7 +226,6 @@ export function setupAsciiBand() {
     ctx.fillRect(tip.x - radius, tip.y - radius, radius * 2, radius * 2);
   }
 
-  // The bolt: glowing lines between the fingertips and a glow on each tip
   function drawBolt() {
     const flicker = 0.75 + 0.25 * Math.sin(t * 40);
     ctx.save();
@@ -263,7 +237,7 @@ export function setupAsciiBand() {
     ctx.globalAlpha = flash * flicker * 0.55;
     strokeStrand(bolt.strands[1], 2, 0.8);
 
-    // Sized to the gap too: on a phone the gap is tiny and a big glow would hide the bolt
+    // sized to the gap: on a phone a big glow would hide the bolt
     const tipGlow = Math.min(grid.cellH * 2.2, Math.hypot(tips.b.x - tips.a.x, tips.b.y - tips.a.y) * 0.4);
     ctx.shadowBlur = 0;
     ctx.globalAlpha = flash * flicker;
@@ -281,11 +255,11 @@ export function setupAsciiBand() {
     if (bolt) drawBolt();
   }
 
-  const TIME_STEP = 0.018; // animation time added per frame
+  const TIME_STEP = 0.018;
   let tick = 0;
   function loop() {
     t += TIME_STEP;
-    if (tick++ % 2 === 0) draw(); // ~30 fps is enough for the effect and halves the work
+    if (tick++ % 2 === 0) draw(); // ~30 fps is enough and halves the work
     frame = onScreen ? requestAnimationFrame(loop) : 0;
   }
   const redraw = () => { resize(); draw(); };
@@ -293,7 +267,7 @@ export function setupAsciiBand() {
   redraw();
   photo.addEventListener("load", () => { sample(); draw(); });
   document.fonts?.ready.then(redraw);
-  // Wait until the window stops changing size: reading the photo's pixels is slow to repeat on every event
+  // reading the photo's pixels is slow to repeat on every resize event
   let resizeTimer;
   addEventListener("resize", () => {
     clearTimeout(resizeTimer);
@@ -305,13 +279,12 @@ export function setupAsciiBand() {
     Object.assign(pointer, { x: event.clientX - rect.left, y: event.clientY - rect.top, inside: true });
     if (reducedMotion) draw();
   });
-  band.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") tapUntil = t + 60 * TIME_STEP; }); // a tap: ~1 s of bolt (60 frames)
+  band.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") tapUntil = t + 60 * TIME_STEP; }); // a tap gives ~1 s of bolt (60 frames)
   band.addEventListener("pointerleave", () => {
     Object.assign(pointer, OFF, { inside: false });
     if (reducedMotion) draw();
   });
   if (reducedMotion) return;
-  // Only animate while the band is on screen
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     if (onScreen && !frame) frame = requestAnimationFrame(loop);

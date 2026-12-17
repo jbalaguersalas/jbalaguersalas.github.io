@@ -1,5 +1,3 @@
-// Effects that follow the pointer: cursor glow, magic wand, portrait torches, tilt, magnetic buttons, letter wave.
-
 import { animate, finePointer, cssVar, $, $$ } from "./dom.js";
 
 export function setupCursorGlow() {
@@ -15,7 +13,6 @@ export function setupWand() {
   if (!panel) return;
   const words = $$(".wand-page .w", panel);
   let lastWord = null, lastSpark = 0;
-  // Next of the four colours (data-c = 1..4, see style.css)
   const paint = (word) => {
     word.dataset.c = String(((Number(word.dataset.c) || 0) % 4) + 1);
     word.classList.add("is-touched");
@@ -25,7 +22,7 @@ export function setupWand() {
     const under = document.elementFromPoint(event.clientX, event.clientY);
     if (words.includes(under) && under !== lastWord) { paint(under); lastWord = under; }
     const now = performance.now();
-    if (!animate || now - lastSpark <= 28) return; // one spark every 28 ms at most, even with a fast mouse
+    if (!animate || now - lastSpark <= 28) return;
     lastSpark = now;
     const rect = panel.getBoundingClientRect();
     const spark = document.createElement("span");
@@ -54,12 +51,10 @@ export function setupHeroLight() {
   if (cardLight) torch($(".dossier"), cardLight, "--px", "--py");
 }
 
-// Returns a function that glides `property` of `element` to each value it's given
 export function follow(element, property, duration = 0.5) {
   return gsap.quickTo(element, property, { duration, ease: "power3.out" });
 }
 
-// Rotates `target` in 3D towards the pointer while it moves over `area`
 export function tilt(area, target, degrees, lift) {
   const rotateX = follow(target, "rotationX"), rotateY = follow(target, "rotationY"), moveY = follow(target, "y");
   area.addEventListener("pointermove", (event) => {
@@ -71,7 +66,6 @@ export function tilt(area, target, degrees, lift) {
   area.addEventListener("pointerleave", () => { rotateX(0); rotateY(0); moveY(0); });
 }
 
-// Button drifts a little towards the pointer and springs back on leave
 export function magnetic(button) {
   const moveX = follow(button, "x"), moveY = follow(button, "y");
   button.addEventListener("pointermove", (event) => {
@@ -82,7 +76,6 @@ export function magnetic(button) {
   button.addEventListener("pointerleave", () => { moveX(0); moveY(0); });
 }
 
-// Letters near the pointer rise; `boxes` are measured, `letters` are moved
 export function letterWave(area, boxes, letters, { reach, rise, stretch = 0, duration }) {
   const moveYs = letters.map((letter) => follow(letter, "y", duration));
   const stretches = stretch ? letters.map((letter) => follow(letter, "scaleY", duration)) : [];

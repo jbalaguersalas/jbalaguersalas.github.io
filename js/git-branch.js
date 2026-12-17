@@ -1,5 +1,3 @@
-// Git branch timeline in the left gutter (wide screens only).
-
 import { $ } from "./dom.js";
 
 export function setupGitBranch() {
@@ -8,7 +6,7 @@ export function setupGitBranch() {
 
   const nodesEl = $(".git-nodes", branch);
 
-  // Decorative commits (made-up hashes), one per section. All strings are ours, never from the API or the user
+  // made-up hashes; every string here is ours, never from the API or the user
   const COMMITS = [
     { sel: ".project.full.has-demo",                 hash: "9db462b", msg: "feat: furniro" },
     { sel: "#paysecure",                             hash: "6ce659d", msg: "feat: paysecure" },
@@ -43,7 +41,6 @@ export function setupGitBranch() {
     return node;
   }
 
-  // HEAD label (always visible at the top, not scroll-tracked)
   const headLabel = document.createElement("div");
   headLabel.className = "git-head-label";
   const headRef = document.createElement("span");
@@ -55,26 +52,22 @@ export function setupGitBranch() {
   headLabel.append(headRef, headBranch);
   branch.append(headLabel);
 
-  // HEAD commit node: no label of its own, headLabel covers it
   const headNode = makeNode(null, null, "head");
-  headNode.style.top = "0%"; // where the spark starts
+  headNode.style.top = "0%";
   nodesEl.append(headNode);
 
-  // Commit nodes mapped to page sections
   const commits = COMMITS.map(({ sel, hash, msg, mod }) => {
     const node = makeNode(hash, msg, mod);
     nodesEl.append(node);
     return { target: $(sel), node, at: 0 };
   });
 
-  // A section counts as reached when its top passes this line of the viewport (65 % down)
+  // a section is reached when its top passes 65 % of the viewport
   const MARKER = 0.65;
-  const FADE_OUT = 0.3; // how long the fade-out lasts, in screen heights
-  let startY = 0; // scroll where the branch starts: the ASCII hands have just left the screen
-  let endY = 1;   // scroll where the branch reaches "✉ hablamos" and starts fading out
+  const FADE_OUT = 0.3;
+  let startY = 0;
+  let endY = 1;
 
-  // Measure the page once (not on every frame): where the branch starts and ends,
-  // and the point of the branch (0..1) where each commit sits.
   function measure() {
     const pageY = (el) => el.getBoundingClientRect().top + window.scrollY;
     const reachedAt = (el) => pageY(el) - window.innerHeight * MARKER;
@@ -83,7 +76,7 @@ export function setupGitBranch() {
     const contact = $("#contacto");
 
     startY = hands ? pageY(hands) + hands.offsetHeight : 0;
-    // FADE_OUT before the contact block comes up from the bottom, so its colour never covers the branch
+    // stop FADE_OUT early so the contact colour never covers the branch
     const contactY = contact ? pageY(contact) - window.innerHeight * (1 + FADE_OUT) : maxScroll;
     endY = Math.max(startY + 1, Math.min(maxScroll, contactY));
 
@@ -96,16 +89,13 @@ export function setupGitBranch() {
     update();
   }
 
-  // Spark, fill and dots all read the same progress, so the spark touches a dot as it lights up
   function update() {
     const progress = clamp01((window.scrollY - startY) / (endY - startY));
-    // Fades in after the hands; fades out at the end, finishing just as the contact section peeks in
     const fadeIn  = clamp01((window.scrollY - startY) / (window.innerHeight * 0.25));
     const fadeOut = clamp01((window.scrollY - endY) / (window.innerHeight * FADE_OUT));
     branch.style.setProperty("--branch-alpha", String(fadeIn * (1 - fadeOut)));
     branch.style.setProperty("--branch-progress", String(progress));
 
-    // The last commit passed is the section being read: it stays active with its label
     let current = -1;
     commits.forEach((commit, i) => { if (!commit.node.hidden && progress >= commit.at) current = i; });
     commits.forEach(({ node, at }, i) => {
@@ -127,7 +117,7 @@ export function setupGitBranch() {
     requestAnimationFrame(() => { update(); framePending = false; });
   }, { passive: true });
 
-  // Fonts, images and the project filter change the page height: measure again when that happens
+  // Fonts, images and the project filter change the page height
   new ResizeObserver(measure).observe(document.body);
   // Also on resize: measure() uses innerHeight, which changes without the body resizing (mobile URL bar)
   window.addEventListener("resize", measure, { passive: true });

@@ -1,5 +1,3 @@
-// Timeline rows that light up while scrolling.
-
 import { reducedMotion, $$ } from "./dom.js";
 
 export function setupTimeline() {

@@ -1,4 +1,3 @@
-// Theme button: switches between dark and light, remembers the choice and follows the system the first time.
 import { test, expect } from "@playwright/test";
 
 const html = (page) => page.locator("html");
@@ -28,7 +27,6 @@ test("the button switches the theme and the choice survives a reload", async ({ 
   await page.reload();
   await expect(html(page)).toHaveAttribute("data-theme", "light");
 
-  // Back to dark: the saved choice beats a light system setting
   await button(page).click();
   // The change runs inside a view transition, so wait for it before reloading
   await expect(html(page)).not.toHaveAttribute("data-theme", "light");

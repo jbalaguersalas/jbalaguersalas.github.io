@@ -1,5 +1,3 @@
-// "Copy email" button.
-
 import { $ } from "./dom.js";
 
 const EMAIL = "paysecuredev@protonmail.com";

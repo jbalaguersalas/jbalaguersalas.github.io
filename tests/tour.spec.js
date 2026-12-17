@@ -1,9 +1,7 @@
-// The long Furniro screenshot stops at each section, also on touch screens (no hover there).
 import { test, expect, devices } from "@playwright/test";
 
 test.use({ ...devices["Pixel 7"] });
 
-// How far the screenshot has moved up, and where its first section starts
 const readShift = (image) => image.evaluate((img) => {
   const matrix = new globalThis.DOMMatrix(globalThis.getComputedStyle(img).transform);
   const firstStop = img.dataset.tour ? Number(img.dataset.tour.split(" ")[0]) * img.offsetHeight : 0;
@@ -14,9 +12,8 @@ test("on a phone the Furniro screenshot stops at its first section when scrolled
   await page.goto("/");
   const image = page.locator('.panel-shot img[src="img/furniro.jpg"]');
   await image.scrollIntoViewIfNeeded();
-  await page.evaluate(() => globalThis.scrollBy(0, 150)); // well inside the active zone
+  await page.evaluate(() => globalThis.scrollBy(0, 150));
 
-  // It slides to the first section and waits there instead of going straight to the bottom.
   // The pause lasts 1.4 s: check every 100 ms so a slow machine can't skip past it.
   await expect.poll(async () => {
     const { y, firstStop } = await readShift(image);

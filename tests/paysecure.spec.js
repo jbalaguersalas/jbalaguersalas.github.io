@@ -1,4 +1,3 @@
-// PaySecure card: the popup replay (js/paysecure-demo.js) and its place in the project filters.
 import { test, expect } from "@playwright/test";
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -18,17 +17,16 @@ test("the PaySecure popup replays when it scrolls into view", async ({ page }) =
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const count = page.locator(".ps-count b");
-  const badge = page.locator(".ps-icon b"); // the number on the toolbar icon
+  const badge = page.locator(".ps-icon b");
   const notice = page.locator(".ps-alert");
 
-  // Before it reaches the screen the replay is reset: counter at 0, notice hidden
   await expect(count).toHaveText("0");
   await expect(badge).toHaveText("0");
   await expect(notice).toHaveCSS("opacity", "0");
 
   await page.locator("#paysecure").scrollIntoViewIfNeeded();
   await expect(count).toHaveText("23", { timeout: 5000 });
-  await expect(badge).toHaveText("23"); // both counters move together
+  await expect(badge).toHaveText("23");
   await expect(notice).toHaveCSS("opacity", "1", { timeout: 5000 });
 });
 
