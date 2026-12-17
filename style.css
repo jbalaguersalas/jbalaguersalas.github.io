@@ -31,8 +31,6 @@
   --wand-2: #ebe4d8;
   --wand-3: #e8a87c;
   --wand-4: #8fc9a8;
-  --split-2: #6b5fb0;
-  --split-3: #c97a45;
   --ascii-low: #4a4640;
   --ascii-mid: #a49e95;
   --ascii-high: #ebe4d8;
@@ -94,8 +92,6 @@
   --ascii-halo-clear: rgba(0, 0, 0, 0);
   --ascii-blur: 3;
   --text-clear: rgba(28, 26, 23, 0);
-  --split-2: #5a4ec8;
-  --split-3: #b46b3b;
 }
 
 /* Base */
@@ -331,18 +327,7 @@ html.js:not(.ready) :is(.letter-inner, .hero-photo-inner, .hero-row, .hero-foote
 .months li + li::before { margin-left: 3px; }
 .months .done::before { opacity: 1; }
 
-.split { display: grid; gap: 10px; }
-.split-bar { display: flex; gap: 3px; height: 10px; }
-.split-bar span { border-radius: 3px; background: var(--bg); transform-origin: left; }
 /* Set here, not in style="": the CSP blocks inline styles */
-.split-bar span:nth-child(1) { flex: 6; }
-.split-bar span:nth-child(2) { flex: 3; }
-.split-bar span:nth-child(3) { flex: 2; }
-.split-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; opacity: .75; }
-.split-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.split-legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--bg); }
-.split-bar span:nth-child(2), .split-legend span:nth-of-type(2) i { background: var(--split-2); }
-.split-bar span:nth-child(3), .split-legend span:nth-of-type(3) i { background: var(--split-3); }
 .tech-groups { display: grid; gap: 14px; }
 .tech-group { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, currentColor 25%, transparent); }
 .tech-group b { font: 500 13px/32px var(--font-display); opacity: .75; }

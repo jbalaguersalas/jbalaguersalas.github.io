@@ -152,7 +152,6 @@ function animateAbout() {
     opacity: 0, x: -14, duration: 0.6, stagger: 0.05, ease: "power2.out",
     scrollTrigger: { trigger: ".bento", start: "top 75%" },
   });
-  gsap.from(".split-bar span", { scaleX: 0, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".split", start: "top 85%" } });
 }
 
 function animateProjects() {
