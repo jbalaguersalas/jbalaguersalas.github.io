@@ -11,7 +11,7 @@ export function setupGithubActivity() {
   const list = $("#activity");
   if (!list) return;
 
-  const icon = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const icon = (d) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICONS = {
     push: icon('<path d="M8 13V3M4 7l4-4 4 4"/>'),
     merge: icon('<circle cx="4" cy="3.5" r="1.5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="8" r="1.5"/><path d="M4 5v6M4 5c0 3 2 3 6.5 3"/>'),
@@ -20,12 +20,7 @@ export function setupGithubActivity() {
     other: icon('<circle cx="8" cy="8" r="2"/>'),
   };
 
-  // The icons are our own fixed markup, so turning them into nodes here is safe (a fresh copy per use)
-  const makeIcon = (markup) => {
-    const template = document.createElement("template");
-    template.innerHTML = markup;
-    return template.content.firstElementChild;
-  };
+  const makeIcon = (markup) => new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
 
   // Small helper: a <span> with a class and text inside (the text is never read as HTML)
   const span = (className, text = "") => {

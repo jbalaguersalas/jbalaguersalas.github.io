@@ -11,10 +11,16 @@ export function setupMonths() {
   const monthName = new Intl.DateTimeFormat("es", { month: "short" });
   // "sept." -> "Sep"
   const label = (index) => { const name = monthName.format(new Date(2026, 8 + index)).slice(0, 3); return name[0].toUpperCase() + name.slice(1); };
-  // innerHTML is safe here: label() returns a browser-formatted month abbreviation (our
-  // own Date objects fed into Intl.DateTimeFormat), not anything from user input or an API.
-  const items = Array.from({ length: done }, (_, index) => `<li class="done"><span>${label(index)}</span></li>`);
-  list.innerHTML = [...items, '<li class="current"><span>Ahora</span></li>'].join("");
+  const month = (className, text) => {
+    const item = document.createElement("li");
+    item.className = className;
+    const name = document.createElement("span");
+    name.textContent = text;
+    item.append(name);
+    return item;
+  };
+  const items = Array.from({ length: done }, (_, index) => month("done", label(index)));
+  list.replaceChildren(...items, month("current", "Ahora"));
   list.style.gridTemplateColumns = `repeat(${done + 1}, minmax(0, 1fr))`;
 }
 

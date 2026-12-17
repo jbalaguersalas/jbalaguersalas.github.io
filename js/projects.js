@@ -2,22 +2,45 @@
 
 import { animate, scrollToEl, NEW_TAB_TEXT, $, $$ } from "./dom.js";
 
-const NEW_TAB_NOTE = `<span class="sr-only">${NEW_TAB_TEXT}</span>`;
-
 export const projects = $$(".project");
 const filters = $$(".filter");
 const isVisible = (project) => !project.classList.contains("is-hidden");
 const tagsOf = (project) => project.dataset.tags.split(" ");
 
 /* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
+// Wraps each line of a <pre> in its own span (needed for the scan animation), keeping the colour spans
+function splitLines(pre) {
+  const lines = [];
+  const newLine = () => {
+    const line = document.createElement("span");
+    line.className = "code-line";
+    lines.push(line);
+    return line;
+  };
+  let line = newLine();
+  pre.childNodes.forEach((node) => {
+    if (node.nodeType !== Node.TEXT_NODE) return line.append(node.cloneNode(true));
+    node.textContent.split("\n").forEach((text, index) => {
+      if (index) line = newLine();
+      line.append(text);
+    });
+  });
+  lines.forEach((item) => { if (!item.textContent) item.textContent = " "; });
+  return lines;
+}
+
 export function setupCodePanels() {
   $$(".panel pre").forEach((pre) => {
-    // innerHTML only touches our own static markup (the page's code panels and NEW_TAB_NOTE),
-    // never user input or API data. Each line gets a <span> for the scan animation.
-    pre.innerHTML = pre.innerHTML.split("\n").map((line) => `<span class="code-line">${line || " "}</span>`).join("");
-    pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
+    const scan = document.createElement("span");
+    scan.className = "line-scan";
+    pre.replaceChildren(scan, ...splitLines(pre));
   });
-  $$('a[target="_blank"]').forEach((link) => link.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
+  $$('a[target="_blank"]').forEach((link) => {
+    const note = document.createElement("span");
+    note.className = "sr-only";
+    note.textContent = NEW_TAB_TEXT;
+    link.append(note);
+  });
 }
 
 /* ---------- Project filters ---------- */
