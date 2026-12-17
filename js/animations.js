@@ -193,16 +193,12 @@ function animateProfile() {
   gsap.timeline({ defaults: { ease: "power3.out" }, scrollTrigger: { trigger: dossier, start: "top 78%" } })
     .from(dossier, { rotationX: 28, y: 80, opacity: 0, duration: 1.2, ease: "expo.out" })
     .fromTo(dossier, { clipPath: "inset(0 0 100% 0 round 20px)" }, { clipPath: "inset(0 0 0% 0 round 20px)", duration: 1.1, ease: "power2.inOut", clearProps: "clipPath" }, 0)
-    .fromTo(".dossier-scan", { top: "0%", opacity: 1 }, { top: "100%", duration: 1.1, ease: "power2.inOut" }, 0)
-    .to(".dossier-scan", { opacity: 0, duration: 0.3 })
     .from(".dossier-photo img", { filter: "grayscale(1) brightness(0) contrast(1.15)", duration: 1.6, ease: "power2.inOut", clearProps: "filter" }, 0.4)
     .from(".dossier-id > div:last-child > *", { opacity: 0, x: 16, duration: 0.6, stagger: 0.1 }, 0.5)
     .from(".dossier-meta > div", { opacity: 0, y: 12, duration: 0.5, stagger: 0.08 }, 0.8)
     .fromTo(".dossier-timeline", { "--rail": 0 }, { "--rail": 1, duration: 1.1, ease: "power2.inOut" }, 0.9)
     .from(".dossier-timeline li", { opacity: 0, x: -14, duration: 0.6, stagger: 0.3 }, 0.95)
-    .from(".dossier-langs li", { opacity: 0, y: 10, duration: 0.5, stagger: 0.08 }, 1.6)
-    .from(".barcode", { scaleX: 0, duration: 0.8, ease: "steps(14)" }, 1.8)
-    .from(".dossier-foot > span:last-child", { opacity: 0, duration: 0.4 }, 2.2);
+    .from(".dossier-langs li", { opacity: 0, y: 10, duration: 0.5, stagger: 0.08 }, 1.6);
 
   if (finePointer) tilt(dossier, dossier, 5, 4);
 }
