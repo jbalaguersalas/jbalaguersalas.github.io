@@ -13,7 +13,7 @@ for (const colorScheme of ["dark", "light"]) {
       .analyze();
 
     // On failure, list each problem with the elements it affects
-    const problems = results.violations.map(({ id, help, nodes }) => `${id}: ${help} → ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
+    const problems = results.violations.map(({ id, help, nodes }) => `${id}: ${help}: ${nodes.map((node) => node.target.join(" ")).join(", ")}`);
     expect(problems).toEqual([]);
   });
 }

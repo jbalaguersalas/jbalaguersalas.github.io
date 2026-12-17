@@ -6,12 +6,11 @@ const GITHUB_USER = "jbalaguersalas";
 // GitHub only allows 60 requests an hour without a login: keep the answer for 10 minutes
 const CACHE_MS = 10 * 60 * 1000;
 
-/* ---------- Live GitHub activity (cached for 10 minutes per session) ---------- */
 export function setupGithubActivity() {
   const list = $("#activity");
   if (!list) return;
 
-  const icon = (d) => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const icon = (d) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICONS = {
     push: icon('<path d="M8 13V3M4 7l4-4 4 4"/>'),
     merge: icon('<circle cx="4" cy="3.5" r="1.5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="8" r="1.5"/><path d="M4 5v6M4 5c0 3 2 3 6.5 3"/>'),
@@ -20,14 +19,8 @@ export function setupGithubActivity() {
     other: icon('<circle cx="8" cy="8" r="2"/>'),
   };
 
-  // The icons are our own fixed markup, so turning them into nodes here is safe (a fresh copy per use)
-  const makeIcon = (markup) => {
-    const template = document.createElement("template");
-    template.innerHTML = markup;
-    return template.content.firstElementChild;
-  };
+  const makeIcon = (markup) => new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
 
-  // Small helper: a <span> with a class and text inside (the text is never read as HTML)
   const span = (className, text = "") => {
     const node = document.createElement("span");
     node.className = className;
@@ -57,9 +50,7 @@ export function setupGithubActivity() {
     }
   };
 
-  // GitHub repo names are "owner/repo". This guard prevents an unexpected API value
-  // from ending up as part of a URL or leaking into the DOM in an unexpected way.
-  // Starts with alphanumeric to avoid names like ".." or names beginning with a dot.
+  // Repo names are "owner/repo". Reject anything else (like ".." or a leading dot) before it reaches a URL.
   const SAFE_REPO = /^[a-zA-Z0-9][\w.-]*\/[a-zA-Z0-9][\w.-]*$/;
 
   // "hace 3 horas": counts in seconds, then minutes, hours... until the number is small enough.
@@ -67,17 +58,15 @@ export function setupGithubActivity() {
   const relative = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
   const timeAgo = (date) => {
     let amount = (new Date(date) - Date.now()) / 1000;
-    if (!isFinite(amount)) return ""; // guard: bad date from the API → show nothing
+    if (!isFinite(amount)) return ""; // bad date from the API: show nothing
     for (const [limit, unit] of [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]]) {
       if (Math.abs(amount) < limit) return relative.format(Math.round(amount), unit);
       amount /= limit;
     }
-    return ""; // should never reach here (Infinity catches everything), but just in case
+    return "";
   };
 
   // One list item: icon, what happened, repo and time, as a link that opens in a new tab.
-  // Every value that comes from the API goes through textContent or a fixed URL prefix,
-  // never through innerHTML, so a crafted repo name or event text cannot inject HTML.
   const activityItem = (event) => {
     const [svg, what] = describe(event);
     const repo = event.repo.name.replace(`${GITHUB_USER}/`, "");
@@ -90,7 +79,7 @@ export function setupGithubActivity() {
     text.append(span("activity-what", what), span("activity-repo", repo), span("activity-when", timeAgo(event.created_at)));
 
     const link = document.createElement("a");
-    link.href = `https://github.com/${event.repo.name}`; // safe: prefix is ours, name passed SAFE_REPO
+    link.href = `https://github.com/${event.repo.name}`; // the name already passed SAFE_REPO
     link.target = "_blank";
     link.rel = "noopener";
     link.append(iconBox, text, span("sr-only", NEW_TAB_TEXT)); // screen readers hear that it opens a new tab
@@ -113,8 +102,7 @@ export function setupGithubActivity() {
   };
 
   fetchCached(`https://api.github.com/users/${GITHUB_USER}/events/public?per_page=30`, "gh-events").then((events) => {
-    // One entry per (event type, repo), latest four.
-    // SAFE_REPO rejects any event whose repo name doesn't look like "owner/repo".
+    // One entry per (event type, repo), latest four
     const latestByKey = new Map();
     for (const event of events) {
       const key = event.type + event.repo.name;

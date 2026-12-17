@@ -4,7 +4,6 @@ import { $ } from "./dom.js";
 
 const EMAIL = "paysecuredev@protonmail.com";
 
-/* ---------- Copy email ---------- */
 export function setupCopyEmail() {
   const button = $("#copy-email"), notice = $("#notice");
   if (!button) return;

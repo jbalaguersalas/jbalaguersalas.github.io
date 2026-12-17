@@ -7,7 +7,6 @@ test("the home page loads without script errors", async ({ page, baseURL }) => {
   page.on("console", (message) => {
     // Failed requests to other sites (GitHub, Render) can fail on CI and aren't bugs in the page.
     // Failed files from our own site (js/..., vendor/...) still count as errors.
-    // Kaspersky may report CSP warnings that are browser/security issues, not code bugs.
     const url = message.location().url;
     const text = message.text();
     const otherSite = url !== "" && !url.startsWith(baseURL);

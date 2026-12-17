@@ -2,25 +2,46 @@
 
 import { animate, scrollToEl, NEW_TAB_TEXT, $, $$ } from "./dom.js";
 
-const NEW_TAB_NOTE = `<span class="sr-only">${NEW_TAB_TEXT}</span>`;
-
 export const projects = $$(".project");
 const filters = $$(".filter");
 const isVisible = (project) => !project.classList.contains("is-hidden");
 const tagsOf = (project) => project.dataset.tags.split(" ");
 
-/* ---------- Code panels: one span per line, plus the line-scan highlight ---------- */
-export function setupCodePanels() {
-  $$(".panel pre").forEach((pre) => {
-    // innerHTML only touches our own static markup (the page's code panels and NEW_TAB_NOTE),
-    // never user input or API data. Each line gets a <span> for the scan animation.
-    pre.innerHTML = pre.innerHTML.split("\n").map((line) => `<span class="code-line">${line || " "}</span>`).join("");
-    pre.insertAdjacentHTML("afterbegin", '<span class="line-scan"></span>');
+// Wraps each line of a <pre> in its own span (needed for the scan animation), keeping the colour spans
+function splitLines(pre) {
+  const lines = [];
+  const newLine = () => {
+    const line = document.createElement("span");
+    line.className = "code-line";
+    lines.push(line);
+    return line;
+  };
+  let line = newLine();
+  pre.childNodes.forEach((node) => {
+    if (node.nodeType !== Node.TEXT_NODE) return line.append(node.cloneNode(true));
+    node.textContent.split("\n").forEach((text, index) => {
+      if (index) line = newLine();
+      line.append(text);
+    });
   });
-  $$('a[target="_blank"]').forEach((link) => link.insertAdjacentHTML("beforeend", NEW_TAB_NOTE));
+  lines.forEach((item) => { if (!item.textContent) item.textContent = " "; });
+  return lines;
 }
 
-/* ---------- Project filters ---------- */
+export function setupCodePanels() {
+  $$(".panel pre").forEach((pre) => {
+    const scan = document.createElement("span");
+    scan.className = "line-scan";
+    pre.replaceChildren(scan, ...splitLines(pre));
+  });
+  $$('a[target="_blank"]').forEach((link) => {
+    const note = document.createElement("span");
+    note.className = "sr-only";
+    note.textContent = NEW_TAB_TEXT;
+    link.append(note);
+  });
+}
+
 export function setupFilters() {
   const underline = $(".filter-underline");
   const gridTitles = $$(".grid-title");
@@ -75,7 +96,6 @@ export function setupFilters() {
   }));
 }
 
-/* ---------- Tech chips: click one to highlight the projects that use it (a chip no project uses stays plain text) ---------- */
 export function setupTechChips() {
   const uses = (project, tech) => {
     const name = tech.toLowerCase();
@@ -111,19 +131,27 @@ export function setupTechChips() {
   filters.forEach((filter) => filter.addEventListener("click", clearHighlight));
 }
 
-/* ---------- Wake the Render APIs: on the free plan they sleep and take up to a minute to start,
-   so ping them as soon as the page opens. The badge shows how it goes. ---------- */
+// Render's free plan puts the APIs to sleep and they take up to a minute to start: ping each one when its card first shows.
+function wakeApi(project) {
+  const badge = $(".panel-badge", project);
+  const setBadge = (text, waking) => {
+    if (!badge) return;
+    badge.textContent = text;
+    badge.classList.toggle("is-waking", waking);
+  };
+  setBadge("Arrancando la demo…", true);
+  // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
+  fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
+    .then(() => setBadge("En línea", false), () => setBadge("La demo tarda ~1 min", true));
+}
+
 export function wakeRenderApis() {
-  $$("[data-wake-url]").forEach((project) => {
-    const badge = $(".panel-badge", project);
-    const setBadge = (text, waking) => {
-      if (!badge) return;
-      badge.textContent = text;
-      badge.classList.toggle("is-waking", waking);
-    };
-    setBadge("Arrancando la demo…", true);
-    // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
-    fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
-      .then(() => setBadge("En línea", false), () => setBadge("La demo tarda ~1 min", true));
-  });
+  const cards = $$("[data-wake-url]");
+  if (!cards.length) return;
+  const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    observer.unobserve(entry.target);
+    wakeApi(entry.target);
+  }));
+  cards.forEach((card) => observer.observe(card));
 }

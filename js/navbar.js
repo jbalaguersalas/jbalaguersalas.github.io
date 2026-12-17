@@ -2,7 +2,6 @@
 
 import { $, $$ } from "./dom.js";
 
-/* ---------- Navbar: hides when scrolling down, comes back up; marks the current section ---------- */
 export function setupNavbar() {
   const navbar = $(".navbar");
   let lastY = scrollY;

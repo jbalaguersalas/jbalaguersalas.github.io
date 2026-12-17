@@ -5,9 +5,6 @@ import { samplePhoto } from "./ascii-band/sample.js";
 import { zigzag, measureHand } from "./ascii-band/geometry.js";
 import { traceVeins } from "./ascii-band/veins.js";
 
-/* ---------- ASCII band: two hands about to touch ----------
-   img/manos.jpg as characters (darker pixel, lighter character). The pointer is a torch; near the gap
-   between the fingertips a spark grows, and touching it (or tapping, on mobile) fires a bolt. */
 export function setupAsciiBand() {
   const canvas = $("#ascii");
   if (!canvas) return;
@@ -36,24 +33,19 @@ export function setupAsciiBand() {
   // The surge: when the pointer lets go, electricity runs from both fingertips over the hands and arms
   // like veins: many thin branches that split and spread until they reach the end of the arms.
   // They are drawn with characters: bolt characters on the growing tips and a lavender trail behind.
-  const SURGE_TIME = 1.6;    // time for the veins to grow to the end of the arms (t grows ~1 per second)
-  const VEIN_TAIL = 40;      // length of the lavender trail behind a growing tip, in cells
-  const FRONT = 2;           // what the charge is right on the growing tip of a vein
-  const VEINS = 45;          // how many veins are traced from the fingertips each time
+  const SURGE_TIME = 1.6; // seconds for the veins to reach the end of the arms
+  const VEIN_TAIL = 40;   // cells of lavender trail behind a growing tip
+  const FRONT = 2;        // charge right on the growing tip
+  const VEINS = 45;
   const BOLT_CHARS = "/\\|-+*";
-  let hand = { distance: new Float32Array(0), cells: [] }; // steps from each cell to the nearest fingertip, and the hand cells in that order
-  const surge = {
-    start: -1,                       // when the current surge began, or -1
-    reach: 1,                        // steps from the fingertips to the furthest point, plus the trail
-    veins: [],                       // the cells of all the veins this time, nearest to the fingertips first
-    charge: new Float32Array(0),     // charge of each cell from the veins this frame
-  };
+  let hand = { distance: new Float32Array(0), cells: [] }; // steps from the nearest fingertip, and the hand cells in that order
+  const surge = { start: -1, reach: 1, veins: [], charge: new Float32Array(0) }; // start is -1 when no surge is running
   let wasTouching = false;
-  const tips = { a: OFF, b: OFF, gap: OFF }; // fingertips and the middle of the gap, in pixels
+  const tips = { a: OFF, b: OFF, gap: OFF }; // in pixels
   const pointer = { ...OFF, inside: false };
-  let ambient = 1;  // overall brightness (dims when the torch comes in)
-  let pull = 0;     // 0 far from the gap, 1 on it
-  let flash = 0;    // the flash on touch, fading out
+  let ambient = 1; // dims when the torch comes in
+  let pull = 0;    // 0 far from the gap, 1 on it
+  let flash = 0;
   let bolt = null, nextBoltAt = 0, tapUntil = -1;
   let glitchRow = -1, glitchUntil = 0;
 

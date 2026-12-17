@@ -2,7 +2,6 @@
 
 import { $ } from "./dom.js";
 
-/* ---------- Git branch timeline (left gutter, wide screens only) ---------- */
 export function setupGitBranch() {
   const branch = $(".git-branch");
   if (!branch) return;
@@ -21,7 +20,6 @@ export function setupGitBranch() {
     { sel: "#contacto",                              hash: null,      msg: "✉ hablamos", mod: "contact" },
   ].filter(({ sel }) => $(sel));
 
-  // Helper: build one node with createElement (no innerHTML on dynamic data)
   function makeNode(hash, msg, mod) {
     const node = document.createElement("div");
     node.className = `git-node${mod ? ` git-node--${mod}` : ""}`;
@@ -32,13 +30,13 @@ export function setupGitBranch() {
     if (hash) {
       const hashEl = document.createElement("span");
       hashEl.className = "git-hash";
-      hashEl.textContent = hash; // static — safe
+      hashEl.textContent = hash;
       label.append(hashEl);
     }
     if (msg) {
       const msgEl = document.createElement("span");
       msgEl.className = "git-msg";
-      msgEl.textContent = msg; // static — safe
+      msgEl.textContent = msg;
       label.append(msgEl);
     }
     node.append(dot, label);
@@ -57,7 +55,7 @@ export function setupGitBranch() {
   headLabel.append(headRef, headBranch);
   branch.append(headLabel);
 
-  // HEAD commit node (diamond ◆) pinned near the top — no label (headLabel covers it)
+  // HEAD commit node: no label of its own, headLabel covers it
   const headNode = makeNode(null, null, "head");
   headNode.style.top = "0%"; // where the spark starts
   nodesEl.append(headNode);

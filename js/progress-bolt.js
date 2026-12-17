@@ -2,9 +2,7 @@
 
 import { reducedMotion, cssVar, $ } from "./dom.js";
 
-/* ---------- Scroll progress: a lightning bolt along the top edge, in the text colour ----------
-   It grows with the scroll. Its shape is random points joined by straight lines that drift
-   smoothly over time, so it keeps changing without jumping. Scrolling makes it change faster. */
+// The shape is random points joined by straight lines that drift over time; scrolling speeds the drift up.
 export function setupProgressBolt() {
   const canvas = $(".progress");
   if (!canvas) return;

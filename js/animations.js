@@ -5,7 +5,6 @@ import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
 import { setupPaySecureDemo } from "./paysecure-demo.js";
 
-/* ================= GSAP animations ================= */
 export function setupAnimations() {
   gsap.registerPlugin(ScrollTrigger);
   // Fonts, images and the GitHub activity card change the page height after load:
@@ -160,23 +159,11 @@ function animateAbout() {
     y: 80, opacity: 0, rotation: (i) => [-5, 0, 5][i % 3], duration: 1.2, stagger: 0.12, ease: "expo.out",
     scrollTrigger: { trigger: ".bento", start: "top 82%" },
   });
-  gsap.from(".months li, .card-stats div, .tech-group, .card-list li", {
+  gsap.from(".months li, .tech-group, .card-list li", {
     opacity: 0, x: -14, duration: 0.6, stagger: 0.05, ease: "power2.out",
     scrollTrigger: { trigger: ".bento", start: "top 75%" },
   });
   gsap.from(".split-bar span", { scaleX: 0, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".split", start: "top 85%" } });
-  // Numbers count up from zero when they appear
-  $$("[data-count]").forEach((number) => {
-    const counter = { value: 0 };
-    ScrollTrigger.create({
-      trigger: number, start: "top 90%", once: true,
-      onEnter: () => gsap.to(counter, {
-        value: Number(number.dataset.count), duration: 1.4, ease: "power2.out",
-        onUpdate: () => (number.textContent = Math.round(counter.value)),
-        onComplete: () => (number.textContent = number.dataset.count),
-      }),
-    });
-  });
 }
 
 function animateProjects() {
