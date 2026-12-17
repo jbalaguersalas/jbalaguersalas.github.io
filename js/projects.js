@@ -112,18 +112,27 @@ export function setupTechChips() {
 }
 
 /* ---------- Wake the Render APIs: on the free plan they sleep and take up to a minute to start,
-   so ping them as soon as the page opens. The badge shows how it goes. ---------- */
+   so each one is pinged when its card first appears on screen. The badge shows how it goes. ---------- */
+function wakeApi(project) {
+  const badge = $(".panel-badge", project);
+  const setBadge = (text, waking) => {
+    if (!badge) return;
+    badge.textContent = text;
+    badge.classList.toggle("is-waking", waking);
+  };
+  setBadge("Arrancando la demo…", true);
+  // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
+  fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
+    .then(() => setBadge("En línea", false), () => setBadge("La demo tarda ~1 min", true));
+}
+
 export function wakeRenderApis() {
-  $$("[data-wake-url]").forEach((project) => {
-    const badge = $(".panel-badge", project);
-    const setBadge = (text, waking) => {
-      if (!badge) return;
-      badge.textContent = text;
-      badge.classList.toggle("is-waking", waking);
-    };
-    setBadge("Arrancando la demo…", true);
-    // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
-    fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store" })
-      .then(() => setBadge("En línea", false), () => setBadge("La demo tarda ~1 min", true));
-  });
+  const cards = $$("[data-wake-url]");
+  if (!cards.length) return;
+  const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    observer.unobserve(entry.target);
+    wakeApi(entry.target);
+  }));
+  cards.forEach((card) => observer.observe(card));
 }
