@@ -10,7 +10,7 @@ const readShift = (image) => image.evaluate((img) => {
 
 test("on a phone the Furniro screenshot stops at its first section when scrolled into view", async ({ page }) => {
   await page.goto("/");
-  const image = page.locator('.panel-shot img[src="img/furniro.jpg"]');
+  const image = page.locator('.panel-shot img[src="img/furniro.webp"]');
   await image.scrollIntoViewIfNeeded();
   await page.evaluate(() => globalThis.scrollBy(0, 150));
 
