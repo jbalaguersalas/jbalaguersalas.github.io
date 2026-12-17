@@ -1,4 +1,3 @@
-// Shared helpers and flags used by the other modules.
 export const root = document.documentElement;
 export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -10,7 +9,7 @@ export const $$ = (selector, parent = document) => [...parent.querySelectorAll(s
 
 export const NEW_TAB_TEXT = " (se abre en otra pestaña)";
 
-// Scrolls an element into view; swapped for Lenis' smooth version when it loads
-let scrollImpl = (el) => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
-export const scrollToEl = (el) => scrollImpl(el);
-export const setScrollToEl = (fn) => { scrollImpl = fn; };
+// animations.js swaps scrollTo for Lenis when it loads
+export const scroller = {
+  scrollTo: (el) => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" }),
+};

@@ -1,14 +1,11 @@
-// GSAP animations, smooth scroll (Lenis), the screenshot tours and the PaySecure demo.
-
-import { finePointer, setScrollToEl, cssVar, $, $$ } from "./dom.js";
+import { finePointer, scroller, cssVar, $, $$ } from "./dom.js";
 import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
 import { setupPaySecureDemo } from "./paysecure-demo.js";
 
 export function setupAnimations() {
   gsap.registerPlugin(ScrollTrigger);
-  // Fonts, images and the GitHub activity card change the page height after load:
-  // recompute the trigger positions whenever it changes (at most once per frame)
+  // Page height changes after load (fonts, images, GitHub card): refresh trigger positions
   let refreshPending = false;
   new ResizeObserver(() => {
     if (refreshPending) return;
@@ -31,15 +28,11 @@ export function setupAnimations() {
   }
 }
 
-// Long screenshots (data-tour): the page stops at each section instead of sliding in one go.
-// With a mouse it plays on hover. Touch screens have no hover (a tap fires pointerenter and
-// pointerleave together), so there it plays while the screenshot is on screen.
-// data-tour lists where each section starts, as a fraction of the image height (1 = the bottom).
+// Touch has no hover (a tap fires pointerenter and pointerleave together): play while on screen
 function setupScreenshotTours() {
-  // Times in seconds
-  const FIRST_WAIT = 0.3;  // short, so the hover feels responsive
-  const PAUSE = 1.4;       // time stopped at each section
-  const MOVE = 0.9;        // time to slide to the next section
+  const FIRST_WAIT = 0.3;
+  const PAUSE = 1.4;
+  const MOVE = 0.9;
   const BACK_TO_TOP = 1.2;
 
   $$(".panel-shot img[data-tour]").forEach((image) => {
@@ -71,7 +64,6 @@ function setupScreenshotTours() {
       project.addEventListener("pointerenter", play);
       project.addEventListener("pointerleave", rewind);
     } else {
-      // Active while the screenshot is in the middle part of the screen
       ScrollTrigger.create({
         trigger: image.parentElement,
         start: "top 75%",
@@ -89,7 +81,7 @@ function setupSmoothScroll() {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
   const navClearance = parseFloat(cssVar("--nav-clearance")) || 0;
-  setScrollToEl((el) => lenis.scrollTo(el, { duration: 1.4, offset: -navClearance }));
+  scroller.scrollTo = (el) => lenis.scrollTo(el, { duration: 1.4, offset: -navClearance });
   $$('a[href^="#"]').forEach((link) => link.addEventListener("click", (event) => {
     const id = link.getAttribute("href");
     const target = id === "#inicio" ? 0 : $(id);
@@ -113,7 +105,6 @@ function animateHero() {
     .from(".hero-footer > *", { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" }, 1)
     .from(".navbar > *", { opacity: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 1.1);
 
-  // On scroll the photo sinks and fades, and the letters scatter
   const exit = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 };
   gsap.set(".hero-photo", { x: 0, xPercent: -50 });
   gsap.to(".hero-photo", { yPercent: 18, scale: 0.9, opacity: 0.35, ease: "none", scrollTrigger: exit });
@@ -123,7 +114,6 @@ function animateHero() {
   if (!finePointer) return;
   const hero = $(".hero");
   const photoX = follow(".hero-photo-inner", "x", 1.2), photoY = follow(".hero-photo-inner", "y", 1.2), nameX = follow(".hero-name", "x", 1);
-  // Parallax: the photo moves against the pointer and the name with it
   hero.addEventListener("pointermove", (event) => {
     const fromCenterX = event.clientX / innerWidth - 0.5, fromCenterY = event.clientY / innerHeight - 0.5;
     photoX(fromCenterX * -30); photoY(fromCenterY * -20); nameX(fromCenterX * 18);
@@ -132,7 +122,6 @@ function animateHero() {
   letterWave(hero, letters, inners, { reach: 320, rise: 0.06, stretch: 0.05, duration: 0.6 });
 }
 
-// Serif headings rise word by word; intro paragraphs fade up
 function animateHeadings() {
   $$("h2.serif").forEach((heading) => {
     const text = heading.textContent.trim();
@@ -146,7 +135,7 @@ function animateHeadings() {
       outer.append(inner);
       return outer;
     });
-    heading.replaceChildren(...words.flatMap((word, i) => (i ? [" ", word] : [word]))); // a space between words
+    heading.replaceChildren(...words.flatMap((word, i) => (i ? [" ", word] : [word])));
     gsap.from($$(".word > span", heading), { yPercent: 110, duration: 1.1, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: heading, start: "top 85%" } });
   });
   $$(".about-text, .section-header p, .timeline-aside p, .profile-text p").forEach((paragraph) => {
@@ -163,7 +152,6 @@ function animateAbout() {
     opacity: 0, x: -14, duration: 0.6, stagger: 0.05, ease: "power2.out",
     scrollTrigger: { trigger: ".bento", start: "top 75%" },
   });
-  gsap.from(".split-bar span", { scaleX: 0, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".split", start: "top 85%" } });
 }
 
 function animateProjects() {
@@ -182,14 +170,12 @@ function animateProjects() {
   projects.forEach((project) => {
     const panel = $(".panel", project);
     if (panel) tilt(project, panel, 8, 6); // the rows in the exercise list have no panel
-    // The highlight steps through the code lines like a debugger
     const scan = $(".line-scan", project), lines = $$(".code-line", project);
     if (!scan || !lines.length) return;
     let steps;
     project.addEventListener("pointerenter", () => {
       const lineHeight = lines[0].offsetHeight;
       steps?.kill();
-      // Jump to each line and wait a moment on it (the empty tween is the pause), forever
       steps = gsap.timeline({ repeat: -1 });
       lines.forEach((_, i) => steps.to(scan, { y: i * lineHeight, duration: 0.18, ease: "power2.out" }).to({}, { duration: 0.35 }));
     });
@@ -197,8 +183,6 @@ function animateProjects() {
   });
 }
 
-// About me: the card swings in while a scan line reveals it, the portrait develops like a photo,
-// the education rail draws itself and the barcode prints last
 function animateProfile() {
   gsap.from(".profile-lead", { opacity: 0, y: 30, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".profile-lead", start: "top 88%" } });
   gsap.from(".traits li", { opacity: 0, y: 24, duration: 0.8, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: ".traits", start: "top 90%" } });

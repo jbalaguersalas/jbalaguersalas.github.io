@@ -1,8 +1,4 @@
-// Reads the photo as one brightness value (0 to 1) per cell of the grid.
-// `grid` is { width, height, cols, rows, cellW, cellH }, in CSS pixels and cells.
-
-// The average brightness of the pixels inside each cell. Averaging the whole cell
-// (instead of shrinking the photo in one jump) keeps thin fingers from breaking into noise.
+// Average the whole cell, not a shrunk photo: thin fingers would break into noise
 export function averageByCell(pixels, { width, height, cols, rows, cellW, cellH }) {
   const values = new Float32Array(cols * rows);
   for (let r = 0; r < rows; r++) {
@@ -19,8 +15,7 @@ export function averageByCell(pixels, { width, height, cols, rows, cellW, cellH 
   return values;
 }
 
-// Make the edges stronger ("unsharp mask"): push each cell away from the blur of its neighbours,
-// so the gaps between fingers get darker and the finger edges get brighter
+// Unsharp mask: darker gaps between fingers, brighter edges
 export function sharpen(values, { cols, rows }) {
   const SHARPNESS = 1.1;
   const at = (c, r) => values[Math.min(rows - 1, Math.max(0, r)) * cols + Math.min(cols - 1, Math.max(0, c))];
@@ -37,9 +32,6 @@ export function sharpen(values, { cols, rows }) {
   return result;
 }
 
-// Fit the photo to the band (centred on the fingertips) and read one brightness value per cell.
-// Returns the brightness of every cell and the fingertips in pixels ({ a, b, gap }, or null if
-// the photo has not loaded yet). The brightness stays all zeros if the pixels cannot be read.
 export function samplePhoto(photo, grid, leftTip, rightTip) {
   const { width, height, cols, rows } = grid;
   const luminance = new Float32Array(cols * rows);
@@ -52,7 +44,6 @@ export function samplePhoto(photo, grid, leftTip, rightTip) {
   const a = toPixels(leftTip), b = toPixels(rightTip);
   const tips = { a, b, gap: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
 
-  // Draw the photo at its final size and read the pixels back
   const full = document.createElement("canvas");
   full.width = width; full.height = height;
   const fullCtx = full.getContext("2d", { willReadFrequently: true });

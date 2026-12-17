@@ -1,5 +1,3 @@
-// Navbar: hides when scrolling down and marks the current section.
-
 import { $, $$ } from "./dom.js";
 
 export function setupNavbar() {
@@ -12,12 +10,10 @@ export function setupNavbar() {
   }, { passive: true });
 
   const links = $$(".navbar-links a");
-  // Sections crossing the middle of the screen. Back in the hero there is none, so no link stays marked
   const inView = new Set();
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => (entry.isIntersecting ? inView.add(`#${entry.target.id}`) : inView.delete(`#${entry.target.id}`)));
-    // On the border between two sections both cross the middle: mark only the lower one
-    // (the links are in the same order as the sections, so that's the last one)
+    // on the border both sections cross the middle: mark the lower one
     const current = links.filter((link) => inView.has(link.getAttribute("href"))).pop();
     links.forEach((link) => link.classList.toggle("is-current", link === current));
   }, { rootMargin: "-45% 0px -50% 0px" });

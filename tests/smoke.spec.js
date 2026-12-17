@@ -1,12 +1,10 @@
-// Smoke test: the home page opens, runs without script errors and its filters work.
 import { test, expect } from "@playwright/test";
 
 test("the home page loads without script errors", async ({ page, baseURL }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    // Failed requests to other sites (GitHub, Render) can fail on CI and aren't bugs in the page.
-    // Failed files from our own site (js/..., vendor/...) still count as errors.
+    // Failed requests to other sites can fail on CI; our own files still count
     const url = message.location().url;
     const text = message.text();
     const otherSite = url !== "" && !url.startsWith(baseURL);
@@ -20,7 +18,6 @@ test("the home page loads without script errors", async ({ page, baseURL }) => {
   await page.goto("/");
   await expect(page.locator(".hero-name")).toBeVisible();
 
-  // The filter needs js/projects.js: after clicking, only the matching projects should stay visible
   await page.locator('.filter[data-filter="backend"]').click();
   const expected = Number(await page.locator('.filter[data-filter="backend"] sup').textContent());
   await expect(page.locator(".project:not(.is-hidden)")).toHaveCount(expected);

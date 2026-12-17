@@ -1,5 +1,3 @@
-// Dark/light theme button, remembered in localStorage.
-
 import { root, reducedMotion, cssVar, $ } from "./dom.js";
 
 export function setupThemeToggle() {
@@ -17,9 +15,8 @@ export function setupThemeToggle() {
     else root.dataset.theme = "light";
     try { localStorage.setItem("theme", isLight() ? "light" : "dark"); } catch { /* storage blocked: the theme still changes, it just isn't remembered */ }
     sync();
-    document.dispatchEvent(new Event("themechange")); // the canvas animations read their colours again
+    document.dispatchEvent(new Event("themechange"));
   };
-  // A soft cross-fade between themes where the browser supports it
   button.addEventListener("click", () => {
     if (document.startViewTransition && !reducedMotion) document.startViewTransition(toggle);
     else toggle();

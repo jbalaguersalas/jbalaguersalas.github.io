@@ -111,7 +111,7 @@
     <!-- AT A GLANCE: bento of four cards -->
     <section class="about" aria-labelledby="about-title">
       <h2 class="serif about-title" id="about-title">Lo que hice en el bootcamp</h2>
-      <p class="about-text">Cada proyecto de abajo lleva su código y, si la tiene, su demo. Las APIs de Render tardan un minuto en despertar la primera vez.</p>
+      <p class="about-text">Todo el código está en GitHub. Las demos de Rastro y FitVal usan APIs en Render, que se duermen si nadie entra: la primera carga tarda un minuto.</p>
       <div class="bento">
 
         <article class="card card-level">
@@ -133,10 +133,6 @@
           <div class="card-header">
             <p class="card-label">He practicado</p>
             <p class="card-hint">Pulsa una para ver sus proyectos</p>
-          </div>
-          <div class="split">
-            <p class="split-bar" aria-hidden="true"><span></span><span></span><span></span></p>
-            <p class="split-legend">En esta web: <span><i></i>6 frontend</span> <span><i></i>3 backend</span> <span><i></i>2 de JS y TS</span></p>
           </div>
           <div class="tech-groups">
             <div class="tech-group"><b>Frontend</b><p><button type="button" class="tech">React</button><button type="button" class="tech">HTML</button><button type="button" class="tech">CSS</button><button type="button" class="tech">JavaScript</button><button type="button" class="tech">TypeScript</button></p></div>
@@ -174,7 +170,7 @@
     <section id="proyectos" class="section">
       <div class="section-header">
         <h2 class="serif">Proyectos</h2>
-        <p>Arriba van los dos que más me han enseñado: Furniro, en equipo, y <a href="#paysecure">PaySecure</a>, que hice solo. Debajo, mis APIs y las prácticas de clase.</p>
+        <p>Arriba, Furniro, la tienda que hicimos en equipo, y <a href="#paysecure">PaySecure</a>, mi proyecto personal. Debajo, mis APIs y las prácticas de clase.</p>
       </div>
 
       <!-- The counters inside <sup> are recalculated by js/projects.js -->
@@ -197,12 +193,13 @@
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas" target="_blank" rel="noopener">Furniro: tienda de muebles en equipo</a></h3>
-            <p>La hicimos 14 personas: tienda y backoffice en React, API en NestJS y PostgreSQL. Yo llevé el carrito: cuatro tareas de Jira, tres pull requests y 28 tests con Vitest y Testing Library.</p>
+            <p>La hicimos 14 personas: tienda y backoffice en React, API en NestJS y PostgreSQL. Yo llevé el carrito y la pantalla de pago: cinco tareas de Jira en cuatro pull requests, con más de 40 tests.</p>
             <ul class="task-list">
               <li><b>FUR-36</b>Añadir al carrito con control de stock</li>
               <li><b>FUR-37</b>Cambiar la cantidad, con el IVA de cada producto</li>
               <li><b>FUR-38</b>Quitar productos del carrito</li>
               <li><b>FUR-39</b>Resumen con totales y el endpoint de gastos de envío</li>
+              <li><b>FUR-190</b>Pantalla de pago y carrito que no se pierde al recargar</li>
             </ul>
             <p class="chips"><span>React</span><span>TypeScript</span><span>Redux Toolkit</span><span>NestJS</span><span>Vitest</span><span>Jira</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas" target="_blank" rel="noopener">Mis pull requests <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack" target="_blank" rel="noopener">Repo del equipo</a></p>
@@ -258,13 +255,13 @@
             <h3><a class="project-link" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">PaySecure: mi extensión de navegador</a></h3>
             <p>Bloquea los rastreadores de las tiendas online y deja pasar las pasarelas de pago, los bancos y los inicios de sesión. La hice solo, de la idea a la publicación. Funciona en Chrome y Edge, y un script saca la versión de Firefox.</p>
             <ul class="task-list">
-              <li><b>Reglas</b>Un script de Python convierte la lista EasyPrivacy en reglas de bloqueo de Manifest V3</li>
+              <li><b>Reglas</b>Un script de Node convierte la lista EasyPrivacy en reglas de bloqueo de Manifest V3</li>
               <li><b>Pagos</b>Deja pasar pasarelas de pago, bancos e inicios de sesión</li>
               <li><b>Ventana</b>Detecta la página de pago y ofrece terminarlo en una ventana aparte, más protegida</li>
               <li><b>Huella</b>Protege la huella digital y borra las cookies de rastreo</li>
-              <li><b>CI</b>ESLint y auditoría de seguridad de las dependencias en cada cambio</li>
+              <li><b>CI</b>ESLint, tests y auditoría de las dependencias en cada pull request</li>
             </ul>
-            <p class="chips"><span>JavaScript</span><span>Manifest V3</span><span>Python</span><span>ESLint</span></p>
+            <p class="chips"><span>JavaScript</span><span>Manifest V3</span><span>Node.js</span><span>ESLint</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://github.com/jbalaguersalas/PaySecure" target="_blank" rel="noopener">Ver el código <span aria-hidden="true">↗</span></a></p>
           </div>
         </article>
@@ -311,7 +308,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://api-gimnasio-fitval.onrender.com/docs" target="_blank" rel="noopener">API gimnasio FitVal</a></h3>
-            <p>API para un gimnasio con NestJS y PostgreSQL: planes, horario de clases y login con JWT, con permisos por rol. Los 15 tests e2e corren contra una base de datos real en cada pull request. Su web en React enseña el horario con plazas libres y tiene un panel para que el staff cree y borre clases.</p>
+            <p>API para un gimnasio con NestJS y PostgreSQL: planes, horario de clases y login con JWT, con permisos por rol. Los 16 tests e2e corren contra una base de datos real en cada pull request. Su web en React enseña el horario con plazas libres y tiene un panel para que el staff cree y borre clases.</p>
             <p class="chips"><span>NestJS</span><span>PostgreSQL</span><span>JWT</span><span>Swagger</span><span>React</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://fitval-jbalaguer.netlify.app" target="_blank" rel="noopener">Ver la web <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://api-gimnasio-fitval.onrender.com/docs" target="_blank" rel="noopener">Probar la API</a><a class="btn-code" href="https://github.com/jbalaguersalas/api-gimnasio-fitval" target="_blank" rel="noopener">Código API</a><a class="btn-code" href="https://github.com/jbalaguersalas/fitval-web" target="_blank" rel="noopener">Código web</a></p>
           </div>
@@ -395,7 +392,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
         </div>
         <ol class="traits">
           <li><span>01</span>Trabajo en equipo con Jira y pull requests</li>
-          <li><span>02</span>PaySecure, de la idea a publicarla</li>
+          <li><span>02</span>PaySecure, mi extensión de navegador</li>
         </ol>
         <div class="actions">
           <a class="pill pill-cream" href="cv/CV-Shema-Full-Stack-Junior.pdf" download>Descargar CV <span class="pill-note">PDF</span></a>
@@ -427,12 +424,12 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
         <h3 class="dossier-title">Formación</h3>
         <ol class="dossier-timeline">
           <li class="is-current">
-            <p class="dossier-when">sep – dic 2026</p>
+            <p class="dossier-when">sep a dic 2026</p>
             <p class="dossier-what">Full Stack Developer</p>
             <p class="dossier-where">Bootcamp · The Bridge, Valencia</p>
           </li>
           <li>
-            <p class="dossier-when">2021 – 2024</p>
+            <p class="dossier-when">2021 a 2024</p>
             <p class="dossier-what">Bachillerato de Ciencias Sociales y Economía</p>
             <p class="dossier-where">IES Benimamet</p>
           </li>
@@ -447,7 +444,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
 
         <footer class="dossier-foot" aria-hidden="true">
           <span class="barcode"></span>
-          <span>SHEMA · FS-JR · VLC</span>
+          <span>VALENCIA · 2026</span>
         </footer>
       </article>
     </section>
@@ -552,7 +549,7 @@ remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>,
     </div>
     <p class="footer-name" aria-hidden="true"><span>S</span><span>h</span><span>e</span><span>m</span><span>a</span></p>
     <div class="footer-bottom">
-      <p>© 2026 Shema. Hecha con HTML, CSS, JavaScript y GSAP.</p>
+      <p>© 2026 Shema. HTML, CSS y JavaScript, sin frameworks.</p>
       <a href="#inicio">Volver arriba</a>
     </div>
   </footer>

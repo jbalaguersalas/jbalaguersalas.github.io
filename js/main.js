@@ -1,4 +1,3 @@
-// Shema's portfolio. Without GSAP, or with reduced motion, everything still renders, just static.
 import { root, animate } from "./dom.js";
 import { setupThemeToggle } from "./theme.js";
 import { setupTimeline } from "./timeline.js";
