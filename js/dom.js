@@ -10,6 +10,6 @@ export const $$ = (selector, parent = document) => [...parent.querySelectorAll(s
 export const NEW_TAB_TEXT = " (se abre en otra pestaña)";
 
 // Scrolls an element into view; swapped for Lenis' smooth version when it loads
-let scrollImpl = (el) => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
-export const scrollToEl = (el) => scrollImpl(el);
-export const setScrollToEl = (fn) => { scrollImpl = fn; };
+export const scroller = {
+  scrollTo: (el) => el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" }),
+};

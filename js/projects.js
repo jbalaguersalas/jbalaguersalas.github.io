@@ -1,4 +1,4 @@
-import { animate, scrollToEl, NEW_TAB_TEXT, $, $$ } from "./dom.js";
+import { animate, scroller, NEW_TAB_TEXT, $, $$ } from "./dom.js";
 
 export const projects = $$(".project");
 const filters = $$(".filter");
@@ -117,7 +117,7 @@ export function setupTechChips() {
       if (all && !all.classList.contains("is-active")) all.click();
       clearHighlight();
       projects.forEach((project) => project.classList.add(uses(project, tech) ? "is-highlighted" : "is-dimmed"));
-      scrollToEl(projects.find((project) => project.classList.contains("is-highlighted")));
+      scroller.scrollTo(projects.find((project) => project.classList.contains("is-highlighted")));
       timer = setTimeout(clearHighlight, 5000);
     });
   });

@@ -1,4 +1,4 @@
-import { finePointer, setScrollToEl, cssVar, $, $$ } from "./dom.js";
+import { finePointer, scroller, cssVar, $, $$ } from "./dom.js";
 import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
 import { setupPaySecureDemo } from "./paysecure-demo.js";
@@ -81,7 +81,7 @@ function setupSmoothScroll() {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
   const navClearance = parseFloat(cssVar("--nav-clearance")) || 0;
-  setScrollToEl((el) => lenis.scrollTo(el, { duration: 1.4, offset: -navClearance }));
+  scroller.scrollTo = (el) => lenis.scrollTo(el, { duration: 1.4, offset: -navClearance });
   $$('a[href^="#"]').forEach((link) => link.addEventListener("click", (event) => {
     const id = link.getAttribute("href");
     const target = id === "#inicio" ? 0 : $(id);
