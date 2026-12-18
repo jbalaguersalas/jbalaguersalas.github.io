@@ -30,9 +30,9 @@ test("the PaySecure popup replays when it scrolls into view", async ({ page }) =
   await expect(notice).toHaveCSS("opacity", "1", { timeout: 5000 });
 });
 
-test("the JavaScript filter keeps the PaySecure card", async ({ page }) => {
+test("the TypeScript filter keeps the PaySecure card", async ({ page }) => {
   await page.goto("/");
-  await page.locator('.filter[data-filter="javascript"]').click();
+  await page.locator('.filter[data-filter="typescript"]').click();
   await expect(page.locator("#paysecure")).toBeVisible();
 });
 
