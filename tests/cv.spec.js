@@ -2,8 +2,7 @@ import { test, expect } from "@playwright/test";
 
 const A4 = { width: 794, height: 1123 }; // 210 x 297 mm at 96 dpi
 
-// At normal density Linux rounds letter widths and wraps lines that the PDF does not
-test.use({ viewport: A4, deviceScaleFactor: 2 });
+test.use({ viewport: A4 });
 
 for (const cv of ["cv", "cv-ats"]) {
   // The page hides what doesn't fit, so extra text would vanish from the PDF without a warning
