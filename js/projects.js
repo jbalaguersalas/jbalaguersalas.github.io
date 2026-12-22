@@ -64,6 +64,11 @@ export function setupFilters() {
     });
   };
 
+  const announceCount = (tag) => {
+    const count = projects.filter((project) => tag === "all" || tagsOf(project).includes(tag)).length;
+    $("#filter-status").textContent = count === 1 ? "1 proyecto" : `${count} proyectos`;
+  };
+
   // moving the cards between positions made them overlap mid-way
   let transition = null;
   filters.forEach((button) => button.addEventListener("click", () => {
@@ -73,6 +78,7 @@ export function setupFilters() {
     });
     moveUnderline(button);
     const tag = button.dataset.filter;
+    announceCount(tag);
     if (!animate) return applyFilter(tag);
     transition?.kill();
     gsap.killTweensOf(projects);

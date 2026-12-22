@@ -67,3 +67,21 @@ test("the progress bolt stops drawing when the page is still and restarts on scr
   await page.evaluate(() => globalThis.scrollTo(0, 2000));
   await expect.poll(frames).toBeGreaterThan(stopped + 5);
 });
+
+test("screen readers hear the activity error, not the whole list", async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.fulfill({ status: 403, body: "{}" }));
+  await page.goto("/");
+
+  await expect(page.locator("#activity-status")).toHaveText("Ahora mismo no puedo cargar mi actividad.");
+  await expect(page.locator("#activity")).not.toHaveAttribute("aria-live");
+});
+
+test("filtering announces how many projects are left", async ({ page }) => {
+  await page.goto("/");
+  const status = page.locator("#filter-status");
+  await expect(status).toBeEmpty();
+
+  const backend = page.locator('.filter[data-filter="backend"]');
+  await backend.click();
+  await expect(status).toHaveText(`${await backend.locator("sup").textContent()} proyectos`);
+});

@@ -110,7 +110,9 @@ export function setupGithubActivity() {
     const iconBox = span("activity-icon", "•");
     iconBox.setAttribute("aria-hidden", "true");
     const text = span("activity-text");
-    text.append(span("activity-what", "Ahora mismo no puedo cargar mi actividad."), span("activity-when", "Puedes verla en mi perfil de GitHub."));
+    const message = "Ahora mismo no puedo cargar mi actividad.";
+    text.append(span("activity-what", message), span("activity-when", "Puedes verla en mi perfil de GitHub."));
+    $("#activity-status").textContent = message;
     const item = document.createElement("li");
     item.append(iconBox, text);
     list.replaceChildren(item);
