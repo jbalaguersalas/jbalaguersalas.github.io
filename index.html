@@ -144,7 +144,7 @@
         <article class="card card-live">
           <div class="card-header">
             <p class="card-label">Últimamente en GitHub</p>
-            <p class="live"><i aria-hidden="true"></i>En directo</p>
+            <p class="live"><i aria-hidden="true"></i>Reciente</p>
           </div>
           <!-- Only errors are announced: reading the whole list on load would be noise -->
           <p class="sr-only" id="activity-status" role="status"></p>
@@ -195,13 +195,13 @@
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas" target="_blank" rel="noopener">Furniro: tienda de muebles en equipo</a></h3>
-            <p>La hicimos 14 personas: tienda y backoffice en React, API en NestJS y PostgreSQL. Yo llevé el carrito y la pantalla de pago: cinco tareas de Jira en cuatro pull requests, con más de 40 tests. Al probar el pago vi que con un 1 en la tarjeta dejaba pagar, porque solo comprobaba que el campo no estuviera vacío. Ahora pide los 16 números y tiene su test.</p>
+            <p>La hicimos 14 personas: tienda y backoffice en React, API en NestJS y PostgreSQL. Yo trabajé en el carrito y en la pantalla de pago, con cuatro pull requests y sus tests. Al probar el pago vi que con un 1 en la tarjeta dejaba pagar, porque solo comprobaba que el campo no estuviera vacío. Ahora pide los 16 números y tiene su test.</p>
             <ul class="task-list">
-              <li><b>FUR-36</b>Añadir al carrito con control de stock</li>
-              <li><b>FUR-37</b>Cambiar la cantidad, con el IVA de cada producto</li>
+              <li><b>FUR-36</b>Añadir al carrito con control de stock, junto a un compañero</li>
+              <li><b>FUR-37</b>Aviso de stock al cambiar la cantidad; el resto de la tarea lo hicieron dos compañeros</li>
               <li><b>FUR-38</b>Quitar productos del carrito</li>
               <li><b>FUR-39</b>Resumen con totales y el endpoint de gastos de envío</li>
-              <li><b>FUR-190</b>Pantalla de pago y carrito que no se pierde al recargar</li>
+              <li><b>FUR-190</b>Estilos y validación de la tarjeta en la pantalla de pago</li>
             </ul>
             <p class="chips"><span>React</span><span>TypeScript</span><span>Redux Toolkit</span><span>NestJS</span><span>Vitest</span><span>Jira</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack/pulls?q=is%3Apr+author%3Ajbalaguersalas" target="_blank" rel="noopener">Mis pull requests <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/migueldonaire/furniro-bootcamp-fullstack" target="_blank" rel="noopener">Repo del equipo</a></p>
@@ -209,10 +209,10 @@
         </article>
 
         <article class="project full ps-card" id="paysecure" data-tags="typescript frontend">
-          <!-- A checkout page with the extension popup open: a replay with PaySecure's own texts and colours (js/paysecure-demo.js) -->
+          <!-- What PaySecure does on a checkout page, as a diagram: the Firefox popup can't list or count blocked requests (js/paysecure-demo.js) -->
           <div class="panel ps-demo" aria-hidden="true">
             <div class="ps-browser">
-              <p class="ps-bar"><i></i><i></i><i></i><span class="ps-url">tienda.example/checkout</span><span class="ps-icon"><b data-ps-count>23</b></span></p>
+              <p class="ps-bar"><i></i><i></i><i></i><span class="ps-url">tienda.example/checkout</span><span class="ps-icon"></span></p>
               <div class="ps-page">
                 <p class="ps-page-title">Tu carrito</p>
                 <p class="ps-line"><i></i><span>39,90 €</span></p>
@@ -241,9 +241,9 @@
                   <!-- Keyhole -->
                   <path d="M64 44 A11 11 0 0 1 69 64.8 L73 86 Q73.3 88 71 88 H57 Q54.7 88 55 86 L59 64.8 A11 11 0 0 1 64 44 Z" fill="#0A1E3C"/>
                 </svg>
-                PaySecure <span class="ps-live">En vivo</span>
+                PaySecure <span class="ps-tag">Ejemplo</span>
               </p>
-              <p class="ps-count"><b data-ps-count>23</b> rastreadores bloqueados en esta página</p>
+              <p class="ps-intro">Lo que intenta cargar esta tienda</p>
               <ul class="ps-list">
                 <li class="ps-row"><span>google-analytics.com</span><i>bloqueado</i></li>
                 <li class="ps-row"><span>connect.facebook.net</span><i>bloqueado</i></li>
@@ -292,7 +292,7 @@
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://api-rastro-lo94.onrender.com/api/listings" target="_blank" rel="noopener">API Rastro</a></h3>
-            <p>La API de la web de Rastro: anuncios, ofertas y login con JWT. Valida cada petición con Zod y limita cuántas puede hacer cada usuario.</p>
+            <p>La API de la web de Rastro: anuncios, ofertas y login con JWT. Valida cada petición con Zod y limita cuántas se aceptan desde cada IP.</p>
             <p class="chips"><span>Express</span><span>TypeScript</span><span>MongoDB</span></p>
             <p class="project-buttons"><a class="btn-demo" href="https://api-rastro-lo94.onrender.com/api/listings" target="_blank" rel="noopener">Ver los datos <span aria-hidden="true">↗</span></a><a class="btn-code" href="https://github.com/jbalaguersalas/api-rastro" target="_blank" rel="noopener">Código</a></p>
           </div>

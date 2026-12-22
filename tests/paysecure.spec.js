@@ -2,31 +2,27 @@ import { test, expect } from "@playwright/test";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test("with reduced motion the PaySecure popup shows its final state", async ({ page }) => {
+test("with reduced motion the PaySecure demo shows its final state", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.locator("#paysecure").scrollIntoViewIfNeeded();
 
-  await expect(page.locator(".ps-count b")).toHaveText("23");
   await expect(page.locator(".ps-row")).toHaveCount(4);
   await expect(page.locator(".ps-row-pay")).toBeVisible();
   await expect(page.locator(".ps-alert")).toBeVisible();
 });
 
-test("the PaySecure popup replays when it scrolls into view", async ({ page }) => {
+test("the PaySecure demo replays when it scrolls into view", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const count = page.locator(".ps-count b");
-  const badge = page.locator(".ps-icon b");
+  const lastRow = page.locator(".ps-row-pay");
   const notice = page.locator(".ps-alert");
 
-  await expect(count).toHaveText("0");
-  await expect(badge).toHaveText("0");
+  await expect(lastRow).toHaveCSS("opacity", "0");
   await expect(notice).toHaveCSS("opacity", "0");
 
   await page.locator("#paysecure").scrollIntoViewIfNeeded();
-  await expect(count).toHaveText("23", { timeout: 5000 });
-  await expect(badge).toHaveText("23");
+  await expect(lastRow).toHaveCSS("opacity", "1", { timeout: 5000 });
   await expect(notice).toHaveCSS("opacity", "1", { timeout: 5000 });
 });
 
