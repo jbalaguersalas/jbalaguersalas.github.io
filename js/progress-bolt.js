@@ -90,9 +90,14 @@ export function setupProgressBolt() {
     strokeGlowing(opacity * 0.9);
   }
 
-  function updateForks(seconds, scrolling) {
+  function updateForks(seconds, scrolling, idle) {
     clock += seconds;
     forks = forks.filter((fork) => clock - fork.born < FORK_LIFE && fork.x < tip);
+    // Let the last forks fade out. The timers wait too, so no strike piles up for the restart
+    if (idle) {
+      glow = 1; // or the bar could freeze in the middle of a flash
+      return;
+    }
 
     nextFork -= seconds;
     if (nextFork <= 0 && tip > 40) {
@@ -129,21 +134,38 @@ export function setupProgressBolt() {
     forks.forEach(drawFork);
   }
 
+  // The loop stops when the page is still, so it doesn't spend battery
+  const IDLE_MS = 3000;
+  let running = false, lastMove = 0;
+
+  function wake() {
+    lastMove = performance.now();
+    if (running) return;
+    running = true;
+    lastFrame = lastMove; // the time spent stopped doesn't count, so nothing jumps
+    requestAnimationFrame(frame);
+  }
+
   function frame(now) {
-    const seconds = Math.min(0.05, (now - lastFrame) / 1000);
+    const seconds = Math.max(0, Math.min(0.05, (now - lastFrame) / 1000));
+    const idle = now - lastMove > IDLE_MS;
     lastFrame = now;
 
     const target = scrollProgress() * width;
     const scrolled = Math.abs(target - tip);
     tip += (target - tip) * Math.min(1, seconds * 10);
     time += seconds * 1.2 + Math.min(0.15, scrolled * 0.002);
-    updateForks(seconds, Math.min(3, scrolled * 0.05));
+    updateForks(seconds, Math.min(3, scrolled * 0.05), idle);
 
     if (scrollProgress() > 0.995 && flash === 0) flash = 1;
     if (scrollProgress() < 0.98) flash = 0;
     else flash *= 0.95;
 
     draw();
+    if (idle && !forks.length) {
+      running = false;
+      return;
+    }
     requestAnimationFrame(frame);
   }
 
@@ -155,5 +177,10 @@ export function setupProgressBolt() {
     still();
     return;
   }
-  requestAnimationFrame(frame);
+  // Everything that changes what the bar should show while the loop is stopped
+  addEventListener("scroll", wake, { passive: true });
+  addEventListener("resize", wake);
+  document.addEventListener("themechange", wake);
+  new ResizeObserver(wake).observe(document.body); // e.g. filtering changes the page height
+  wake();
 }

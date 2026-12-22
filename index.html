@@ -36,9 +36,8 @@
     "sameAs": ["https://github.com/jbalaguersalas"]
   }
   </script>
-  <!-- The two fonts of the first screen start downloading before style.css asks for them -->
+  <!-- The font of the first screen starts downloading before style.css asks for it -->
   <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="boot.js"></script> <!-- without defer on purpose: it runs before the page is painted -->
   <script src="vendor/gsap.min.js" defer></script>
@@ -147,7 +146,9 @@
             <p class="card-label">Últimamente en GitHub</p>
             <p class="live"><i aria-hidden="true"></i>En directo</p>
           </div>
-          <ul class="activity" id="activity" aria-live="polite">
+          <!-- Only errors are announced: reading the whole list on load would be noise -->
+          <p class="sr-only" id="activity-status" role="status"></p>
+          <ul class="activity" id="activity">
             <li class="activity-loading"><span></span><span></span></li>
             <li class="activity-loading"><span></span><span></span></li>
             <li class="activity-loading"><span></span><span></span></li>
@@ -182,6 +183,7 @@
         <button type="button" class="filter" data-filter="javascript" aria-pressed="false">JavaScript <sup>2</sup></button>
         <span class="filter-underline" aria-hidden="true"></span>
       </div>
+      <p class="sr-only" id="filter-status" role="status"></p>
 
       <p class="grid-title"><span>Proyectos destacados</span><i aria-hidden="true"></i></p>
       <div class="grid">
@@ -286,7 +288,7 @@
 ├─ <span class="c-lavender">feature/create-listing</span>
 └─ <span class="c-lavender">feature/offers</span>
    <span class="c-muted">pull request a main</span></pre>
-            <span class="panel-badge">En línea</span>
+            <span class="panel-badge">API en Render</span>
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://api-rastro-lo94.onrender.com/api/listings" target="_blank" rel="noopener">API Rastro</a></h3>
@@ -304,7 +306,7 @@
 remove(<span class="c-lavender">@Param</span>(<span class="c-cream">'id'</span>, ParseIntPipe) id) {
   <span class="c-lavender">return</span> this.classesService.remove(id);
 }</pre>
-            <span class="panel-badge">En línea</span>
+            <span class="panel-badge">API en Render</span>
           </div>
           <div class="project-body">
             <h3><a class="project-link" href="https://api-gimnasio-fitval.onrender.com/docs" target="_blank" rel="noopener">API gimnasio FitVal</a></h3>

@@ -1,4 +1,4 @@
-import { finePointer, scroller, cssVar, $, $$ } from "./dom.js";
+import { root, finePointer, scroller, cssVar, $, $$ } from "./dom.js";
 import { follow, tilt, magnetic, letterWave } from "./pointer-effects.js";
 import { projects } from "./projects.js";
 import { setupPaySecureDemo } from "./paysecure-demo.js";
@@ -96,14 +96,17 @@ function setupSmoothScroll() {
 
 function animateHero() {
   const letters = $$(".letter"), inners = $$(".letter-inner");
-  gsap.timeline({ defaults: { ease: "expo.out" } })
-    .from(".hero-photo-inner", { opacity: 0, scale: 1.18, duration: 2, ease: "power3.out" }, 0)
-    .fromTo(".photo-light", { "--light-radius": "0px" }, { "--light-radius": "220px", duration: 1.6, ease: "power2.out" }, 0.5)
-    .from(inners, { yPercent: 110, rotate: 6, duration: 1.3, stagger: 0.06 }, 0.2)
-    .from(".hero-row i", { scaleX: 0, duration: 1.2, stagger: 0.12 }, 0.8)
-    .from(".hero-row p", { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.8)
-    .from(".hero-footer > *", { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" }, 1)
-    .from(".navbar > *", { opacity: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 1.1);
+  // Without "js", boot.js has already shown the hero: hiding it again to animate it would flash
+  if (root.classList.contains("js")) {
+    gsap.timeline({ defaults: { ease: "expo.out" } })
+      .from(".hero-photo-inner", { opacity: 0, scale: 1.18, duration: 2, ease: "power3.out" }, 0)
+      .fromTo(".photo-light", { "--light-radius": "0px" }, { "--light-radius": "220px", duration: 1.6, ease: "power2.out" }, 0.5)
+      .from(inners, { yPercent: 110, rotate: 6, duration: 1.3, stagger: 0.06 }, 0.2)
+      .from(".hero-row i", { scaleX: 0, duration: 1.2, stagger: 0.12 }, 0.8)
+      .from(".hero-row p", { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.8)
+      .from(".hero-footer > *", { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, ease: "power3.out" }, 1)
+      .from(".navbar > *", { opacity: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 1.1);
+  }
 
   const exit = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 };
   gsap.set(".hero-photo", { x: 0, xPercent: -50 });
