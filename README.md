@@ -11,9 +11,9 @@ Uso mucho la IA para aprender: me explica los errores y me ayuda cuando me atasc
 - **Portada**: mi nombre en grande sobre mi foto. Donde las letras tocan la foto, los colores se invierten. Una luz sigue al ratón por la foto y las letras hacen una ola cuando pasas cerca.
 - **Tema claro y oscuro**: un botón en la barra de arriba cambia entre los dos con un fundido. La web recuerda la elección y, la primera vez, sigue el ajuste del sistema. En claro la foto de la portada se invierte para que su fondo negro desaparezca sobre el papel.
 - **Banda ASCII**: dos manos dibujadas con caracteres. Al acercar el ratón al hueco entre los dedos salta un rayo, y al soltarlo una descarga recorre los brazos.
-- **De un vistazo**: cuatro tarjetas con mi nivel, lo que he practicado, mi actividad en GitHub y cómo aprendo.
-- **Proyectos**: diez tarjetas con filtros. Arriba van los destacados: Furniro (la tienda en equipo, con mis tareas), Rastro con su API y dos APIs con NestJS. Las capturas se desplazan al pasar el ratón y el resto enseña un trozo del código.
-- **Sobre mí**: lo que busco en cuatro datos y mi formación en una ficha de papel. La ficha se revela tras una línea de escaneo y el raíl de la formación se dibuja solo.
+- **De un vistazo**: cuatro tarjetas con mi nivel, lo que he practicado, mi actividad en GitHub y cómo trabajo.
+- **Proyectos**: diez tarjetas con filtros. Arriba van los destacados: Furniro (la tienda en equipo, con lo que hice yo), PaySecure (mi extensión para Firefox), Rastro con su API y dos APIs con NestJS. Las capturas se desplazan al pasar el ratón y el resto enseña un trozo del código.
+- **Sobre mí**: lo que busco en cuatro datos y mi formación en una ficha de papel. El raíl de la formación se dibuja solo.
 - **Recorrido**: lo que vi cada mes del bootcamp, como una agenda.
 - **Con qué trabajo**, **contacto** con un botón para copiar mi correo, y un pie con mi nombre gigante.
 

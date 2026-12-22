@@ -27,13 +27,13 @@ h1 { font: 700 22pt/1.2 var(--title); letter-spacing: .01em; text-transform: upp
 
 /* Section titles: small capitals with a grey rule under them */
 h2 { padding-bottom: 1.4mm; margin-bottom: 2.6mm; border-bottom: 1px solid var(--rule); font: 700 9.6pt/1 var(--title); letter-spacing: .04em; text-transform: uppercase; color: var(--head); }
-.about { margin-top: 6mm; }
+.about { margin-top: 5mm; }
 .about p { font-size: 9.8pt; line-height: 1.48; }
 
 /* Two columns split by a vertical rule */
-.cols { display: grid; grid-template-columns: 50mm minmax(0, 1fr); gap: 0 7mm; margin-top: 5mm; }
+.cols { display: grid; grid-template-columns: 50mm minmax(0, 1fr); gap: 0 7mm; margin-top: 4mm; }
 .left { display: grid; align-content: start; gap: 5.5mm; padding-right: 5mm; border-right: 1px solid var(--rule); }
-.right { display: grid; align-content: start; gap: 4.2mm; }
+.right { display: grid; align-content: start; gap: 3.6mm; }
 
 .contact { display: grid; gap: 2mm; font-size: 8.5pt; }
 .contact li { display: grid; grid-template-columns: 4.4mm minmax(0, 1fr); gap: 2.2mm; align-items: center; white-space: nowrap; }
