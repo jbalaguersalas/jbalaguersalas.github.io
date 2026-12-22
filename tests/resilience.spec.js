@@ -33,3 +33,13 @@ test("a GitHub API error shows a message instead of the activity", async ({ page
 
   await expect(page.locator("#activity")).toContainText("no puedo cargar mi actividad");
 });
+
+test("a Render 502 doesn't say the API is online", async ({ page }) => {
+  await page.route("https://*.onrender.com/**", (route) => route.fulfill({ status: 502, body: "" }));
+  await page.goto("/");
+
+  for (const card of await page.locator("[data-wake-url]").all()) {
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator(".panel-badge")).toHaveText("API en Render");
+  }
+});

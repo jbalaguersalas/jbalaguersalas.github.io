@@ -136,7 +136,8 @@ function wakeApi(project) {
   // no-cors: the status can't be read, only that the server answered (which is what waking it needs)
   // 2 minutes: waking a sleeping API can take more than one, and that request must not be cut
   fetch(project.dataset.wakeUrl, { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(120_000) })
-    .then(() => setBadge("En línea", false), () => setBadge("La demo tarda ~1 min", true));
+    // A 502 also lands here, so the text must not claim that the API works
+    .then(() => setBadge("API en Render", false), () => setBadge("La demo tarda ~1 min", true));
 }
 
 export function wakeRenderApis() {
