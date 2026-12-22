@@ -11,20 +11,31 @@ import { setupProgressBolt } from "./progress-bolt.js";
 import { setupGitBranch } from "./git-branch.js";
 import { setupAnimations } from "./animations.js";
 
-setupThemeToggle();
-setupCopyEmail();
-setupCodePanels();
-setupFilters();
-setupTechChips();
-setupGithubActivity();
-setupCursorGlow();
-setupWand();
-setupNavbar();
-setupAsciiBand();
-wakeRenderApis();
-setupTimeline();
-setupHeroLight();
-setupProgressBolt();
-setupGitBranch();
+// One broken feature must not stop the rest, or leave the page without "ready"
+function run(setup) {
+  try {
+    setup();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+[
+  setupThemeToggle,
+  setupCopyEmail,
+  setupCodePanels,
+  setupFilters,
+  setupTechChips,
+  setupGithubActivity,
+  setupCursorGlow,
+  setupWand,
+  setupNavbar,
+  setupAsciiBand,
+  wakeRenderApis,
+  setupTimeline,
+  setupHeroLight,
+  setupProgressBolt,
+  setupGitBranch,
+].forEach(run);
 root.classList.add("ready");
-if (animate) setupAnimations();
+if (animate) run(setupAnimations);
