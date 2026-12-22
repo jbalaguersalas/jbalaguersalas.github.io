@@ -88,7 +88,8 @@ export function setupGithubActivity() {
       const cached = JSON.parse(sessionStorage.getItem(key));
       if (cached && Date.now() - cached.t < CACHE_MS) return cached.d;
     } catch { /* no storage */ }
-    const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+    // Without a limit, a hanging request would leave the loading bars forever
+    const response = await fetch(url, { headers: { Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error(response.status);
     const data = await response.json();
     try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch { /* no storage */ }

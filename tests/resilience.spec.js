@@ -26,3 +26,10 @@ test("a late main.js doesn't replay the hero entrance", async ({ page }) => {
   await expect(page.locator(".letter-inner").first()).not.toHaveAttribute("style");
   await expect(page.locator(".hero-row p").first()).not.toHaveAttribute("style");
 });
+
+test("a GitHub API error shows a message instead of the activity", async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.fulfill({ status: 403, body: "{}" }));
+  await page.goto("/");
+
+  await expect(page.locator("#activity")).toContainText("no puedo cargar mi actividad");
+});
