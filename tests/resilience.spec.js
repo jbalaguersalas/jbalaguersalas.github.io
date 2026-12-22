@@ -43,3 +43,27 @@ test("a Render 502 doesn't say the API is online", async ({ page }) => {
     await expect(card.locator(".panel-badge")).toHaveText("API en Render");
   }
 });
+
+test("the progress bolt stops drawing when the page is still and restarts on scroll", async ({ page }) => {
+  await page.addInitScript(() => {
+    const context = globalThis.CanvasRenderingContext2D.prototype;
+    const clearRect = context.clearRect;
+    globalThis.boltFrames = 0;
+    context.clearRect = function (...args) {
+      if (this.canvas.classList.contains("progress")) globalThis.boltFrames++;
+      return clearRect.apply(this, args);
+    };
+  });
+  await page.goto("/");
+  const frames = () => page.evaluate(() => globalThis.boltFrames);
+  const framesInAWhile = async () => {
+    const before = await frames();
+    await page.waitForTimeout(200);
+    return (await frames()) - before;
+  };
+
+  await expect.poll(framesInAWhile, { timeout: 10_000 }).toBe(0);
+  const stopped = await frames();
+  await page.evaluate(() => globalThis.scrollTo(0, 2000));
+  await expect.poll(frames).toBeGreaterThan(stopped + 5);
+});
