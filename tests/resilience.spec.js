@@ -12,3 +12,17 @@ test("a setup that fails doesn't leave the page half done", async ({ page }) => 
   await page.locator("#recorrido").scrollIntoViewIfNeeded();
   await expect(page.locator(".timeline-item.is-active")).not.toHaveCount(0);
 });
+
+test("a late main.js doesn't replay the hero entrance", async ({ page }) => {
+  // boot.js shows the page by itself after 2 seconds
+  await page.route("**/js/main.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveClass(/\bready\b/);
+  // GSAP would write inline styles to hide them before animating
+  await expect(page.locator(".letter-inner").first()).not.toHaveAttribute("style");
+  await expect(page.locator(".hero-row p").first()).not.toHaveAttribute("style");
+});
